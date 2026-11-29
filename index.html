@@ -1230,7 +1230,7 @@ document.querySelectorAll("[data-v]").forEach(tab=>{
     else if(v==="insights"){dEl.textContent=insightsData&&insightsData.date?insightsData.date:"";}
     else if(v==="lesson"){const l=lessonData||todayLesson();dEl.textContent=l?l.topic:"";}
     else if(v==="handover"){dEl.textContent=ho.shift+" shift · "+todayStr();}
-    else if(v==="knowledge"){dEl.textContent="Maaden MSHEM";}
+    else if(v==="knowledge"){dEl.textContent="MSHEM & training";}
     else dEl.textContent="";
     if(v==="cycles")renderCycles();else if(v==="inspect"){if(inspTab==="ops")renderInspect();else renderLSR();}else if(v==="events")renderEvents();else if(v==="insights")renderInsights();else if(v==="lesson")renderLesson();else if(v==="handover")renderHandover();else if(v==="knowledge")renderKnowledge();
   });
@@ -1967,14 +1967,19 @@ function renderKnowledge(){
   const el=document.getElementById("knowledge-content");
   const arts=(knowledgeData&&knowledgeData.articles)||[];
   if(!arts.length){
-    el.innerHTML=`<div class="mshem-empty">No MSHEM articles published yet.<br>They'll appear here as the mining KB compiles them.</div>`;
+    el.innerHTML=`<div class="mshem-empty">No knowledge articles published yet.<br>They'll appear here as the mining KB compiles them.</div>`;
     return;
   }
+  const GROUP_LABELS={MSHEM:"Maaden MSHEM · corporate Safety, Health & Environment Management system",Training:"Training · Maaden courses and study programs"};
+  const nTrain=arts.filter(a=>a.group==="Training").length;
   let html=`<div class="ins-header">
-    <div class="ins-date">MAADEN MSHEM</div>
-    <div class="ins-run">${arts.length} article${arts.length===1?"":"s"} · corporate Safety, Health &amp; Environment Management system</div>
+    <div class="ins-date">KNOWLEDGE</div>
+    <div class="ins-run">${arts.length} article${arts.length===1?"":"s"} · ${arts.length-nTrain} MSHEM · ${nTrain} training</div>
   </div>`;
+  let lastGroup=null;
   arts.forEach((a,idx)=>{
+    const g=a.group||"MSHEM";
+    if(g!==lastGroup){html+=`<div class="sect"><h2>${esc(GROUP_LABELS[g]||g)}</h2></div>`;lastGroup=g;}
     html+=`<div class="mshem-card">
       <div class="mshem-card-head">
         <div class="mshem-title">${esc(a.title)}</div>
