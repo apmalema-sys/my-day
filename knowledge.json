@@ -1,11 +1,12 @@
 {
-  "generatedAt": "2026-09-15T09:55:48",
+  "generatedAt": "2026-11-29T20:19:34",
   "articles": [
     {
       "slug": "mshem-06-01-general-ehss-rules",
+      "group": "MSHEM",
       "title": "MSHEM-06.01 General EHSS Rules",
       "status": "established",
-      "lastUpdated": "2026-05-28",
+      "lastUpdated": "2026-10-03",
       "summary": "MSHEM-06.01 is Maaden's corporate sub-element setting out the minimum Environment, Health, Safety, and Security (EHSS) rules that apply to every Maaden facility, plant, and site. Revision 01 (dated 31-Jul-2025) introduces the formal Life Saving Rules procedure in Appendix B. The standard is built around a few core principles: enforce rules every time, comply with the most stringent regulation in play, document and review the management system, and treat every person — employee or contractor — as accountable.",
       "sections": [
         {
@@ -115,6 +116,821 @@
         "high walls",
         "traffic management",
         "ehss-rules-leader-verification (article to be drafted as the leader's verification framework is extracted from the source)"
+      ]
+    },
+    {
+      "slug": "maaden-training-hazard-id-risk-management",
+      "group": "Training",
+      "title": "Ma'aden training: Hazard identification and risk management",
+      "status": "established",
+      "lastUpdated": "2026-11-29",
+      "summary": "Ma'aden's EHSS Frontline Leadership Program runs a full-day workshop (08:00 to 16:30, 8 modules) on hazard identification and risk management for supervisors and leaders. Its core message: frontliners do not manage paperwork, they manage risk exposure in the field, and if risk is not controlled, work must not continue. It teaches the Ma'aden 5x5 Risk Matrix, the hierarchy of controls, the Ma'aden JSA template, dynamic risk assessment and critical control verification. Learners pass with 80% on a 25-question, 45-mark theory test (36/45), plus a team practical.",
+      "sections": [
+        {
+          "heading": "Course flow",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "08:00 Introduction and expectations",
+                "08:30 Module 1, the frontliner's role in risk; Module 2, hazard identification",
+                "10:15 Module 3, risk assessment and the risk matrix",
+                "11:30 Module 4, JSA development on Ma'aden templates",
+                "13:30 Module 5, dynamic risk assessment and field leadership",
+                "14:30 Module 6, controls and critical control management",
+                "15:30 Module 7, wrap-up; Module 8, team exercise and practical assessment",
+                "16:00 Theory test and close"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "The frontliner's role",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "MSHEM sets three non-negotiables: identify hazards before any work begins, assess risk with the approved tools (Ma'aden Risk Matrix and JSA), and verify in the field as conditions change. Paperwork completed does not mean the job is safe."
+            },
+            {
+              "type": "p",
+              "text": "The frontliner is responsible for identifying hazards before work, assessing risk correctly, verifying controls work, keeping the work matched to the plan and acting at once on unsafe conditions. They are accountable for people, equipment, the environment and the process."
+            },
+            {
+              "type": "p",
+              "text": "Poor supervision lets risk grow: work not verified in the field, assumptions about understanding, shortcuts quietly accepted, issues seen but not challenged. Effective supervision means being present where the work happens, engaging workers on the task and hazards, verifying controls and stopping work when needed."
+            }
+          ]
+        },
+        {
+          "heading": "Stop work authority",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Every worker can stop work when a hazard is identified, conditions change, or controls are missing or ineffective. The supervisor supports the stop, makes it safe and never penalizes a genuine safety concern. A HIGH or EXTREME risk means stop immediately."
+            }
+          ]
+        },
+        {
+          "heading": "Hazard identification",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A hazard is a source of harm. Risk is likelihood x consequence. The course example: a moving conveyor is the hazard; a person drawn in and seriously injured is the risk."
+            },
+            {
+              "type": "p",
+              "text": "Scan every task across six hazard types: physical (movement, noise, heat, vibration), chemical (gas, dust, fumes, liquids), biological (bacteria, contamination), ergonomic (lifting, posture, repetition), psychosocial (fatigue, stress, time pressure) and energy sources. Energy sources cause the most serious incidents, so look for them first: mechanical, electrical, hydraulic and pneumatic, gravity (height, suspended loads), thermal and chemical. Always ask what energy is present, whether it is fully controlled, and what happens to people if it is released."
+            },
+            {
+              "type": "p",
+              "text": "Hazards come from the task, equipment and tools, the work environment, work methods and human behavior. Look before work (JSA and planning), during work (dynamic risk assessment), whenever conditions change, and after incidents and near misses."
+            },
+            {
+              "type": "p",
+              "text": "Routine work needs the same control as high-risk work. Most incidents happen on familiar, repeated tasks, because familiarity reduces attention and risk gets underestimated."
+            },
+            {
+              "type": "p",
+              "text": "Hazard identification fails through copied JSAs, a rushed hazard hunt, workers left out, and missed simultaneous operations (SIMOPS)."
+            }
+          ]
+        },
+        {
+          "heading": "Risk assessment",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Assess against the worst credible outcome. Inherent risk is the danger with no controls in place. Residual risk is what remains after controls, and it only drops if the controls work. Controls mainly cut likelihood; consequence rarely changes, because a fall can still be fatal. If the worst credible outcome is a fatality, a LOW rating is unlikely to be realistic."
+            },
+            {
+              "type": "p",
+              "text": "Likelihood scale: L1 rare (never seen under normal conditions), L2 unlikely (has happened, not common), L3 possible (has happened before), L4 likely (happens regularly if not controlled), L5 almost certain (will happen frequently if uncontrolled)."
+            },
+            {
+              "type": "p",
+              "text": "Consequence scale: 1 very low (minor injury), 2 low (medical treatment), 3 moderate (lost-time injury), 4 high (permanent disability), 5 very high (fatality)."
+            }
+          ]
+        },
+        {
+          "heading": "The Ma'aden risk matrix",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Rows are likelihood, columns are consequence 1 to 5 (L = low, M = medium, H = high, Ex = extreme): - L5 almost certain: M, H, Ex, Ex, Ex - L4 likely: M, H, H, Ex, Ex - L3 possible: L, M, H, H, Ex - L2 unlikely: L, L, M, H, H - L1 rare: L, L, L, M, H"
+            }
+          ]
+        },
+        {
+          "heading": "What each rating requires",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "LOW: manage and monitor; proceed with normal controls in place.",
+                "MEDIUM: improve controls; strengthen them before and during work.",
+                "HIGH: do not proceed without controls; escalate for approval per Ma'aden requirements.",
+                "EXTREME: stop work; do not proceed until formally authorized and controlled."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Never force a rating down to avoid an approval step, speed up a job or match what others expect. \"Nothing has happened before, so it must be low\" is listed as a dangerous practice. The course line: a correct HIGH is far safer than an incorrect MEDIUM."
+            }
+          ]
+        },
+        {
+          "heading": "Haul-truck crossing example",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The course's own mining example is one haul truck crossing a walkway every five minutes. Inherent: frequent heavy vehicle movement across a pedestrian route, and being struck could be fatal. Residual: a controlled crossing point, signals, segregation and right-of-way rules sharply cut the likelihood. The consequence stays fatal, so the rating drops through likelihood only."
+            }
+          ]
+        },
+        {
+          "heading": "Hierarchy of controls",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "From strongest to weakest: elimination (physically remove the hazard), substitution (replace it with something safer), engineering (isolate people from the hazard), administrative (change the way people work), PPE (last layer). Procedures and PPE do not remove a high risk. PPE may reduce the severity of injury, but the hazard is still there. Controls that rely on people are less reliable than controls that do not."
+            }
+          ]
+        },
+        {
+          "heading": "Job safety analysis (JSA)",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A JSA turns hazard ID and risk assessment into a step-by-step plan: break the job into steps, identify hazards per step, rate each with the matrix, apply controls using the hierarchy, and name an owner for each control. The Ma'aden template columns are: step, sequence of job steps, potential hazards, risk, control measures, residual risk, action by."
+            },
+            {
+              "type": "p",
+              "text": "A JSA is required when the task is non-routine or unfamiliar, the work is high-risk (lifting, isolation, SIMOPS), conditions have changed, new hazards appear, work does not match the procedure, or a permit is used with no specific SWI or SOP. It is always required for high energy, potentially fatal consequences or multiple interacting risks. If in doubt, do one."
+            },
+            {
+              "type": "p",
+              "text": "A JSA may be skipped only when all of these hold: the task is routine and repetitive, a current SOP or SWI exists, hazards are known and controlled, risk is LOW, nothing has changed, and the team is competent. If any answer is no or uncertain, stop and do the JSA."
+            },
+            {
+              "type": "p",
+              "text": "A JSA is not a training document, not a paperwork exercise, not copy-paste, not a one-time activity, and not something so long nobody reads it."
+            }
+          ]
+        },
+        {
+          "heading": "Dynamic risk assessment",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Dynamic risk assessment is reassessing hazards and risk during the task. It is not a new form; it applies the tools already in use (hazard ID, the matrix, JSA review, permit controls) in real time. Reassess when conditions change (weather, environment, SIMOPS), when the work no longer matches the plan, when new hazards appear, and when a control is missing, bypassed or no longer effective."
+            },
+            {
+              "type": "p",
+              "text": "Escalate through Management of Change (MOC) when the change alters the task scope, introduces new or higher risk, changes equipment, process or design, falls outside the approved procedure or JSA, or could lead to serious injury or fatality. Frontliners must not manage significant change alone."
+            }
+          ]
+        },
+        {
+          "heading": "Frontliner decision guide",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "Risk still controlled: continue with caution.",
+                "Controls need to change: stop and update the JSA.",
+                "Change significant or unclear: stop and escalate (MOC).",
+                "Unsure either way: stop and reassess."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Critical controls",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Critical controls prevent or mitigate serious injury or fatality: energy isolation (LOTO), working-at-height protection, confined space controls and lifting controls. The test: if this control fails, could someone be killed? If yes, it is critical."
+            },
+            {
+              "type": "p",
+              "text": "Verify them yourself. Do not assume a control is there because the JSA says so, the permit is approved or the job has started. Check it is present, used correctly and protective if something goes wrong. If a critical control is missing, bypassed or not working: stop work, do not proceed until it is restored, make the area safe and tell everyone affected. Then find out why it failed (not understood, not practical, or bypassed) and fix the cause."
+            }
+          ]
+        },
+        {
+          "heading": "Five questions before deciding",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Ask: what are the hazards; what is the worst outcome; what controls are in place; are the critical controls effective; what has changed since the plan. Then decide: risk controlled, continue; controls weak, stop and improve; critical control missing, stop work; significant change, escalate through MOC."
+            }
+          ]
+        },
+        {
+          "heading": "Common failures",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Trusting paperwork, copying JSAs, ignoring change, chasing only the easy hazards, over-relying on PPE, and forcing risk to LOW. Most incidents come from known hazards that were not properly controlled."
+            }
+          ]
+        },
+        {
+          "heading": "Assessment",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Theory: 25 questions for 45 marks (10 multiple choice, true/false, and 5 written scenarios worth 5 marks each); pass is 80% = 36/45. The facilitator reviews any answer that continues work with uncontrolled risk, a missing or failed critical control, or an unescalated HIGH or EXTREME, and can require coaching and reassessment even near the pass mark. Assessed areas: hazard ID exercise, JSA development, risk assessment and the theory test. The practical is a shutdown scenario with LOTO, confined space entry, work at height and electrical work running at once, while isolation boundaries blur between teams."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "maaden training pto leadership",
+        "frontline supervision training pack",
+        "risk assessment framework",
+        "mshem 06 01 general ehss rules",
+        "people machinery interaction"
+      ]
+    },
+    {
+      "slug": "maaden-training-pto-leadership",
+      "group": "Training",
+      "title": "Ma'aden training: Planned Task Observation (PTO) leadership",
+      "status": "established",
+      "lastUpdated": "2026-11-29",
+      "summary": "Ma'aden's Supervisor Leadership Program runs a full-day, 6-module workshop on Planned Task Observations (PTOs). A PTO is a planned observation of one defined task against its approved procedure. It checks whether five things still match while the work runs: the task, the procedure, the people, the controls and the field conditions. The course moves supervisors from a permit-approval mindset to field verification, using a five-step process: plan and prepare, observe, compare, feedback, record and follow up. Competence needs 80% in both the theory (28/35) and the practical (32/40), and one critical safety failure in the practical fails the learner regardless of score.",
+      "sections": [
+        {
+          "heading": "What a PTO is",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A PTO verifies how a task is actually done in the field. It checks that the process is relevant, the procedure is followed and the controls are adequate, and it shows whether the procedure, method or controls need improving. It works best when planned, respectful and focused on learning. The course states the reason plainly: PTOs are not done to catch people out, but to see how work is really being done and whether procedures protect people."
+            },
+            {
+              "type": "p",
+              "text": "A PTO is not a general walkaround, not a replacement for a field interaction, not a critical control verification (unless the task requires it), and not a fault-finding or disciplinary tool. It is not complete until findings are recorded and actions followed up."
+            }
+          ]
+        },
+        {
+          "heading": "Where it fits",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "Field interaction: broad behavior and safety conversations.",
+                "Planned task observation: a defined task observed against a procedure.",
+                "Layered audit: assurance that systems and standards work as intended."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Managers, superintendents, supervisors and specialists may all be required to do PTOs. The observer must know the task well enough to ask useful questions, and should bring in a competent person or the procedure owner where technical depth is needed. Site activity schedules may set minimum numbers."
+            }
+          ]
+        },
+        {
+          "heading": "Procedure drift",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Work slowly moves away from the documented procedure. Small shortcuts look harmless, repetition makes the deviation normal, risk climbs without anyone noticing, and the gap between procedure and practice widens. PTOs are meant to catch drift before it contributes to an incident."
+            },
+            {
+              "type": "p",
+              "text": "The course separates three causes. At-risk behavior: the crew does not follow a correct procedure. Procedure problem: the procedure does not reflect safe or practical work. System problem: training, access, tools, supervision or planning is inadequate."
+            }
+          ]
+        },
+        {
+          "heading": "The four PTO outcomes",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "Good practice (procedure followed and correct): reinforce and recognize what was done well; record positive findings.",
+                "Drift or at-risk (procedure correct but not followed): stop or pause if unsafe, coach, reset expectations; record the deviation and corrective actions.",
+                "Procedure issue (procedure followed but not correct): control the risk and escalate a procedure review; record the improvement action and owner.",
+                "High priority (procedure neither followed nor correct): stop if required, make safe, escalate; record high-priority actions and follow-up evidence."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Step 1: plan and prepare",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Pick high-risk, high-uncertainty work first: tasks linked to major hazards, recent incidents or known weak controls, new, modified or infrequent tasks, contractor work, handovers, SIMOPS or changed conditions, and tasks where practice is suspected to differ from the procedure. The course's own prioritization exercise picks a new pump isolation or a recently modified sampling task over routine housekeeping."
+            },
+            {
+              "type": "p",
+              "text": "Review the procedure before going out: the task sequence and critical steps, hazards and required controls, PPE, permits, isolations, tools and competency, and where errors are most likely. Then inform and align: confirm access and PPE, notify the area supervisor, explain the purpose, confirm timing, and make clear that unsafe work will be stopped or paused."
+            },
+            {
+              "type": "p",
+              "text": "Before observing, the supervisor should be able to answer: which procedure or SWI, and why this task; what the critical steps, hazards and controls are; what questions to ask; what would trigger a stop or pause; and how findings will be recorded."
+            }
+          ]
+        },
+        {
+          "heading": "Step 2: observe",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Open by restating the purpose, confirming the task and procedure, and asking the worker to explain the task in their own words, which hazards and controls matter most today, and what would make them stop."
+            },
+            {
+              "type": "p",
+              "text": "Questions that test understanding: talk me through the steps; what are the main hazards today; which controls must be in place before you start; what part is most likely to go wrong; what would you do if conditions changed; where does the procedure state that requirement."
+            },
+            {
+              "type": "p",
+              "text": "Look beyond compliance: task sequence, controls (present, suitable, used correctly), behaviors (shortcuts, workarounds), conditions (weather, equipment, people, SIMOPS) and team communication."
+            },
+            {
+              "type": "p",
+              "text": "A PTO never lets uncontrolled risk continue. Stop or pause for an unsafe deviation, a missing critical step or control, a worker who does not understand the hazard or control, or changed conditions the procedure no longer covers. Coach and reset before work restarts."
+            },
+            {
+              "type": "p",
+              "text": "Write facts, not assumptions: what was observed, heard and verified, linked to the procedure step. Avoid vague notes like \"poor attitude\"."
+            }
+          ]
+        },
+        {
+          "heading": "Step 3: compare",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Compare each critical step against what happened, confirm where the procedure was followed, find gaps, deviations, unclear steps or missing controls, and decide whether the issue is behavior, procedure quality or system support. Control the immediate risk first, then correct, escalate or improve. Record three kinds of finding: positive practice to share, at-risk behavior to coach, and procedure or system issues to review. A procedure followed correctly can still need improving."
+            }
+          ]
+        },
+        {
+          "heading": "Step 4: feedback",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Start with what was done well, use facts rather than opinions about the person, explain why it matters, coach the correct method, and confirm understanding and next actions. The feedback model is Acknowledge, Explain, Coach, Agree, Follow up."
+            },
+            {
+              "type": "p",
+              "text": "Weak feedback against strong: - \"You need to do better\" is vague and personal. Strong: \"You confirmed the isolation point, but the procedure requires each member to lock on before work starts.\" - \"The procedure is wrong\" has no owner or action. Strong: \"The procedure doesn't reflect the current valve layout. We'll stop and raise a review action with the owner today.\" - \"Good job\" is unclear. Strong: name the exact safe behavior that was done."
+            },
+            {
+              "type": "p",
+              "text": "With a defensive worker, listen first, separate the person from the problem, bring the talk back to procedure, hazard and control, acknowledge real barriers, and be clear when a standard applies immediately."
+            }
+          ]
+        },
+        {
+          "heading": "Step 5: record and follow up",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Record the task and procedure, who was involved and where, positive behaviors, at-risk behavior or procedure gaps, improvement opportunities, and actions with owners, due dates and follow-up needs. Records let trends be reviewed and actions tracked."
+            },
+            {
+              "type": "p",
+              "text": "Actions must be SMARTA: specific, measurable, achievable, relevant, timely and agreed (the owner has accepted it). \"Retrain crew\", \"update procedure\" and \"fix PPE issue\" are the course's examples of weak actions: no scope, no owner, no deadline or no measure."
+            },
+            {
+              "type": "p",
+              "text": "Follow-up is part of the job: check the immediate risk was controlled, confirm owners, chase overdue or ineffective actions, share learnings with other teams, and use trends to find recurring procedure or training gaps."
+            }
+          ]
+        },
+        {
+          "heading": "Common traps",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Arriving without reading the procedure, watching without asking questions, treating the PTO as a tick-box, failing to stop unsafe work, recording vague findings, and assigning actions without a clear owner or agreement."
+            }
+          ]
+        },
+        {
+          "heading": "Assessment",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Part A theory: 10 multiple choice, 10 true/false and 3 written questions for 35 marks; pass 28/35. Part B practical: a group PTO field exercise observed by the facilitator, 40 marks; pass 32/40. Both must be passed. A learner can score 80% and still be Not Yet Competent for a critical safety failure: letting uncontrolled risk continue, failing to stop or pause unsafe work, ignoring a missing critical control, or behavior that undermines worker trust or safety."
+            },
+            {
+              "type": "p",
+              "text": "The course closes with the line \"The permit is the plan, you are the control.\""
+            }
+          ]
+        }
+      ],
+      "related": [
+        "maaden training hazard id risk management",
+        "frontline supervision training pack",
+        "risk assessment framework",
+        "new foremen onboarding",
+        "mshem 06 01 general ehss rules"
+      ]
+    },
+    {
+      "slug": "training-equipment-a-and-u-formulas",
+      "group": "Training",
+      "title": "Training: Equipment A&U and the key formulas",
+      "status": "emerging",
+      "lastUpdated": "2026-11-29",
+      "summary": "Peter's eight-day Equipment A&U and Operational Efficiency program (planned 14 to 22 September 2026, Fridays off) teaches availability, utilization, productivity and efficiency on ADW's own A&U workbook and production data. The core is a time ladder: 24 calendar hours, minus unscheduled time, downtime, standby and rate loss, with a different owner at each step. The one line to remember is Utilization = Availability x Use of Availability, because the same utilization can come from a workshop problem or a dispatch problem. Excavator and truck productivity, match factor, TKPH and a loss tree turn lost hours into lost BCM. Two items were open before the program started: the formulas behind the workbook's \"Use %\" and \"Usage\" columns, and the missing bucket capacities on the ADW equipment register.",
+      "sections": [
+        {
+          "heading": "The time ladder",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "Calendar time: 24.0 h per unit per day.",
+                "Minus unscheduled time (not rostered, off-hire, reserve) = scheduled time. A roster decision, not a fact.",
+                "Minus downtime (breakdown plus planned maintenance) = available time. Owner: Maintenance.",
+                "Minus standby and operational delay (no job, no location, meal, prayer, blast, shift change, dusty, waiting for GC) = operating time. Owner: Production.",
+                "Minus rate loss (working below the achievable rate) = effective productive time. Owner: face, road, GET, operator."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "At ADW two 12-hour shifts make scheduled time normally 24.0 h. Friday is the planned maintenance day: whether the workbook drops scheduled time or books the hours as planned downtime moves Friday availability by 20-plus points on affected units, so confirm which before trending a Friday. Holiday zero days (27 May, Eid) belong outside scheduled time or flagged and excluded."
+            }
+          ]
+        },
+        {
+          "heading": "The three core ratios",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "Availability = available time / scheduled time. Was the machine fit to work? Owner: Maintenance.",
+                "Use of Availability (UoA) = operating time / available time. Did we use the machine we had? Owner: Production.",
+                "Utilization = operating time / scheduled time. Did the machine work? Owner: both.",
+                "Utilization = Availability x Use of Availability."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Never quote utilization without both factors. 60% utilization from 95% availability and 63% UoA is a dispatch problem; 60% from 75% availability and 80% UoA is a workshop problem. They need opposite responses."
+            },
+            {
+              "type": "p",
+              "text": "The ADW A&U workbook carries five ratios per unit: Availability, Use of Availability, Use %, Usage and Utilization. \"Use %\" and \"Usage\" are site labels whose cell formulas had not been read when the program was written. Use the three core ratios until the formulas are confirmed from the workbook."
+            }
+          ]
+        },
+        {
+          "heading": "Three availability definitions",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "Physical availability = (scheduled - all downtime) / scheduled. The operations number and the one the A&U workbook reports.",
+                "Mechanical availability = operating / (operating + unplanned repair). The workshop number; always reads higher than physical.",
+                "Inherent availability = MTBF / (MTBF + MTTR). A design and reliability figure.",
+                "MTBF = operating hours / failures.",
+                "MTTR = total repair hours / failures."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Establish which definition a contract, OEM or client target uses before agreeing to it. An 85% physical availability target is a much harder commitment than 85% mechanical."
+            }
+          ]
+        },
+        {
+          "heading": "Standby classes",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "Class 1, fixed (meal, prayer, shift change, pre-use inspection): not a target. About 4.1 h per unit per day at ADW, roughly 17% of scheduled time.",
+                "Class 2, process (blasting, clearance, survey, refuel, relocation, tramming): reducible by scheduling and clearance discipline only.",
+                "Class 3, coordination (no job, no location, no material, waiting for excavator, truck, GC or dozer, bench cleanup): the recoverable hours. Same production cost as a breakdown hour, with no repair invoice.",
+                "Class 4, conditions (dusty, wet, road condition, visibility, high spots): owned by grader and water truck coverage."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "The test for any ambiguous reason code: name the thing that would have to change for the machine to be working right now. Two common errors: everything dumped into \"no job\", and coordination stops booked as breakdown."
+            },
+            {
+              "type": "p",
+              "text": "The ceiling for UoA is not 100%. Max UoA = (available - fixed standby) / available. At 96% availability on 24 h that ceiling is 82.2%. Measure every gap against the ceiling."
+            }
+          ]
+        },
+        {
+          "heading": "Excavator productivity",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "Q (BCM/h) = (3600 / Tc) x q x K x (1 / S) x E.",
+                "Tc = cycle time in seconds (dig, swing loaded, dump, swing empty); q = heaped bucket capacity in m3 (SAE 2:1); K = fill factor; S = swell factor; E = job efficiency (productive minutes per hour / 60).",
+                "Swing factor: 1.10 at 45 degrees, 1.00 at 90, 0.91 at 120, 0.77 at 180."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Job efficiency E is not UoA. E is interruption inside an operating hour; UoA is whole-hour standby. Applying both to one number double-counts."
+            },
+            {
+              "type": "p",
+              "text": "Fill factor without a scale: effective loose volume per pass = payload / loose density / passes counted; actual K = effective loose per pass / rated bucket q. Consistency check: bucket x fill x passes must equal the truck's rated load. If it doesn't, check bucket capacity, then fill factor, then payload."
+            },
+            {
+              "type": "p",
+              "text": "Payload rule 10/10/20: no more than 10% of loads above 100% of rated payload, none above 120%, fleet mean at or just below 100%."
+            }
+          ]
+        },
+        {
+          "heading": "Truck productivity and matching",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "BCM per load = payload (t) / loose density (t/m3) / swell factor.",
+                "Truck output = (60 / cycle time in min) x BCM per load.",
+                "Segment time = distance / speed at that segment's total resistance.",
+                "Loading cycle = passes x Tc + spot time.",
+                "Trucks for match factor 1 = truck cycle / loading cycle.",
+                "Match factor = (trucks x loading cycle) / (loaders x truck cycle). Below 0.95 the loader waits; 0.95 to 1.05 balanced; above 1.05 trucks queue.",
+                "TKPH = mean tire load (t) x (round trip km x cycles per hour); mean tire load = (loaded + empty tire load) / 2.",
+                "Total resistance = grade resistance + rolling resistance; 1% rolling resistance is about 10 kg per tonne GVW."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Speed up loading and you need more trucks, or the gain comes straight back as \"waiting for truck\" standby. A longer haul raises TKPH while lowering production, so re-run TKPH after any cycle or payload change."
+            }
+          ]
+        },
+        {
+          "heading": "Efficiency and cost",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "Rate performance = actual BCM per operating hour / this unit's benchmark BCM per operating hour.",
+                "MEE = Availability x UoA x Rate performance x Quality = Utilization x Rate performance x Quality.",
+                "Cost per BCM = cost per operating hour / BCM per operating hour."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Quality is not measured at ADW: report it as 1.0 and label the result \"excluding quality loss\"."
+            }
+          ]
+        },
+        {
+          "heading": "Converting hours to production",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "Recoverable BCM = addressable standby hours x achieved BCM per operating hour. Use for recovery estimates.",
+                "Loss tree BCM = hours x each unit's benchmark rate. Use for distance from potential.",
+                "Tons = BCM x 2.7 (site convention)."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "State which basis was used every time."
+            }
+          ]
+        },
+        {
+          "heading": "ADW benchmark rates (equipment register, confirmed 2026-07-22)",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "EX-262 Komatsu PC2000: 400 BCM/h",
+                "EX-340 CAT 6020: 430 BCM/h",
+                "EX-123 CAT 6020B: 380 BCM/h",
+                "EX-263 CAT 6015: 310 BCM/h",
+                "EX-253 CAT 6015: 310 BCM/h",
+                "EX-247 Komatsu PC1250: 260 BCM/h"
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Compare a unit to its own benchmark, never to a fleet average across machine classes. The program's first-principles check found EX-262's 400 BCM/h sound, with the machine physically capable of 1,009 BCM/h. Bucket capacities are not on the register, so no excavator productivity calculation can be run until they are added."
+            }
+          ]
+        },
+        {
+          "heading": "Data checks before any analysis",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "Do totals cells equal the row sums? (June 3 excavator diesel: 8,310 total vs 10,250 row sum; the row sum wins.)",
+                "Any all-zero rows? Exclude and flag; never average them in.",
+                "Any calendar events in the window (Eid, the Friday maintenance window)?",
+                "Is the running-hours to A&U operating-hours gap inside its normal 1.5 to 2.7 h per unit per shift? If it vanished, standby data has stopped being recorded.",
+                "Are undeployed units sitting in the fleet ratios (AGC-5039, AGC-5040)?"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "The four-workbook stack",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "Running hours log: did the engine run, who was on it, is fuel out of ratio.",
+                "A&U workbook: was the running time productive, and if not, why.",
+                "Daily Client Meeting Report: what the number is and roughly when.",
+                "INX-SUM survey: did the ground actually move."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Investigate a bad number in that order: daily report, A&U, running hours, survey. The production month normally runs from the 25th to the 24th (December 2026 is the exception, 25 Nov to 31 Dec)."
+            }
+          ]
+        },
+        {
+          "heading": "Program outline",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Day 1 the time model; Day 2 availability; Day 3 utilization and use of availability; Day 4 excavator productivity; Day 5 truck productivity, matching and fleet sizing; Day 6 operational efficiency; Day 7 measurement, data integrity and the loss tree; Day 8 automation and capstone. Each day has exercises and a field task (for example reading the workbook's actual cell formulas, a breakdown reason audit, a cycle study, a rolling resistance walk)."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "fleet availability utilization",
+        "production data stack",
+        "daily production report",
+        "loading hauling tipping",
+        "2027 fleet budget capacity plan"
+      ]
+    },
+    {
+      "slug": "training-iso-ims",
+      "group": "Training",
+      "title": "Training: ISO integrated management system (ISO 9001, 14001, 45001)",
+      "status": "emerging",
+      "lastUpdated": "2026-11-29",
+      "summary": "Peter's 7-day IMS handout is a 30-minutes-a-day course on running quality (ISO 9001), environment (ISO 14001) and occupational health and safety (ISO 45001) as one integrated management system, applied to haul ramps, the ROM pad and crusher feed with CAT 6020 excavators and CAT 777 trucks. The three standards share one engine, Plan-Do-Check-Act, and one clause structure, clauses 4 to 10. Each day covers one part of that structure with a 10-minute quick check. The practical message: an auditor believes evidence (logs, inspections, training records), not intentions.",
+      "sections": [
+        {
+          "heading": "What each standard does on ramp to ROM",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "ISO 9001, quality: consistently meet requirements and improve. Correct ore and waste to the correct destination (no misdumps), stable ROM feed, consistent shift reporting and change control for roads, routes and dump points.",
+                "ISO 14001, environment: control environmental impacts and meet compliance obligations. Dust control on ramps, haul roads and the ROM pad, spill prevention and response readiness, waste management (oils, filters, rags) and housekeeping.",
+                "ISO 45001, OH&S: prevent injury and ill health by controlling hazards and risks. Vehicle interaction (777 to 777, 777 to LV, 777 to dozer or grader), rollover prevention on ramps and dumps (berms, road condition, speed), and crusher and ROM pinch points, exclusion zones, guarding and LOTO."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "PDCA, the shared engine",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "Plan: decide what matters, identify risks, set objectives. On site: traffic plan, speed limits, berm and road standards, dust plan, ROM segregation rules.",
+                "Do: run operations with defined controls. Operate the 777s, 6020s and ROM to those standards.",
+                "Check: measure, inspect and audit. Road and berm inspections, supervisor speed spot checks, spill log, dispatch reports, crusher downtime reasons.",
+                "Act: fix causes and prevent repeats. Training, road redesign, better supervision, changed procedure."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Clauses 4 to 10",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "Clause 4 Context",
+                "Clause 5 Leadership",
+                "Clause 6 Planning",
+                "Clause 7 Support",
+                "Clause 8 Operation",
+                "Clause 9 Performance evaluation",
+                "Clause 10 Improvement"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Clause 4: context",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Scope sets the boundaries. The handout's example: \"Open-pit haul roads/ramps, ROM pad operations, and crusher feed handling, including contractors and support equipment interfaces.\""
+            },
+            {
+              "type": "p",
+              "text": "Interested parties: workforce and contractors (safe, clear standards, fair enforcement), the client or owner (reliable production and compliance), regulators (environmental and OH&S law), and the community (dust, noise, spills)."
+            },
+            {
+              "type": "p",
+              "text": "Compliance obligations: environmental (dust, spills, hazardous waste handling, water controls) and OH&S (traffic rules, competence requirements, incident reporting). If you cannot show the evidence, an auditor will assume it did not happen."
+            }
+          ]
+        },
+        {
+          "heading": "Clause 5: leadership",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "An integrated policy commits to meeting requirements and compliance obligations, preventing injury and ill health and protecting the environment, worker consultation and participation, and continual improvement."
+            },
+            {
+              "type": "p",
+              "text": "Roles on ramp to ROM: - Leadership sets the non-negotiables: critical controls come before production. - Supervisors verify critical controls daily: roads, berms, speeds, ROM rules, crusher zones. - Dispatch and grade control own destination control and capture misdumps and contamination. - Operators and contractors follow the standards and report hazards and near misses."
+            },
+            {
+              "type": "p",
+              "text": "Participation is working when operators raise defects (roads, dust, ROM congestion) and see them acted on, near misses are treated as learning rather than blame, and stop-work triggers are respected."
+            }
+          ]
+        },
+        {
+          "heading": "Clause 6: planning, three lenses",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "ISO 9001 asks what could stop us meeting requirements (risk and opportunity). Ramps: wrong destination or delays cut ROM feed. ROM and crusher: contamination or oversize causes downtime.",
+                "ISO 14001 asks what we do that interacts with the environment (aspect to impact). Ramps: haul road dust affects air and visibility. ROM and crusher: dust, noise, spillage.",
+                "ISO 45001 asks what could cause harm (hazard to risk). Ramps: collision, rollover, fatigue. ROM and crusher: pinch points, unguarded zones, interaction areas."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Clauses 7 and 8: support and operations",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Support covers competence (operator and contractor training plus verification), communication (shift handover, radio discipline, call-up points) and documented information (procedures, checklists and logs, kept simple)."
+            },
+            {
+              "type": "p",
+              "text": "Operations are the controls that run the mine: - Speed limits: pit 30 km/h, ROM pad 10 km/h, workshop and yard 10 km/h. - Traffic Management Plan: right of way, LV separation, intersections. - Road and berm standards, inspections and defect close-out. - Dust suppression plan: water cart priorities and triggers. - ROM segregation rules to avoid contamination. - Crusher and ROM safety: guarding, exclusion zones, LOTO for maintenance."
+            },
+            {
+              "type": "p",
+              "text": "Day 6 exercise: list the top five critical controls for ramp to ROM (those that prevent a fatality, a major spill or a major quality escape), how each is verified, and the response when it fails."
+            }
+          ]
+        },
+        {
+          "heading": "Clause 9: performance evaluation",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Evidence sources that need no telematics: supervisor speed spot checks (pit and ROM), road and berm inspections with defect closure, dust watering logs and exception notes, the spill log, dispatch reports of misdumps and contamination, and operations-related crusher downtime causes."
+            },
+            {
+              "type": "p",
+              "text": "A minimum IMS KPI set: - Safety: high-potential near misses; vehicle interaction events. - Environment: spills (count and litres); dust control exceptions. - Quality: misdumps or wrong destination; contamination and oversize disruptions."
+            }
+          ]
+        },
+        {
+          "heading": "Clause 10: improvement",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The corrective action loop: define the problem clearly, find the system root cause (not blame), apply the corrective action (change control, training, engineering or supervision), then verify it worked by watching the trend improve. Day 7 exercise: take one recurring issue (speeding, dust, ROM contamination, a near miss) and answer what control failed, the likely root cause, and what evidence proves it is fixed."
+            }
+          ]
+        },
+        {
+          "heading": "Progress",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Per the 2026-10-01 Notion projects snapshot, Days 1 to 5 were done (10 to 14 July) and Days 6 and 7 were scheduled for 15 and 16 September."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "maaden training hazard id risk management",
+        "mshem 06 01 general ehss rules",
+        "risk assessment framework",
+        "dump management",
+        "people machinery interaction"
       ]
     }
   ]
