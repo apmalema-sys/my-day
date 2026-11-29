@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T19:58:12",
+  "generatedAt": "2026-11-29T20:00:31",
   "date": "2026-11-29",
   "runNumber": 225,
   "summary": "1. Broken stock: compiled from the dashboard only (last run 26-Nov; 27/28-Nov NOT RUN, PDF not landed); 27/28/29-Nov e-mails and the 28-Nov Mineable Area PDF registered as pending dashboard; not analyzed here. 2. Key operational findings: Production (CMR, trucks): Nov 26 21,545 BCM vs 23,811; Nov 27 10,540 vs 10,735 (Friday roster); Nov 28 18,569 vs 21,471. 3. Final Report excavators 55.4% / 57.1% / 53.3%; trucks 85.1% / 86.8% / 88.9%. 4. EX-123, EX-253 and EX-340 held down 69-72 h/day; lost hours and BCM/t conversions are in daily-production-report and fleet-availability-utilization (tons = BCM x 2.7, same-day unit rate or labeled fleet-average estimate). 5. INX-SUM survey vs trucks: +8,329, +3,212, -3,261 BCM; cycle +8,327 BCM. 6. Tracker 28-Nov: 17.390 Mt, 265.8 kt behind, 19.56 Mt realistic. 7. Week 48: 389,791 t vs 400,498 t (-2.67%). 8. Maaden EOM: SAR 12,450,966.77 vs 13,038,140.23 in October. 9. Contradictions logged (not resolved): DPR Friday target 21,471 vs CMR 10,735; truck-hour causes exceed the shortfall; required rate for 20 Mt 82.8/84/89.8/93.7 kt/day; compliance 78% vs 84%; hot seating +134 kt in tracker vs \"will not be implemented\"; closing broken stock CMR 165,795 / DPR 144,250 / dashboard 146,580 BCM; plan deck has EX-340, DT-107, DT-109 at 85% while Final Report shows them down; water 350 m3 vs 250 + 190; LV-105 part mismatch; EOM 526,281 vs cycle survey 527,734 vs ~529,000. Important References: folder unchanged since 2026-11-26; Outputs/important-references-analysis_2026-11-29.md covers e-mail intelligence for Nov 26-28. Part C: Task Feedback Log: 1 unprocessed row (42518b82-d2cb-807c-8bf9-f2268876528f) resolved and marked Processed. Part D: Notes & References: 2 new/edited rows ingested (Rotation Focus; Weekly Review and Plan, edited 29-Nov) to RAW/Notes & References. Notion tasks created (4, Status Inbox, Assignee Peter, Meeting relation set): Get the Stage 6 MOC and risk assessment signed off, then put a machine on the fill material [ADW]; Take photos of the Stage 6 fill area and send them [ADW]; Send the Stage 4 and Stage 5 area map and details to the recovery plan group [ADW]; Decide the Saudi licence and Dover test rule for new drivers and agree on-site testing with Paul [ADW]. Not read this pass: Workshop Daily Report 29-Nov (no text layer), Q4 recovery pptx 27-Nov, HV/LV week-49 schedules, .opus shift summaries, CIP and FCST files (registered by name).",
@@ -24,12 +24,41 @@
     },
     {
       "label": "Days Remain",
-      "value": "25",
-      "delta": "in production month",
+      "value": "26",
+      "delta": "after 28 Nov",
       "good": null
     }
   ],
-  "trend": [],
+  "trend": [
+    {
+      "date": "2026-11-25",
+      "label": "25 Nov",
+      "actual": 23095,
+      "target": 23811,
+      "half": false
+    },
+    {
+      "date": "2026-11-26",
+      "label": "26 Nov",
+      "actual": 21545,
+      "target": 23811,
+      "half": false
+    },
+    {
+      "date": "2026-11-27",
+      "label": "27 Nov",
+      "actual": 10540,
+      "target": 11905,
+      "half": true
+    },
+    {
+      "date": "2026-11-28",
+      "label": "28 Nov",
+      "actual": 18569,
+      "target": 23811,
+      "half": false
+    }
+  ],
   "fleet": {
     "exUnits": 6,
     "dtUnits": 21,
@@ -405,7 +434,24 @@
       "comment": "250 H Service"
     }
   ],
-  "plan": null,
+  "plan": {
+    "cycleStart": "2026-11-25",
+    "cycleEnd": "2026-12-24",
+    "monthlyTarget": 666701,
+    "normalTarget": 23811,
+    "fridayTarget": 11905,
+    "lastReported": "2026-11-28",
+    "lastLabel": "28 Nov",
+    "mtd": 73749.0,
+    "targetToDate": 83338,
+    "trendSum": 73749,
+    "daysRemain": 26,
+    "normalRemain": 23,
+    "fridaysRemain": 3,
+    "remainingBcm": 592952,
+    "requiredNormal": 24202,
+    "requiredFriday": 12101
+  },
   "followUps": [
     {
       "priority": "HIGH",
