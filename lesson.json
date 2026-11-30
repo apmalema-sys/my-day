@@ -1,15 +1,16 @@
 {
-  "date": "2026-11-29",
-  "topic": "OEE Framework",
-  "title": "OEE Framework",
-  "body": "At ADW the trucks and excavators are mechanically available, yet tons still fall short. If you only watch availability, you miss where the output actually leaks: standby, wrong tips and crusher starvation.",
+  "date": "2026-11-30",
+  "topic": "Hydraulic Rock Breaker",
+  "title": "Hydraulic Rock Breaker",
+  "body": "Oversize that won't pass the grizzly stops crusher feed and idles the loading face. A breaker run badly wrecks the tool in days, can damage the excavator structure, and throws rock that can kill anyone inside the exclusion zone.",
   "keyPoints": [
-    "OEE = Availability × Performance × Quality. Availability alone flatters the fleet; a 90%+ number says nothing about what the machine did with the time.",
-    "Performance is where ADW loses most. Dump truck utilization runs 15–25 points below availability, driven by \"no location\" and \"waiting for excavator\" standby. That is a dispatch and face-management problem, not a workshop problem.",
-    "Quality in load-and-haul means the right material reaching the right place. Wrong tips on the ROM pad and low-bin crusher stops are the quality-loss signals we already capture.",
-    "Practical load-and-haul OEE target is 65–70%, not the manufacturing 85%.",
-    "Nobody computes a combined OEE yet. The inputs exist (A&U, running hours, daily report); the calculator template in RAW still needs ADW cycle-time benchmarks."
+    "Stop the instant the rock breaks. Blank firing (idle strokes after the break, or prying) is the biggest single cause of hammer damage.",
+    "Keep the tool at 90° to the rock and feed along its axis. Correct feed is when the excavator starts to feel light. Too much lifts the tracks and the machine drops hard on break-through.",
+    "Never hammer one spot for more than 15 seconds. Dust builds under the tool, dampens the impact and deforms the tip. Reposition.",
+    "50 m exclusion applies. Anyone inside it without PPE means stop immediately. Where work must happen closer, use barriers that stop fragments, and the cab needs a mesh guard or protective glass.",
+    "Stop and call the workshop if hoses vibrate excessively (punctured accumulator) or hydraulic oil shows along the tool shaft (seal failure). No field repair.",
+    "Never use the hammer to lift, lever, sweep or move boulders. Never run it with the boom, stick or bucket cylinders fully retracted or extended."
   ],
-  "apply": "When a truck sits at the loading face with the engine running, count it as lost Performance, not as \"utilized\", and ask why it is waiting.",
-  "generatedAt": "2026-11-29T19:42:02"
+  "apply": "At the ROM pad, watch the breaker on the grizzly: does the operator stop on the break, or keep striking, and is the cab guard intact with nobody inside 50 m?",
+  "generatedAt": "2026-11-30T05:27:59"
 }
