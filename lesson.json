@@ -1,16 +1,16 @@
 {
-  "date": "2026-11-30",
-  "topic": "Hydraulic Rock Breaker",
-  "title": "Hydraulic Rock Breaker",
-  "body": "Oversize that won't pass the grizzly stops crusher feed and idles the loading face. A breaker run badly wrecks the tool in days, can damage the excavator structure, and throws rock that can kill anyone inside the exclusion zone.",
+  "date": "2026-12-01",
+  "topic": "High Walls",
+  "title": "High Walls",
+  "body": "A wall nobody inspected after the last blast or the last weather event is where rock falls and slough events happen, and they hit whoever is working underneath. At ADW the Stage 4 fault in June (a 200 mm crack, still deepening) showed how fast a \"normal\" bench becomes a closure.",
   "keyPoints": [
-    "Stop the instant the rock breaks. Blank firing (idle strokes after the break, or prying) is the biggest single cause of hammer damage.",
-    "Keep the tool at 90° to the rock and feed along its axis. Correct feed is when the excavator starts to feel light. Too much lifts the tracks and the machine drops hard on break-through.",
-    "Never hammer one spot for more than 15 seconds. Dust builds under the tool, dampens the impact and deforms the tip. Reposition.",
-    "50 m exclusion applies. Anyone inside it without PPE means stop immediately. Where work must happen closer, use barriers that stop fragments, and the cab needs a mesh guard or protective glass.",
-    "Stop and call the workshop if hoses vibrate excessively (punctured accumulator) or hydraulic oil shows along the tool shaft (seal failure). No field repair.",
-    "Never use the hammer to lift, lever, sweep or move boulders. Never run it with the boom, stick or bucket cylinders fully retracted or extended."
+    "10 m exclusion zone from the edge of every high and low wall. Nobody enters without the Foreman's or Supervisor's authorization.",
+    "The Foreman or Supervisor inspects and declares the wall safe before work starts, after every blast and after every weather event. Check from inside the pit and from the crest, even when it looks fine.",
+    "All loose material within 5 m of a bench edge gets cleared. If the excavator can't reach it, the area below is declared hazardous, demarcated and barricaded.",
+    "Machines work at 90 degrees to the face so they can retreat fast. Operators stay in the cab near a dangerous area. If an operator is unsure, they don't go in and they tell the shift official.",
+    "Suspend work or restrict to daylight under full supervision for slips, dykes, frozen material on pre-split lines, or areas where a wall has collapsed before.",
+    "Supervisors record any scaling done in the shift report."
   ],
-  "apply": "At the ROM pad, watch the breaker on the grizzly: does the operator stop on the break, or keep striking, and is the cab guard intact with nobody inside 50 m?",
-  "generatedAt": "2026-11-30T05:27:59"
+  "apply": "Check the Stage 4 and block 510/511 walls: is the post-blast inspection signed off before the excavator moves in, and are machines sitting square to the face?",
+  "generatedAt": "2026-12-01T05:27:30"
 }
