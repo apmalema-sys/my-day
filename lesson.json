@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-01",
-  "topic": "High Walls",
-  "title": "High Walls",
-  "body": "A wall nobody inspected after the last blast or the last weather event is where rock falls and slough events happen, and they hit whoever is working underneath. At ADW the Stage 4 fault in June (a 200 mm crack, still deepening) showed how fast a \"normal\" bench becomes a closure.",
+  "date": "2026-12-02",
+  "topic": "Fleet Availability and Utilization",
+  "title": "Fleet Availability and Utilization",
+  "body": "Availability can read 90%+ while the pit is still short of tons. If you only chase breakdowns, you miss the machines that are fit to work and sitting idle, and that lost movement costs the same as a broken unit without the repair bill.",
   "keyPoints": [
-    "10 m exclusion zone from the edge of every high and low wall. Nobody enters without the Foreman's or Supervisor's authorization.",
-    "The Foreman or Supervisor inspects and declares the wall safe before work starts, after every blast and after every weather event. Check from inside the pit and from the crest, even when it looks fine.",
-    "All loose material within 5 m of a bench edge gets cleared. If the excavator can't reach it, the area below is declared hazardous, demarcated and barricaded.",
-    "Machines work at 90 degrees to the face so they can retreat fast. Operators stay in the cab near a dangerous area. If an operator is unsure, they don't go in and they tell the shift official.",
-    "Suspend work or restrict to daylight under full supervision for slips, dykes, frozen material on pre-split lines, or areas where a wall has collapsed before.",
-    "Supervisors record any scaling done in the shift report."
+    "Read availability and utilization together. Low utilization with high availability is a dispatch or face problem you can fix today. Low utilization with low availability is a workshop problem. The two need different responses.",
+    "Dump trucks and primary excavators run in the 90s on availability but sit 15 to 25 points lower on utilization. That gap is structural, and it is recoverable production.",
+    "The excavator sets the pace of the whole chain. Every idle excavator hour is truck and crusher feed that never gets loaded.",
+    "Check the standby reason columns for the idle fleets: \"no job\", \"no material\", \"no location\", \"waiting for excavator\", \"waiting for GC\". These are sequencing constraints, not mechanical ones.",
+    "When the Daily Availability Final Report and the A&U workbook disagree on a unit, the Final Report governs.",
+    "Any hours lost, standby included, get converted to BCM and tons (tons = BCM x 2.7) at that unit's rate for the day."
   ],
-  "apply": "Check the Stage 4 and block 510/511 walls: is the post-blast inspection signed off before the excavator moves in, and are machines sitting square to the face?",
-  "generatedAt": "2026-12-01T05:27:30"
+  "apply": "Look at the excavators on standby at the loading face: if an available unit is waiting on grade control, blast clearance or trucks, fix that before you chase the next breakdown.",
+  "generatedAt": "2026-12-02T05:27:57"
 }
