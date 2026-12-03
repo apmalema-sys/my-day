@@ -2,15 +2,14 @@
   "date": "2026-12-03",
   "topic": "Dust Suppression",
   "title": "Dust Suppression",
-  "body": "Dust cuts visibility, hides pedestrians and fouls equipment, and at ADW it has already stopped production. On Oct 19 the plant cut water at 02:00, the pit went heavily dusty, and Ma'aden shut it down. On Oct 20, 1.5 h was lost to dust, about 2,645 BCM / 7,142 t at the 1,763.5 BCM/h five-digger rate.",
+  "body": "Dust stops production at ADW. On 19 Oct the plant cut water at about 02:00, the pit was heavily dusty by morning, and Ma'aden shut it down. On 20 Oct, 1.5 h lost to dust cost about 2,645 BCM / 7,142 t.",
   "keyPoints": [
-    "Under-watering gives dust and lost visibility. Over-watering gives slippery roads, longer braking distance and switchback rollover risk. Ramps and switchbacks are where over-watering hurts most.",
-    "Water trucks run with headlights and amber strobe on, clean windows, mirrors and taillights, seat belts on, and no passengers without supervisor or foreman permission.",
-    "Baffle plates in the tank are on the planned maintenance program. Worn baffles mean sloshing, and sloshing means rollover.",
-    "Flush chemical pumps after every use. Residue left in an idle pump sets like tar and kills it. The 25 damaged Yanmar pumps point to duty-cycle and maintenance discipline, not only the chemical.",
-    "Stopped sheeting removes a dust control at source. It also leaves sharp rock on loading areas, which is a tire-cut risk.",
-    "Summer heat rules apply to cart servicing too. No outdoor work without shade and water."
+    "Too little water gives dust and lost visibility. Too much gives slippery roads, longer braking distance and switchback rollover risk. The foreman sets the cadence at line-up.",
+    "Water trucks carry no passengers without supervisor permission. Headlights and amber strobe stay on, windows and mirrors stay clean, seat belts on, and the 50 m exclusion board applies at the face and ROM pad.",
+    "Flush the chemical pump after every use. Residue left standing sets like tar and damages it. Keep flow constant.",
+    "Stopped sheeting removes dust control at source. It also leaves sharp rock at the loading face, which means tire cuts.",
+    "Summer heat-work rules apply to cart servicing: no work in direct sun without shade and water on hand."
   ],
-  "apply": "Check that a water truck is running on both shifts, because the rental truck has had one driver and only the day shift covers it. Check the haul road and ramps for dust and for over-wet patches.",
-  "generatedAt": "2026-12-03T06:10:29"
+  "apply": "Check how many water trucks are running, and whether night shift has one. Rental coverage is thin, and a dusty ramp or Stage 5 face will stop trucks before any breakdown does.",
+  "generatedAt": "2026-12-03T06:10:45"
 }
