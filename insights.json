@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-02T11:32:51",
+  "generatedAt": "2026-12-03T11:57:35",
   "date": "2026-12-02",
-  "runNumber": 229,
-  "summary": "1. Dec 1 trucks moved 20,336 BCM against 22,706 (-2,370, -10.4%); the cycle stands at 128,154 vs 147,587 BCM (-19,433 BCM, -13.2%, from -13.7%), with 23… 2. Three of five working excavators lost 34.5 h to no loading area or access (EX-263 17.5 h, EX-262 15 h, EX-247 2 h), about 8,625 BCM / 23,290 t at the… 3. EX-123 and EX-253 stayed down all day (48 h, about 12,000 BCM / 32,400 t, estimate) and the Final Report puts excavator availability at 70.83%… 4. The crusher lost 12 h 5 min (10 h 15 min maintenance, 1 h 50 min downside problem), about 1,920 BCM / 5,190 t of feed (estimate); crusher stockpile… 5. DPR truck hours do not add up: shortfall 225.5 h but breakdown 35 h plus no job 230 h = 265 h.",
+  "runNumber": 230,
+  "summary": "1. Dec 1 survey 8,573 BCM vs trucks 20,336 (-11,763 BCM; workbook shows -137.2% against survey, -57.8% against trucks). 2. Surveyor: EX 6020 (340) loading area is outside the calculation area. 3. The CMR Stage 6 volume (10,850 BCM) is 913 BCM below the gap (observation, not confirmed). 2. 4. Cycle: survey 121,135 vs trucks 128,154 BCM (-7,019), reversed from +4,744 on Nov 30. 5. Remaining 619,606 BCM over 29 days = 21,366 BCM/day; survey average 17,305 BCM/day (84.1% of target).",
   "kpis": [
     {
       "label": "MTD BCM",
@@ -81,10 +81,10 @@
     }
   ],
   "fleet": {
-    "exAvail": "47.9%",
+    "exAvail": "44.8%",
     "exUnits": 6,
-    "dtAvail": "98.0%",
-    "dtUnits": 21,
+    "dtAvail": "91.2%",
+    "dtUnits": 24,
     "availMtd": "70.83%",
     "excavators": [
       {
@@ -105,7 +105,7 @@
       },
       {
         "unit": "EX-247",
-        "avail": "95.8%"
+        "avail": "89.6%"
       },
       {
         "unit": "EX-398",
@@ -113,10 +113,30 @@
       }
     ],
     "exBasis": "2/6",
-    "pdfDate": "01-12",
-    "dtBasis": "21 active ≥8h"
+    "pdfDate": "02-12",
+    "dtBasis": "24 active ≥8h"
   },
   "equipment": [
+    {
+      "unit": "EX-123",
+      "type": "Excavator",
+      "status": "down",
+      "avail": "0.0%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "430 t/h",
+      "comment": "MAIN HYDRAULIC Pump 3,4 Failure"
+    },
+    {
+      "unit": "EX-253",
+      "type": "Excavator",
+      "status": "down",
+      "avail": "0.0%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "to Stage 6 if tomorrow goes well (AI summary only, not in Peter's notes)",
+      "comment": "Hydraulic Oil Leakage"
+    },
     {
       "unit": "DT-107",
       "type": "Haul Truck",
@@ -126,16 +146,6 @@
       "bd_hrs": "",
       "note": "",
       "comment": "COOLANT LEAKING FROM CRACK  CYLINDER HEAD L.H"
-    },
-    {
-      "unit": "DZ-279",
-      "type": "Track Dozer",
-      "status": "down",
-      "avail": "0.0%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "",
-      "comment": "Coolant Cor Leak"
     },
     {
       "unit": "LT-121",
@@ -158,114 +168,84 @@
       "comment": "Engine Shut Down"
     },
     {
-      "unit": "LV-032",
-      "type": "",
-      "status": "down",
-      "avail": "0.0%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "",
-      "comment": "Suspension Problem"
-    },
-    {
       "unit": "WT-300",
       "type": "Water Truck",
       "status": "down",
-      "avail": "47.9%",
+      "avail": "51.0%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": "Water Pump Filter Change and Oil  Change"
+      "comment": "Tyre Puncher"
     },
     {
-      "unit": "DT-128",
-      "type": "Haul Truck",
+      "unit": "DZ-100",
+      "type": "Track Dozer",
+      "status": "down",
+      "avail": "62.5%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Engine Oil Leak"
+    },
+    {
+      "unit": "WL-295",
+      "type": "Wheel Loader",
       "status": "down",
       "avail": "66.7%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": "Tyre Change Out P-05 & P-06"
+      "comment": "Wiper Removed"
     },
     {
-      "unit": "DZ-280",
-      "type": "Track Dozer",
-      "status": "down",
-      "avail": "68.8%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "",
-      "comment": "Cutting Edge Replacement"
-    },
-    {
-      "unit": "EX-398",
-      "type": "Excavator",
-      "status": "down",
-      "avail": "75%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "is no longer listed (it was down 24 h on Nov 30 for the bucket side protector, which the CMR contradicted); th",
-      "comment": ""
-    },
-    {
-      "unit": "WT-304",
-      "type": "Water Truck",
-      "status": "down",
-      "avail": "75.0%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "",
-      "comment": "Tyre Air Pressure Low (Replace Tyre  P-02,07)"
-    },
-    {
-      "unit": "DR-139",
+      "unit": "DR-343",
       "type": "Drill",
       "status": "down",
-      "avail": "81.2%",
+      "avail": "72.9%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": "Hyd Oil Leak"
+      "comment": "Suction head cylinder leaking  (cylinder welded)"
     },
     {
-      "unit": "DT-346",
+      "unit": "DR-125",
+      "type": "Drill",
+      "status": "down",
+      "avail": "83.3%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Changing leaking high pressure pipe"
+    },
+    {
+      "unit": "DT-5041",
       "type": "Haul Truck",
       "status": "down",
-      "avail": "81.2%",
+      "avail": "85.4%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": "EPAIR TURBO COVER,REPLACE  TURBO ELBOW RUBBER,AND  REPLACED BOLT FOR TURBO COVER"
+      "comment": "Radio Wire Problem"
     },
     {
-      "unit": "EX-123",
-      "type": "Excavator",
-      "status": "warning",
-      "avail": "0.0%",
-      "util": "",
-      "bd_hrs": "",
-      "note": ": 24 h, main hydraulic pump 3 and 4 failure, in since 24-Oct (38 days at Dec 1). Lost volume at the fleet rate",
-      "comment": "MAIN HYDRAULIC Pump 3,4 Failure"
-    },
-    {
-      "unit": "EX-253",
-      "type": "Excavator",
-      "status": "warning",
-      "avail": "0.0%",
-      "util": "",
-      "bd_hrs": "",
-      "note": ": 24 h, hydraulic oil leak and swing oil low, in since 16-Sep (76 days); about 6,000 BCM / 16,200 t for the da",
-      "comment": "Hydraulic Oil Leakage"
-    },
-    {
-      "unit": "DR-341",
+      "unit": "DR-342",
       "type": "Drill",
-      "status": "warning",
-      "avail": "0.0%",
+      "status": "down",
+      "avail": "87.5%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": ""
+      "comment": "Changing leaking central lubrication  hose"
+    },
+    {
+      "unit": "EX-247",
+      "type": "Excavator",
+      "status": "down",
+      "avail": "89.6%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "2 h 600 t at 300 t/h. Total 34.5 h = 12,825 t = 4,750 BCM. Against the fleet-average estimate of 23,290 t in t",
+      "comment": "Hydraulic Oil Leaking (Replace hose  return from hyd motor fan to hyd  tank + top up oil hyd)"
     },
     {
       "unit": "DT-109",
@@ -278,114 +258,84 @@
       "comment": "Engine Failure"
     },
     {
-      "unit": "DT-345",
+      "unit": "DT-246",
       "type": "Haul Truck",
       "status": "warning",
-      "avail": "4.2%",
+      "avail": "0.0%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": ""
+      "comment": "Coolant Warning"
     },
     {
-      "unit": "EX-102",
-      "type": "Excavator",
+      "unit": "DT-242",
+      "type": "Haul Truck",
       "status": "warning",
       "avail": "81.2%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": "Hydraulic Leakage (Reseal Boom  Regeneration solenoid)"
+      "comment": "check transmission harness"
     },
     {
-      "unit": "DR-140",
-      "type": "Drill",
-      "status": "warning",
-      "avail": "87.5%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "",
-      "comment": "A/C Not Working"
-    },
-    {
-      "unit": "DR-343",
-      "type": "Drill",
-      "status": "warning",
-      "avail": "89.6%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "",
-      "comment": "Faulty water injection"
-    },
-    {
-      "unit": "EX-327",
-      "type": "Excavator",
-      "status": "warning",
-      "avail": "89.6%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "",
-      "comment": "Hydraulic Hose Leaking"
-    },
-    {
-      "unit": "EX-247",
-      "type": "Excavator",
+      "unit": "DT-346",
+      "type": "Haul Truck",
       "status": "warning",
       "avail": "95.8%",
       "util": "",
       "bd_hrs": "",
-      "note": ": 1 h (L03 warning, electric).",
-      "comment": "L03 Warning"
+      "note": "",
+      "comment": "Side Mirror Bolt Loose"
     },
     {
-      "unit": "DZ-100",
+      "unit": "DT-5036",
+      "type": "Haul Truck",
+      "status": "warning",
+      "avail": "95.8%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Fire Extension Clamp Lock Removed"
+    },
+    {
+      "unit": "DZ-279",
       "type": "Track Dozer",
       "status": "warning",
       "avail": "95.8%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": "Top Up Engine Oil"
+      "comment": "Coolant Cor Leak"
     },
     {
-      "unit": "EX-326",
-      "type": "Excavator",
-      "status": "warning",
-      "avail": "95.8%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "",
-      "comment": "Installed new tips"
-    },
-    {
-      "unit": "LT-289",
+      "unit": "LV-032",
       "type": "",
       "status": "warning",
       "avail": "95.8%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": "Cannot Start"
-    },
-    {
-      "unit": "DT-5039",
-      "type": "Haul Truck",
-      "status": "warning",
-      "avail": "97.9%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "",
-      "comment": "Side Mirror Adjustment"
+      "comment": "Suspension Problem"
     },
     {
       "unit": "LV-049",
       "type": "",
       "status": "warning",
-      "avail": "100.0%",
+      "avail": "95.8%",
       "util": "",
       "bd_hrs": "",
       "note": "",
       "comment": "Engine Failure"
+    },
+    {
+      "unit": "WT-304",
+      "type": "Water Truck",
+      "status": "warning",
+      "avail": "97.9%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Tyre Flat - P-01"
     },
     {
       "unit": "EX-262",
@@ -394,7 +344,7 @@
       "avail": "",
       "util": "",
       "bd_hrs": "",
-      "note": "15 h",
+      "note": "15 h (9 h no access, 6 h no loading area) 6,450 t at 430 t/h",
       "comment": ""
     },
     {
@@ -404,27 +354,17 @@
       "avail": "",
       "util": "",
       "bd_hrs": "",
-      "note": "17.5 h).",
+      "note": "17.5 h 5,775 t at 330 t/h",
       "comment": ""
     },
     {
-      "unit": "EX-340",
-      "type": "Excavator",
-      "status": "warning",
-      "avail": "",
-      "util": "",
-      "bd_hrs": "",
-      "note": "show no downtime; the CMR records standby for no loading area (",
-      "comment": ""
-    },
-    {
-      "unit": "AGC-2018",
+      "unit": "PC-400",
       "type": "",
       "status": "warning",
       "avail": "",
       "util": "",
       "bd_hrs": "",
-      "note": "(AGC Excavator): 6.75 h from 22:45, stick cylinder oil leak (CMR says 8 h).",
+      "note": "hammer 326 repeat fault; dozer 100 oil leak; TT107 coolant and oil mixing and no water pump in stock (last one",
       "comment": ""
     },
     {
@@ -436,6 +376,16 @@
       "bd_hrs": "",
       "note": "",
       "comment": "Fuel Pump Faulty"
+    },
+    {
+      "unit": "EX-327",
+      "type": "Excavator",
+      "status": "warning",
+      "avail": "",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Low Power"
     },
     {
       "unit": "DT-79",
@@ -469,26 +419,26 @@
   "followUps": [
     {
       "priority": "MONITOR",
-      "title": "DPR truck hours do not add up: shortfall 225.5 h but breakdown 35 h plus...",
-      "body": "",
+      "title": "2",
+      "body": "Cycle: survey 121,135 vs trucks 128,154 BCM (-7,019), reversed from +4,744 on Nov 30. Remaining 619,606 BCM over 29 days = 21,366 BCM/day; survey average 17,305 BCM/day (84.1% of target). Yearly survey sheet: 6,383,365 of 7,466,656 BCM; two % cells contradict their labels.",
       "action": ""
     },
     {
       "priority": "MONITOR",
-      "title": "CMR closing broken stock 214,288 BCM is 6,213 BCM above Nov 30 closing p...",
-      "body": "",
+      "title": "3",
+      "body": "Lost hours, Dec 1 (client comments workbook, standing unit rates 300 to 430 t/h): EX-262 15 h 6,450 t, EX-263 17.5 h 5,775 t, EX-247 2 h 600 t = 34.5 h, 12,825 t = 4,750 BCM (workbook rates). The 11:10 pass used the fleet average (250 BCM/h): 8,625 BCM / 23,290 t. Both are estimates; basis flagged as an open question. Nov 26 to Dec 1: 56,145 t = 20,794 BCM of standby (5,805 t waiting for GC). EX-123 and EX-253 (48 h): 18,240 t = 6,756 BCM at workbook rates vs 12,000 BCM / 32,400 t at the fleet average.",
       "action": ""
     },
     {
       "priority": "MONITOR",
-      "title": "Excavator and dozer long-stay units: EX-123 (38 days), EX-253 (76 days, ...",
-      "body": "",
+      "title": "4",
+      "body": "Cross-checks hold: loading tons Nov 25 to Dec 1 = 346,016 t (CMR MTD); drilling +5,838 m vs plan (DPR +5,837 m).",
       "action": ""
     },
     {
       "priority": "MONITOR",
-      "title": "Annual 20 Mt gap grew from 177,948 t to 222,846 t in one day (+44,898 t)...",
-      "body": "",
+      "title": "5",
+      "body": "HOD Dec 2 (auto-transcribed): 3 eye infections (day shift), discarded pre-start checklists under investigation, spill plant water two days, tire dozer at a road edge without controls, island blast moved to Sunday Dec 6 while two Notion tasks still show 3-Dec. Today's one-day target about 70 kt (tons). \"Stock about 52,000 BCM for the week\" vs dashboard 176,431 BCM, and \"gap 22,900 / 19,711\", are unreconciled.",
       "action": ""
     }
   ]
