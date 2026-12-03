@@ -1,20 +1,20 @@
 {
-  "generatedAt": "2026-12-03T11:57:35",
-  "date": "2026-12-02",
-  "runNumber": 230,
-  "summary": "1. Dec 1 survey 8,573 BCM vs trucks 20,336 (-11,763 BCM; workbook shows -137.2% against survey, -57.8% against trucks). 2. Surveyor: EX 6020 (340) loading area is outside the calculation area. 3. The CMR Stage 6 volume (10,850 BCM) is 913 BCM below the gap (observation, not confirmed). 2. 4. Cycle: survey 121,135 vs trucks 128,154 BCM (-7,019), reversed from +4,744 on Nov 30. 5. Remaining 619,606 BCM over 29 days = 21,366 BCM/day; survey average 17,305 BCM/day (84.1% of target).",
+  "generatedAt": "2026-12-03T12:01:08",
+  "date": "2026-12-03",
+  "runNumber": 231,
+  "summary": "1. Dec 2 trucks moved 27,466 BCM against 22,706 (+4,760, +21.0%), the best day of the cycle, and the cycle stands at 155,620 vs 170,293 BCM (-14,673… 2. Excavator availability fell to 69.94% (MTD 70.39%) and trucks to 87.62% (MTD 88.60%), overall daily 88.02%, core fleet 83.80%; EX-123 and EX-253… 3. Ore was only 341 BCM (921 t) against 4,969 BCM; MTD ore is still 4,678 BCM ahead. 4. Crusher stockpile throughput is still 0 LCM against the 128,133 LCM plan, but pit feed was 3,568 BCM with only 70 min of stops. 5. DPR truck hours do not add up again: shortfall 126 h but breakdown 42 h + no job 70 h + no operator 36 h = 148 h.",
   "kpis": [
     {
       "label": "MTD BCM",
-      "value": "128,154",
-      "delta": "-13.2% vs target",
+      "value": "155,620",
+      "delta": "-8.6% vs target",
       "good": false
     },
     {
       "label": "Survey Gap",
-      "value": "+4.4%",
+      "value": "-5.5%",
       "delta": "survey vs trucks MTD",
-      "good": true
+      "good": false
     },
     {
       "label": "Crusher MTD",
@@ -24,8 +24,8 @@
     },
     {
       "label": "Days Remain",
-      "value": "30",
-      "delta": "after 1 Dec",
+      "value": "29",
+      "delta": "after 2 Dec",
       "good": null
     }
   ],
@@ -78,6 +78,13 @@
       "actual": 20336,
       "target": 21471,
       "half": false
+    },
+    {
+      "date": "2026-12-02",
+      "label": "2 Dec",
+      "actual": 27466,
+      "target": 21471,
+      "half": false
     }
   ],
   "fleet": {
@@ -85,7 +92,7 @@
     "exUnits": 6,
     "dtAvail": "91.2%",
     "dtUnits": 24,
-    "availMtd": "70.83%",
+    "availMtd": "70.39%",
     "excavators": [
       {
         "unit": "EX-340",
@@ -117,26 +124,6 @@
     "dtBasis": "24 active ≥8h"
   },
   "equipment": [
-    {
-      "unit": "EX-123",
-      "type": "Excavator",
-      "status": "down",
-      "avail": "0.0%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "430 t/h",
-      "comment": "MAIN HYDRAULIC Pump 3,4 Failure"
-    },
-    {
-      "unit": "EX-253",
-      "type": "Excavator",
-      "status": "down",
-      "avail": "0.0%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "to Stage 6 if tomorrow goes well (AI summary only, not in Peter's notes)",
-      "comment": "Hydraulic Oil Leakage"
-    },
     {
       "unit": "DT-107",
       "type": "Haul Truck",
@@ -238,14 +225,24 @@
       "comment": "Changing leaking central lubrication  hose"
     },
     {
-      "unit": "EX-247",
+      "unit": "EX-123",
       "type": "Excavator",
-      "status": "down",
-      "avail": "89.6%",
+      "status": "warning",
+      "avail": "0.0%",
       "util": "",
       "bd_hrs": "",
-      "note": "2 h 600 t at 300 t/h. Total 34.5 h = 12,825 t = 4,750 BCM. Against the fleet-average estimate of 23,290 t in t",
-      "comment": "Hydraulic Oil Leaking (Replace hose  return from hyd motor fan to hyd  tank + top up oil hyd)"
+      "note": ": 24 h, main hydraulic pump 3 and 4 failure, in since 24-Oct (39 days at Dec 2). Lost volume at about 283 BCM/",
+      "comment": "MAIN HYDRAULIC Pump 3,4 Failure"
+    },
+    {
+      "unit": "EX-253",
+      "type": "Excavator",
+      "status": "warning",
+      "avail": "0.0%",
+      "util": "",
+      "bd_hrs": "",
+      "note": ": 24 h, hydraulic oil leak and swing oil low, in since 16-Sep (77 days); about 6,790 BCM / 18,340 t for the da",
+      "comment": "Hydraulic Oil Leakage"
     },
     {
       "unit": "DT-109",
@@ -276,6 +273,16 @@
       "bd_hrs": "",
       "note": "",
       "comment": "check transmission harness"
+    },
+    {
+      "unit": "EX-247",
+      "type": "Excavator",
+      "status": "warning",
+      "avail": "89.6%",
+      "util": "",
+      "bd_hrs": "",
+      "note": ": 2.5 h (hydraulic oil leak, return hose from the hydraulic motor fan replaced and oil topped up), 8:45 to 11:",
+      "comment": "Hydraulic Oil Leaking (Replace hose  return from hyd motor fan to hyd  tank + top up oil hyd)"
     },
     {
       "unit": "DT-346",
@@ -344,7 +351,7 @@
       "avail": "",
       "util": "",
       "bd_hrs": "",
-      "note": "15 h (9 h no access, 6 h no loading area) 6,450 t at 430 t/h",
+      "note": "show no downtime.",
       "comment": ""
     },
     {
@@ -354,17 +361,37 @@
       "avail": "",
       "util": "",
       "bd_hrs": "",
-      "note": "17.5 h 5,775 t at 330 t/h",
+      "note": "show no downtime.",
       "comment": ""
     },
     {
-      "unit": "PC-400",
+      "unit": "EX-340",
+      "type": "Excavator",
+      "status": "warning",
+      "avail": "",
+      "util": "",
+      "bd_hrs": "",
+      "note": "show no downtime.",
+      "comment": ""
+    },
+    {
+      "unit": "EX-398",
+      "type": "Excavator",
+      "status": "warning",
+      "avail": "",
+      "util": "",
+      "bd_hrs": "",
+      "note": "show no downtime.",
+      "comment": ""
+    },
+    {
+      "unit": "AGC-2018",
       "type": "",
       "status": "warning",
       "avail": "",
       "util": "",
       "bd_hrs": "",
-      "note": "hammer 326 repeat fault; dozer 100 oil leak; TT107 coolant and oil mixing and no water pump in stock (last one",
+      "note": "(AGC Excavator): 8.75 h, stick cylinder oil leak (bucket cylinder lines), 22:45 on Dec 1 to 14:15 (CMR says 7.",
       "comment": ""
     },
     {
@@ -404,41 +431,41 @@
     "monthlyTarget": 740741,
     "normalTarget": 21471,
     "fridayTarget": 10735,
-    "lastReported": "2026-12-01",
-    "lastLabel": "1 Dec",
-    "mtd": 128154.0,
-    "targetToDate": 139560,
-    "trendSum": 128154,
-    "daysRemain": 30,
-    "normalRemain": 26,
+    "lastReported": "2026-12-02",
+    "lastLabel": "2 Dec",
+    "mtd": 155620.0,
+    "targetToDate": 161031,
+    "trendSum": 155620,
+    "daysRemain": 29,
+    "normalRemain": 25,
     "fridaysRemain": 4,
-    "remainingBcm": 612587,
-    "requiredNormal": 21878,
-    "requiredFriday": 10939
+    "remainingBcm": 585121,
+    "requiredNormal": 21671,
+    "requiredFriday": 10836
   },
   "followUps": [
     {
       "priority": "MONITOR",
-      "title": "2",
-      "body": "Cycle: survey 121,135 vs trucks 128,154 BCM (-7,019), reversed from +4,744 on Nov 30. Remaining 619,606 BCM over 29 days = 21,366 BCM/day; survey average 17,305 BCM/day (84.1% of target). Yearly survey sheet: 6,383,365 of 7,466,656 BCM; two % cells contradict their labels.",
+      "title": "DPR truck hours do not add up again: shortfall 126 h but breakdown 42 h ...",
+      "body": "",
       "action": ""
     },
     {
       "priority": "MONITOR",
-      "title": "3",
-      "body": "Lost hours, Dec 1 (client comments workbook, standing unit rates 300 to 430 t/h): EX-262 15 h 6,450 t, EX-263 17.5 h 5,775 t, EX-247 2 h 600 t = 34.5 h, 12,825 t = 4,750 BCM (workbook rates). The 11:10 pass used the fleet average (250 BCM/h): 8,625 BCM / 23,290 t. Both are estimates; basis flagged as an open question. Nov 26 to Dec 1: 56,145 t = 20,794 BCM of standby (5,805 t waiting for GC). EX-123 and EX-253 (48 h): 18,240 t = 6,756 BCM at workbook rates vs 12,000 BCM / 32,400 t at the fleet average.",
+      "title": "DPR says 29 days remaining (23,249 BCM per full day); the CMR calendar has 22",
+      "body": "Confirm the cycle end date and the target basis.",
       "action": ""
     },
     {
       "priority": "MONITOR",
-      "title": "4",
-      "body": "Cross-checks hold: loading tons Nov 25 to Dec 1 = 346,016 t (CMR MTD); drilling +5,838 m vs plan (DPR +5,837 m).",
+      "title": "Survey for Dec 2 is not yet issued; cycle gap holds at survey 7,019 BCM ...",
+      "body": "",
       "action": ""
     },
     {
       "priority": "MONITOR",
-      "title": "5",
-      "body": "HOD Dec 2 (auto-transcribed): 3 eye infections (day shift), discarded pre-start checklists under investigation, spill plant water two days, tire dozer at a road edge without controls, island blast moved to Sunday Dec 6 while two Notion tasks still show 3-Dec. Today's one-day target about 70 kt (tons). \"Stock about 52,000 BCM for the week\" vs dashboard 176,431 BCM, and \"gap 22,900 / 19,711\", are unreconciled.",
+      "title": "Friday Dec 4: AGC2018 with 5 DT is the only named loader on 840-514 whil...",
+      "body": "",
       "action": ""
     }
   ]
