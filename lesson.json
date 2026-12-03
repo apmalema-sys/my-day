@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-02",
-  "topic": "Fleet Availability and Utilization",
-  "title": "Fleet Availability and Utilization",
-  "body": "Availability can read 90%+ while the pit is still short of tons. If you only chase breakdowns, you miss the machines that are fit to work and sitting idle, and that lost movement costs the same as a broken unit without the repair bill.",
+  "date": "2026-12-03",
+  "topic": "Dust Suppression",
+  "title": "Dust Suppression",
+  "body": "Dust cuts visibility, hides pedestrians and fouls equipment, and at ADW it has already stopped production. On Oct 19 the plant cut water at 02:00, the pit went heavily dusty, and Ma'aden shut it down. On Oct 20, 1.5 h was lost to dust, about 2,645 BCM / 7,142 t at the 1,763.5 BCM/h five-digger rate.",
   "keyPoints": [
-    "Read availability and utilization together. Low utilization with high availability is a dispatch or face problem you can fix today. Low utilization with low availability is a workshop problem. The two need different responses.",
-    "Dump trucks and primary excavators run in the 90s on availability but sit 15 to 25 points lower on utilization. That gap is structural, and it is recoverable production.",
-    "The excavator sets the pace of the whole chain. Every idle excavator hour is truck and crusher feed that never gets loaded.",
-    "Check the standby reason columns for the idle fleets: \"no job\", \"no material\", \"no location\", \"waiting for excavator\", \"waiting for GC\". These are sequencing constraints, not mechanical ones.",
-    "When the Daily Availability Final Report and the A&U workbook disagree on a unit, the Final Report governs.",
-    "Any hours lost, standby included, get converted to BCM and tons (tons = BCM x 2.7) at that unit's rate for the day."
+    "Under-watering gives dust and lost visibility. Over-watering gives slippery roads, longer braking distance and switchback rollover risk. Ramps and switchbacks are where over-watering hurts most.",
+    "Water trucks run with headlights and amber strobe on, clean windows, mirrors and taillights, seat belts on, and no passengers without supervisor or foreman permission.",
+    "Baffle plates in the tank are on the planned maintenance program. Worn baffles mean sloshing, and sloshing means rollover.",
+    "Flush chemical pumps after every use. Residue left in an idle pump sets like tar and kills it. The 25 damaged Yanmar pumps point to duty-cycle and maintenance discipline, not only the chemical.",
+    "Stopped sheeting removes a dust control at source. It also leaves sharp rock on loading areas, which is a tire-cut risk.",
+    "Summer heat rules apply to cart servicing too. No outdoor work without shade and water."
   ],
-  "apply": "Look at the excavators on standby at the loading face: if an available unit is waiting on grade control, blast clearance or trucks, fix that before you chase the next breakdown.",
-  "generatedAt": "2026-12-02T05:27:57"
+  "apply": "Check that a water truck is running on both shifts, because the rental truck has had one driver and only the day shift covers it. Check the haul road and ramps for dust and for over-wet patches.",
+  "generatedAt": "2026-12-03T06:10:29"
 }
