@@ -438,6 +438,29 @@
 
   .toast{position:fixed;left:50%;bottom:calc(var(--safe-bot) + 92px);transform:translateX(-50%) translateY(20px);background:#2C2C2E;border:1px solid #2C2C2E;color:#fff;padding:11px 18px;border-radius:12px;font-size:.85rem;font-weight:600;opacity:0;pointer-events:none;transition:all .25s;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.25);}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .pl-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin:0 4px 12px;}
+  .pl-big{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+  .pl-big .n{font-size:1.5rem;font-weight:800;line-height:1.1;}
+  .pl-big .l{font-size:.64rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;}
+  .pl-bar{height:9px;border-radius:5px;background:var(--card2);overflow:hidden;margin:5px 0 3px;position:relative;}
+  .pl-bar i{display:block;height:100%;border-radius:5px;}
+  .pl-row{display:flex;justify-content:space-between;font-size:.76rem;color:var(--muted);margin:2px 0;}
+  .pl-row b{color:var(--txt);}
+  .pl-tbl{width:100%;border-collapse:collapse;font-size:.74rem;margin-top:8px;}
+  .pl-tbl th{color:var(--muted);font-weight:700;text-align:right;padding:3px 2px;font-size:.64rem;text-transform:uppercase;}
+  .pl-tbl th:first-child,.pl-tbl td:first-child{text-align:left;}
+  .pl-tbl td{text-align:right;padding:4px 2px;border-top:1px solid var(--line);}
+  .pl-good{color:var(--low)!important;} .pl-bad{color:var(--urgent)!important;}
+  .pl-cap{font-size:.72rem;color:var(--muted);line-height:1.45;margin-top:8px;}
+  .pl-chip{display:inline-block;font-size:.62rem;font-weight:800;padding:2px 7px;border-radius:6px;margin-right:4px;background:var(--card2);color:var(--muted);}
+  .pl-chip.r{background:rgba(255,68,68,.15);color:var(--urgent);} .pl-chip.o{background:rgba(255,124,0,.15);color:var(--high);} .pl-chip.g{background:rgba(60,180,90,.15);color:var(--low);}
+  .pl-act{padding:8px 0;border-top:1px solid var(--line);font-size:.8rem;line-height:1.35;}
+  .pl-act:first-child{border-top:none;}
+  .pl-act small{display:block;color:var(--muted);font-size:.68rem;margin-top:2px;}
+  .pl-mtg summary{cursor:pointer;font-weight:700;font-size:.84rem;list-style:none;}
+  .pl-mtg summary::-webkit-details-marker{display:none;}
+  .pl-mtg ul{margin:6px 0 2px 16px;padding:0;font-size:.78rem;line-height:1.4;}
+  .pl-mtg h4{font-size:.66rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:10px 0 2px;}
 </style>
 </head>
 <body>
@@ -535,6 +558,7 @@
       <div class="ins-subtabs">
         <button class="ins-subtab on" data-is="production">Production</button>
         <button class="ins-subtab" data-is="fleet">Fleet</button>
+        <button class="ins-subtab" data-is="planning">Planning</button>
         <button class="ins-subtab" data-is="safety">Safety</button>
       </div>
       <div id="insights-content">
@@ -1481,7 +1505,7 @@ function fetchInsights(){
 let insTab="production";
 function insEmpty(el,icon,msg){el.innerHTML=`<div class="ins-empty"><div class="big">${icon}</div>${msg}</div>`;}
 function insHeaderHTML(){
-  const d=insightsData;
+  const d=insightsData||{};
   const dtStr=d.date?new Date(d.date+"T00:00:00").toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):"";
   const stale=d.date&&d.date<todayStr();
   let h=`<div class="ins-header"><div class="ins-date">${dtStr}</div>${d.runNumber?`<div class="ins-run">Compile run #${d.runNumber}</div>`:""}</div>`;
@@ -1490,10 +1514,94 @@ function insHeaderHTML(){
 }
 function renderInsights(){
   const el=document.getElementById("insights-content");
-  if(!insightsData){insEmpty(el,"📊","No dashboard data yet.<br><small>Wiki Insights sync hasn't run today.</small>");return;}
+  if(!insightsData&&insTab!=="planning"){insEmpty(el,"📊","No dashboard data yet.<br><small>Wiki Insights sync hasn't run today.</small>");return;}
   if(insTab==="fleet")renderInsFleet(el);
   else if(insTab==="safety")renderInsSafety(el);
+  else if(insTab==="planning")renderInsPlanning(el);
   else renderInsProduction(el);
+}
+
+/* ---- Planning sub-tab (weekly planning tracker + meeting intel + actions) ---- */
+let planningData=null;
+function fetchPlanning(){
+  if(!location.protocol.startsWith("http"))return;
+  fetch("planning.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null)
+    .then(d=>{if(d){planningData=d;if(activeView==="insights"&&insTab==="planning")renderInsights();}}).catch(()=>{});
+}
+function plKt(n){return n==null?"–":(n/1000).toFixed(1)+"k";}
+function plPct(a,b){return b>0?Math.round(a/b*100):0;}
+function plBridgeSVG(steps){
+  const W=330,H=190,padL=8,padR=8,padT=22,padB=34;
+  let run=0;const bars=steps.map(s=>{if(s.kind==="total"){run=s.value;return{lo:0,hi:s.value,s,tot:true};}const a=run;run+=s.value;return{lo:Math.min(a,run),hi:Math.max(a,run),s};});
+  const max=Math.max(...bars.map(b=>b.hi))*1.05||1;
+  const bw=(W-padL-padR)/bars.length,y=v=>padT+(1-v/max)*(H-padT-padB);
+  let o="";
+  bars.forEach((b,i)=>{
+    const x=padL+i*bw+bw*0.15,w=bw*0.7,col=b.tot?"var(--accent)":(b.s.value>=0?"var(--low)":"var(--urgent)");
+    o+=`<rect x="${x.toFixed(1)}" y="${y(b.hi).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(1.5,y(b.lo)-y(b.hi)).toFixed(1)}" rx="2.5" fill="${col}" opacity=".92"/>`;
+    const lab=b.tot?plKt(b.s.value):(b.s.value>0?"+":"")+plKt(b.s.value);
+    o+=`<text x="${(x+w/2).toFixed(1)}" y="${(y(b.hi)-4).toFixed(1)}" text-anchor="middle" font-size="8.5" fill="var(--txt)" font-weight="700">${lab}</text>`;
+    o+=`<text x="${(x+w/2).toFixed(1)}" y="${H-18}" text-anchor="middle" font-size="8" fill="var(--muted)">${esc(b.s.label)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Bridge from planned to actual tonnes">${o}</svg>`;
+}
+function plRateCard(r){
+  const mx=Math.max(r.required,r.current,r.planPerDay)||1;
+  const bar=(l,v,c)=>`<div class="pl-row"><span>${l}</span><b>${fmtInt(v)} t/day</b></div><div class="pl-bar"><i style="width:${(v/mx*100).toFixed(0)}%;background:${c}"></i></div>`;
+  const gap=r.required-r.current,short=r.projectedWeek-r.weekPlan;
+  return `<div class="pl-card">
+    <div class="pl-big"><div><div class="l">Required rate</div><div class="n pl-bad">${fmtInt(r.required)}</div></div><div style="text-align:right"><div class="l">Current avg</div><div class="n">${fmtInt(r.current)}</div></div></div>
+    ${bar("Current average (days done)",r.current,"var(--accent)")}${bar("Plan per remaining day",r.planPerDay,"var(--muted)")}${bar("Required to land the week",r.required,"var(--urgent)")}
+    <div class="pl-cap">Need <b class="${gap>0?"pl-bad":"pl-good"}">${gap>0?"+":""}${fmtInt(gap)} t/day</b> above current pace over ${r.restDays} remaining weighted days (Fri = half). At the current pace the week lands <b class="${short<0?"pl-bad":"pl-good"}">${fmtInt(r.projectedWeek)} t</b> vs ${fmtInt(r.weekPlan)} t plan (<b class="${short<0?"pl-bad":"pl-good"}">${short>0?"+":""}${fmtInt(short)} t</b>).</div></div>`;
+}
+function plOreWasteCard(ow){
+  const one=(l,o)=>{const p=plPct(o.actual,o.plan),c=p>=100?"var(--low)":p>=85?"var(--high)":"var(--urgent)";
+    return `<div class="pl-row"><span>${l}</span><span><b>${plKt(o.actual)}</b> of ${plKt(o.plan)} t · <b>${p}%</b></span></div><div class="pl-bar"><i style="width:${Math.min(100,p)}%;background:${c}"></i></div>`;};
+  const rows=ow.daily.filter(d=>d.status==="complete"||d.actOre>0).map(d=>{
+    const vo=(d.actOre||0)-(d.planOre||0),vw=(d.actWaste||0)-(d.planWaste||0);
+    return `<tr><td>${esc(d.dow)}</td><td>${plKt(d.actOre)}/${plKt(d.planOre)}</td><td class="${vo<0?"pl-bad":"pl-good"}">${vo>0?"+":""}${plKt(vo)}</td><td>${plKt(d.actWaste)}/${plKt(d.planWaste)}</td><td class="${vw<0?"pl-bad":"pl-good"}">${vw>0?"+":""}${plKt(vw)}</td></tr>`;}).join("");
+  return `<div class="pl-card">${one("Ore (week to date)",ow.ore)}${one("Waste (week to date)",ow.waste)}
+    <table class="pl-tbl"><thead><tr><th>Day</th><th>Ore act/plan</th><th>Var</th><th>Waste act/plan</th><th>Var</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function plEquipCard(eq,next){
+  const units=eq.map(u=>{const p=plPct(u.actT,u.planT),c=p>=95?"var(--low)":p>=70?"var(--high)":"var(--urgent)";
+    return `<div class="pl-act"><div class="pl-row" style="margin:0"><b>${esc(u.unit)}</b><span><b>${plKt(u.actT)}</b> / ${plKt(u.planT)} t · <b>${p}%</b></span></div>
+      <div class="pl-bar"><i style="width:${Math.min(100,p)}%;background:${c}"></i></div>
+      <small>Hours: ${u.opH} run vs ${u.planH} planned · breakdown ${u.bdH} h · standby ${u.standbyH} h</small>
+      <small>Planned blocks: ${esc(u.planBlocks.join(", ")||"–")} · Dug: ${esc(u.dugBlocks||"–")}</small></div>`;}).join("");
+  const nx=next.map(d=>`<tr><td>${esc(d.dow)}</td><td>${plKt(d.planT)}</td><td style="text-align:left">${Object.entries(d.ex).map(([k,v])=>esc(k.replace("EX-",""))+": "+esc(v.blocks)).join(" · ")}</td></tr>`).join("");
+  return `<div class="pl-card">${units}</div>`+(nx?`<div class="pl-card"><div class="pl-row"><b>Rest of week plan</b></div><table class="pl-tbl"><thead><tr><th>Day</th><th>Plan t</th><th style="text-align:left">Excavator: block (kt)</th></tr></thead><tbody>${nx}</tbody></table></div>`:"");
+}
+function plMeetings(ms){
+  const intel=ms.filter(m=>m.decisions);
+  let h=intel.map(m=>`<details class="pl-card pl-mtg" ${m===intel[0]?"open":""}><summary>${esc(m.date.slice(5))} · ${esc(m.title)} <span class="pl-chip">${m.actions} actions</span></summary>
+    <div class="pl-cap">${esc(m.headline)}</div><h4>Decisions</h4><ul>${m.decisions.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><h4>Open questions</h4><ul>${m.questions.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+    <div class="pl-cap"><a href="${esc(m.url)}" target="_blank" rel="noopener">Open in Notion</a></div></details>`).join("");
+  const rest=ms.filter(m=>!m.decisions);
+  if(rest.length)h+=`<div class="pl-card"><div class="pl-row"><b>Earlier this week</b></div>${rest.map(m=>`<div class="pl-act"><a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.title)}</a><small>${esc(m.date)} · ${esc(m.type)}</small></div>`).join("")}</div>`;
+  return h;
+}
+function plActions(acts){
+  const open=acts.filter(a=>a.status!=="Done");
+  const od=open.filter(a=>a.overdue),inbox=open.filter(a=>a.status==="Inbox"&&!a.overdue),wip=open.filter(a=>a.status!=="Inbox"&&!a.overdue);
+  const stat=(n,l,c)=>`<div class="ins-kpi ${c||""}"><div class="ins-kpi-lbl">${l}</div><div class="ins-kpi-val">${n}</div></div>`;
+  const list=(t,arr)=>arr.length?`<div class="pl-card"><div class="pl-row"><b>${t}</b><span>${arr.length}</span></div>${arr.map(a=>`<div class="pl-act">${esc(a.name)}<small>${a.urgent?'<span class="pl-chip r">URGENT</span>':""}${a.important?'<span class="pl-chip o">IMPORTANT</span>':""}<span class="pl-chip">${esc(a.status)}</span>${(a.deadline||a.do)?"Due "+esc((a.deadline||a.do).slice(5)):"No date"}${a.owner?" · "+esc(a.owner):""}</small></div>`).join("")}</div>`:"";
+  return `<div class="ins-kpi-grid" style="margin:0 4px 12px">${stat(open.length,"Open actions")}${stat(od.length,"Overdue",od.length?"bad":"good")}${stat(inbox.length,"Untriaged (inbox)")}${stat(open.filter(a=>a.urgent).length,"Urgent",open.some(a=>a.urgent)?"bad":"")}</div>`+list("Overdue",od)+list("In flight (dated)",wip)+list("Untriaged inbox",inbox);
+}
+function renderInsPlanning(el){
+  const d=planningData;
+  if(!d){insEmpty(el,"🗓️","No planning data yet.<br><small>Run publish_planning.py.</small>");return;}
+  const w=d.week,r=d.rates;
+  let h=`<div class="ins-header"><div class="ins-date">Week ${w.no} · ${esc(w.start)} → ${esc(w.end)}</div><div class="ins-run">${w.daysDone} days complete · WTD ${fmtInt(r.wtdActual)} of ${fmtInt(r.wtdPlan)} t (${r.pct}%)${w.missing&&w.missing.length?" · "+w.missing.length+" data item(s) missing":""}</div></div>`;
+  const sec=t=>`<div class="sect"><h2>${t}</h2></div>`;
+  h+=sec("1 · Plan → actual bridge (t)")+`<div class="pl-card">${plBridgeSVG(d.bridge)}<div class="pl-cap">Green adds, red costs tonnes versus plan. Reconcile closes the bridge to the official Client Meeting Report total.</div></div>`;
+  h+=sec("2 · Ore / waste — plan vs actual")+plOreWasteCard(d.oreWaste);
+  h+=sec("3 · Equipment vs plan")+plEquipCard(d.equipment,d.nextDays);
+  h+=sec("4 · Current vs required rate")+plRateCard(r);
+  h+=sec("5 · Meeting intelligence")+plMeetings(d.meetings);
+  h+=sec("6 · Action tracker")+plActions(d.actions);
+  h+=`<div class="ins-stale">Production data ${esc((d.generatedAt||"").slice(0,16).replace("T"," "))} · Notion snapshot ${esc((d.notionAsOf||"").slice(0,16).replace("T"," "))}</div>`;
+  el.innerHTML=h;
 }
 
 /* ---- Production sub-tab ---- */
@@ -2008,6 +2116,7 @@ renderInsights();
 document.getElementById("hdr-title").textContent=titles.insights;
 document.getElementById("hdr-date").textContent=insightsData&&insightsData.date?insightsData.date:"";
 document.getElementById("fab").style.display="none";
+fetchPlanning();
 fetchInsights();                          // pull latest wiki insights (published as insights.json)
 fetchLesson();                            // pull today's KB-generated lesson (published as lesson.json)
 fetchKnowledge();                         // pull MSHEM knowledge articles (published as knowledge.json)
