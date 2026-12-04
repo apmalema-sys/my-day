@@ -1572,6 +1572,18 @@ function plEquipCard(eq,next){
   const nx=next.map(d=>`<tr><td>${esc(d.dow)}</td><td>${plKt(d.planT)}</td><td style="text-align:left">${Object.entries(d.ex).map(([k,v])=>esc(k.replace("EX-",""))+": "+esc(v.blocks)).join(" · ")}</td></tr>`).join("");
   return `<div class="pl-card">${units}</div>`+(nx?`<div class="pl-card"><div class="pl-row"><b>Rest of week plan</b></div><table class="pl-tbl"><thead><tr><th>Day</th><th>Plan t</th><th style="text-align:left">Excavator: block (kt)</th></tr></thead><tbody>${nx}</tbody></table></div>`:"");
 }
+function plPvaCard(pv){
+  if(!pv)return "";
+  const fmt=(v,u)=>v==null?"–":u==="t"?plKt(v):u==="kt"?v.toFixed(0)+"k":fmtInt(v);
+  const one=(l,o,note)=>{const p=plPct(o.wtdAct,o.wtdPlan),c=p>=100?"var(--low)":p>=85?"var(--high)":"var(--urgent)",u=o.unit==="m"?" m":" t";
+    return `<div class="pl-row"><span>${l}${note?` <small style="color:var(--muted)">${note}</small>`:""}</span><span><b>${fmt(o.wtdAct,o.unit)}</b> of ${fmt(o.wtdPlan,o.unit)}${u} · <b>${p}%</b></span></div><div class="pl-bar"><i style="width:${Math.min(100,p)}%;background:${c}"></i></div>`;};
+  const cell=(a,pl,u)=>{if(a==null)return `<td>–/${fmt(pl,u)}</td>`;const v=a-pl;return `<td>${fmt(a,u)}/${fmt(pl,u)} <span class="${v<0?"pl-bad":"pl-good"}">${v>0?"+":""}${fmt(v,u)}</span></td>`;};
+  const rows=pv.days.map(d=>d.done?`<tr><td>${esc(d.dow)}</td>${cell(d.actT,d.planT,"t")}${cell(d.actDrillM,d.planDrillM,"m")}${cell(d.estBlastKt,d.planBlastKt,"kt")}</tr>`
+    :`<tr style="opacity:.6"><td>${esc(d.dow)}</td><td>plan ${fmt(d.planT,"t")}</td><td>plan ${fmt(d.planDrillM,"m")}</td><td>plan ${fmt(d.planBlastKt,"kt")}</td></tr>`).join("");
+  return `<div class="pl-card">${one("Mining (t)",pv.mining)}${one("Drilling (m)",pv.drilling)}${one("Blasting (t)",pv.blasting,"est.")}
+    <table class="pl-tbl"><thead><tr><th>Day</th><th>Mined act/plan</th><th>Drilled m</th><th>Blasted t*</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="pl-cap">Plan = Maaden weekly plan. Mining and drilling actuals from the Client Meeting Report. *Blasted is an estimate (change in broken stock + tonnes mined), compared only on days it can be worked out. Week plan: ${fmt(pv.mining.weekPlan,"t")} t mined · ${fmtInt(pv.drilling.weekPlan)} m drilled · ${fmt(pv.blasting.weekPlan,"kt")} t blasted.</div></div>`;
+}
 function plMeetings(ms){
   const intel=ms.filter(m=>m.decisions);
   let h=intel.map(m=>`<details class="pl-card pl-mtg" ${m===intel[0]?"open":""}><summary>${esc(m.date.slice(5))} · ${esc(m.title)} <span class="pl-chip">${m.actions} actions</span></summary>
@@ -1595,11 +1607,12 @@ function renderInsPlanning(el){
   let h=`<div class="ins-header"><div class="ins-date">Week ${w.no} · ${esc(w.start)} → ${esc(w.end)}</div><div class="ins-run">${w.daysDone} days complete · WTD ${fmtInt(r.wtdActual)} of ${fmtInt(r.wtdPlan)} t (${r.pct}%)${w.missing&&w.missing.length?" · "+w.missing.length+" data item(s) missing":""}</div></div>`;
   const sec=t=>`<div class="sect"><h2>${t}</h2></div>`;
   h+=sec("1 · Plan → actual bridge (t)")+`<div class="pl-card">${plBridgeSVG(d.bridge)}<div class="pl-cap">Green adds, red costs tonnes versus plan. Reconcile closes the bridge to the official Client Meeting Report total.</div></div>`;
-  h+=sec("2 · Ore / waste — plan vs actual")+plOreWasteCard(d.oreWaste);
-  h+=sec("3 · Equipment vs plan")+plEquipCard(d.equipment,d.nextDays);
-  h+=sec("4 · Current vs required rate")+plRateCard(r);
-  h+=sec("5 · Meeting intelligence")+plMeetings(d.meetings);
-  h+=sec("6 · Action tracker")+plActions(d.actions);
+  if(d.planVsActual)h+=sec("2 · Plan vs actual — mining, drilling, blasting")+plPvaCard(d.planVsActual);
+  h+=sec("3 · Ore / waste — plan vs actual")+plOreWasteCard(d.oreWaste);
+  h+=sec("4 · Equipment vs plan")+plEquipCard(d.equipment,d.nextDays);
+  h+=sec("5 · Current vs required rate")+plRateCard(r);
+  h+=sec("6 · Meeting intelligence")+plMeetings(d.meetings);
+  h+=sec("7 · Action tracker")+plActions(d.actions);
   h+=`<div class="ins-stale">Production data ${esc((d.generatedAt||"").slice(0,16).replace("T"," "))} · Notion snapshot ${esc((d.notionAsOf||"").slice(0,16).replace("T"," "))}</div>`;
   el.innerHTML=h;
 }
