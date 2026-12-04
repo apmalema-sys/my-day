@@ -1,15 +1,15 @@
 {
-  "date": "2026-12-03",
-  "topic": "Dust Suppression",
-  "title": "Dust Suppression",
-  "body": "Dust stops production at ADW. On 19 Oct the plant cut water at about 02:00, the pit was heavily dusty by morning, and Ma'aden shut it down. On 20 Oct, 1.5 h lost to dust cost about 2,645 BCM / 7,142 t.",
+  "date": "2026-12-04",
+  "topic": "Brake testing",
+  "title": "Brake testing",
+  "body": "A machine with weak brakes on a loaded ramp is how a near miss becomes a fatality. The October run proved it: LV-48 lost service brakes on Switch Back 2 on Oct 22, and DT-110 and DT-129 had brake faults in the same window.",
   "keyPoints": [
-    "Too little water gives dust and lost visibility. Too much gives slippery roads, longer braking distance and switchback rollover risk. The foreman sets the cadence at line-up.",
-    "Water trucks carry no passengers without supervisor permission. Headlights and amber strobe stay on, windows and mirrors stay clean, seat belts on, and the 50 m exclusion board applies at the face and ROM pad.",
-    "Flush the chemical pump after every use. Residue left standing sets like tar and damages it. Keep flow constant.",
-    "Stopped sheeting removes dust control at source. It also leaves sharp rock at the loading face, which means tire cuts.",
-    "Summer heat-work rules apply to cart servicing: no work in direct sun without shade and water on hand."
+    "Every operator does the pre-shift check after the pre-use inspection: pull away, brake, full stop. If it stops late, park, lock out, notify the supervisor or Maintenance.",
+    "A passing first check doesn't clear the machine. It still goes over the brake test ramp: dead stop halfway down the incline and halfway down the decline on the service brake, then the park brake.",
+    "A failed test means park, lock out, notify, repair and retest before the machine returns to service. No exceptions.",
+    "Ramp slope is the steepest mine ramp plus 20% (10% becomes 12%), one machine at a time.",
+    "Maaden's corrective actions 5 and 6 (documented brake test before handover, workshop-based handover) still have no clause in the procedure or the Light Vehicle Procedure."
   ],
-  "apply": "Check how many water trucks are running, and whether night shift has one. Rental coverage is thin, and a dusty ramp or Stage 5 face will stop trucks before any breakdown does.",
-  "generatedAt": "2026-12-03T06:10:45"
+  "apply": "Stand at the north go-line ramp at shift start and check that light vehicles run the full ramp test and sign off like the trucks do, because LV-48 and LV-32 are where the gaps showed up.",
+  "generatedAt": "2026-12-04T05:27:03"
 }
