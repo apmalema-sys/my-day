@@ -1,15 +1,15 @@
 {
-  "date": "2026-12-04",
-  "topic": "Brake testing",
-  "title": "Brake testing",
-  "body": "A machine with weak brakes on a loaded ramp is how a near miss becomes a fatality. The October run proved it: LV-48 lost service brakes on Switch Back 2 on Oct 22, and DT-110 and DT-129 had brake faults in the same window.",
+  "date": "2026-12-05",
+  "topic": "Crusher Feed Procedure",
+  "title": "Crusher Feed Procedure",
+  "body": "When the ROM bin runs low or the grizzly chokes, the crusher sits idle and the mill misses grade and tons. On Sep 7 a single 10.5-hour stoppage cut crusher feed to about half of the previous day's volume.",
   "keyPoints": [
-    "Every operator does the pre-shift check after the pre-use inspection: pull away, brake, full stop. If it stops late, park, lock out, notify the supervisor or Maintenance.",
-    "A passing first check doesn't clear the machine. It still goes over the brake test ramp: dead stop halfway down the incline and halfway down the decline on the service brake, then the park brake.",
-    "A failed test means park, lock out, notify, repair and retest before the machine returns to service. No exceptions.",
-    "Ramp slope is the steepest mine ramp plus 20% (10% becomes 12%), one machine at a time.",
-    "Maaden's corrective actions 5 and 6 (documented brake test before handover, workshop-based handover) still have no clause in the procedure or the Light Vehicle Procedure."
+    "50:30:10 at the loader: radio the operator at 50 m, inform and continue under the protocol at 30 m, and stay out of the 10 m radius until the bucket is on the ground and the operator is visible outside the cab.",
+    "No radio, no entry. Light vehicles need a working radio and the loader operator's permission, and park in the signed bay at least 50 m from the loader turning circle.",
+    "Visibility under 200 m stops the ROM pad: trucks go back to the go-line, the entrance is barricaded, and only the shift boss can restart.",
+    "Bin at 10%: CCR radios Dispatch straight away and Dispatch escalates to the supervisor and Peter. WhatsApp is not the channel for this.",
+    "Choking is multi-factor: flat first-cut rock from the top 5 m, interlocking boulders on the grizzly, and a flat chisel head with no angled replacement in stock. Feed high-grade first, then blend low-grade with MG1."
   ],
-  "apply": "Stand at the north go-line ramp at shift start and check that light vehicles run the full ramp test and sign off like the trucks do, because LV-48 and LV-32 are where the gaps showed up.",
-  "generatedAt": "2026-12-04T05:27:03"
+  "apply": "Watch the ROM pad fingers and the bin level: if flat first-cut rock is going in, check the grizzly is not reading full while empty underneath, and confirm the 10% call actually reached Dispatch.",
+  "generatedAt": "2026-12-05T05:27:59"
 }
