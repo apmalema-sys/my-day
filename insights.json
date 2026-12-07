@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-07T11:32:48",
+  "generatedAt": "2026-12-07T11:49:06",
   "date": "2026-12-07",
-  "runNumber": 239,
-  "summary": "1. Sunday Dec 6 trucks moved 21,514 BCM against a 22,706 BCM target (-1,192 BCM, -5.2%) and the cycle stands at 241,397 vs 249,763 BCM (-8,366 BCM… 2. Ore was 1,023 BCM against 4,969 BCM planned, while waste ran 2,754 BCM over. 3. Trucks ran 166.5 h short of the 540 h target, about 9,590 BCM / 25,894 t (estimate), led by no job (79 h) and no operator (69 h). 4. Final Report: excavators 77.68% available, trucks 91.25%; 37.5 excavator hours down is about 12,455 BCM / 33,629 t (estimate). 5. Correct the CMR broken stock: tab Dec (6) shows 209,399 BCM but leaves out the Dec 5 loading; rolled forward correctly it is 185,808 BCM.",
+  "runNumber": 2,
+  "summary": "1. Sunday Dec 6 trucks moved 21,514 BCM against a 22,706 BCM target (-5.2%); the cycle is 241,397 vs 249,763 BCM (-3.3%) with 18 days remaining. 2. 2. Ore was 1,023 BCM against 4,969 BCM planned. 3. 3. Trucks ran 166.5 h short of target, about 9,590 BCM / 25,894 t (estimate), and 37.5 excavator hours down is about 12,455 BCM / 33,629 t (estimate). 4. 4. The new Maaden plan sets Week 50 at 394,071 t with 70,774 t of ore, and Week 49 closed at 394,562 t (+2.3%). 5. Confirm the SHG stockpile covers the 25,290 t in the Week 50 crusher feed plan; the pit schedule mines no SHG this week.",
   "kpis": [
     {
       "label": "MTD BCM",
@@ -524,31 +524,31 @@
   "followUps": [
     {
       "priority": "MONITOR",
-      "title": "Correct the CMR broken stock: tab Dec (6) shows 209,399 BCM but leaves o...",
+      "title": "Confirm the SHG stockpile covers the 25,290 t in the Week 50 crusher fee...",
       "body": "",
       "action": ""
     },
     {
       "priority": "MONITOR",
-      "title": "Get a return time for motor grader MG-266, down 21 h on Dec 6 with no ou...",
+      "title": "Plan around crusher maintenance on Dec 8 (3,475 t / 1,287 BCM less plann...",
       "body": "",
       "action": ""
     },
     {
       "priority": "MONITOR",
-      "title": "Check why trucks stood with no job and no operator, by shift and loading...",
+      "title": "Confirm the status of block 840-506, which is not in the new blast seque...",
       "body": "",
       "action": ""
     },
     {
       "priority": "MONITOR",
-      "title": "Confirm DT-366, DT-367 and AGC DT-5037 are back; none had an out time",
+      "title": "Record D&E diesel issues separately and agree the duration and recharge ...",
       "body": "",
       "action": ""
     },
     {
       "priority": "MONITOR",
-      "title": "Survey cycle gap through Dec 5 is -33,575 BCM (-15.3% of trucks); Stage ...",
+      "title": "Correct the CMR broken stock: tab Dec (6) shows 209,399 BCM; rolled forw...",
       "body": "",
       "action": ""
     }
