@@ -1,15 +1,15 @@
 {
-  "date": "2026-12-05",
-  "topic": "Crusher Feed Procedure",
-  "title": "Crusher Feed Procedure",
-  "body": "When the ROM bin runs low or the grizzly chokes, the crusher sits idle and the mill misses grade and tons. On Sep 7 a single 10.5-hour stoppage cut crusher feed to about half of the previous day's volume.",
+  "date": "2026-12-07",
+  "topic": "Dispatch Reports (November 2026)",
+  "title": "Dispatch Reports (November 2026)",
+  "body": "Missed stop reasons and unsigned exceptions leave you arguing about the shortfall after the shift, with no chance to fix it. On 8 November we closed at 15,159 BCM against 22,290 (68%), with 139 exceptions and none signed off.",
   "keyPoints": [
-    "50:30:10 at the loader: radio the operator at 50 m, inform and continue under the protocol at 30 m, and stay out of the 10 m radius until the bucket is on the ground and the operator is visible outside the cab.",
-    "No radio, no entry. Light vehicles need a working radio and the loader operator's permission, and park in the signed bay at least 50 m from the loader turning circle.",
-    "Visibility under 200 m stops the ROM pad: trucks go back to the go-line, the entrance is barricaded, and only the shift boss can restart.",
-    "Bin at 10%: CCR radios Dispatch straight away and Dispatch escalates to the supervisor and Peter. WhatsApp is not the channel for this.",
-    "Choking is multi-factor: flat first-cut rock from the top 5 m, interlocking boulders on the grizzly, and a flat chisel head with no angled replacement in stock. Feed high-grade first, then blend low-grade with MG1."
+    "Log every shift fully: loads per truck per hour, excavator BCM, delays and breakdowns. The 1 and 3 November files held day shift only, so neither day could be judged.",
+    "Chase the stops we control. Waiting for grade control on 5 November night: 11 h, about 4,276 BCM / 11,545 t. Block clean-up on 7 November day: 13 h, about 2,807 BCM / 7,580 t.",
+    "Have a dig area ready before shift start. \"No loading area\" on 1 November day cost 9.3 h, about 2,383 BCM / 6,434 t.",
+    "Supervisors review and sign off exceptions the same shift.",
+    "Survey BCM counts toward target. Dispatch is your early warning, so don't report it as the final figure."
   ],
-  "apply": "Watch the ROM pad fingers and the bin level: if flat first-cut rock is going in, check the grizzly is not reading full while empty underneath, and confirm the 10% call actually reached Dispatch.",
-  "generatedAt": "2026-12-05T05:27:59"
+  "apply": "Before the first truck rolls, confirm every working excavator has a released, cleaned block with grade control marked, plus a named fallback face.",
+  "generatedAt": "2026-12-07T05:27:49"
 }
