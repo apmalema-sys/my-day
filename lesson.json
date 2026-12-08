@@ -1,15 +1,15 @@
 {
-  "date": "2026-12-07",
-  "topic": "Dispatch Reports (November 2026)",
-  "title": "Dispatch Reports (November 2026)",
-  "body": "Missed stop reasons and unsigned exceptions leave you arguing about the shortfall after the shift, with no chance to fix it. On 8 November we closed at 15,159 BCM against 22,290 (68%), with 139 exceptions and none signed off.",
+  "date": "2026-12-08",
+  "topic": "Dust Suppression",
+  "title": "Dust Suppression",
+  "body": "Dust stops the pit. Madden shut us down on 19 October, and on 20 October heavy dust cost 1.5 h of day shift, about 2,645 BCM / 7,142 t (estimate at the five-digger rate of 1,763.5 BCM/h).",
   "keyPoints": [
-    "Log every shift fully: loads per truck per hour, excavator BCM, delays and breakdowns. The 1 and 3 November files held day shift only, so neither day could be judged.",
-    "Chase the stops we control. Waiting for grade control on 5 November night: 11 h, about 4,276 BCM / 11,545 t. Block clean-up on 7 November day: 13 h, about 2,807 BCM / 7,580 t.",
-    "Have a dig area ready before shift start. \"No loading area\" on 1 November day cost 9.3 h, about 2,383 BCM / 6,434 t.",
-    "Supervisors review and sign off exceptions the same shift.",
-    "Survey BCM counts toward target. Dispatch is your early warning, so don't report it as the final figure."
+    "Balance the water. Too little kills visibility. Too much makes switchbacks and ramps slippery and stretches braking distance.",
+    "Any supervisor who sees the pit that dusty stops the job. Don't wait for the escalation to work its way up.",
+    "Flush the pump after chemical use. Residue left standing sets like tar and damages it.",
+    "Water cart runs with headlights and amber strobe on, seat belts worn, radio contact, no unauthorised passengers.",
+    "Protect the water truck tyres. As of 3 December, two trucks were down for tyres with one spare in stock. Watch dump-site driving and axle load."
   ],
-  "apply": "Before the first truck rolls, confirm every working excavator has a released, cleaned block with grade control marked, plus a named fallback face.",
-  "generatedAt": "2026-12-07T05:27:49"
+  "apply": "The Dust-Ex trial plan has 4,000 L of chemical with 16,000 L of water on two trips today, so log the mix, drying time and truck passes, and have the operator run about two tanks of clean water through afterwards.",
+  "generatedAt": "2026-12-08T05:27:57"
 }
