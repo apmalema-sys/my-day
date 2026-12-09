@@ -8,8 +8,8 @@
     "Track every block against its targets by material class. By Nov 14, 720-170-1/2 was shown over target by 8,953 t of LG alone. Query that while the face is still open.",
     "Don't mix densities. The grade control plots run about 1.93 to 2.12 t/BCM, while survey and truck tonnage use 2.7.",
     "Check the sheet's units before quoting a balance. Targets matched map BCM, but mined entries read like tonnes.",
-    "Ask for the next digpoly before the current block runs out. Waiting on block 850-520 left EX-247 with 12.5 h logged as no job on Nov 11."
+    "Ask for the next digpoly before the current block runs out. Waiting on block 850-520 left EX-247 with 12.5 h logged as no job on Nov 11 (est. 3,250 BCM / 8,775 t at a 260 BCM/h reference rate)."
   ],
   "apply": "At each ore face, confirm the excavator has a marked digpoly in hand and a second one ready, and call Grade Control early for any unit that doesn't.",
-  "generatedAt": "2026-12-09T05:41:25"
+  "generatedAt": "2026-12-09T05:41:36"
 }
