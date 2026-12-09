@@ -1,15 +1,15 @@
 {
-  "date": "2026-12-08",
-  "topic": "Dust Suppression",
-  "title": "Dust Suppression",
-  "body": "Dust stops the pit. Madden shut us down on 19 October, and on 20 October heavy dust cost 1.5 h of day shift, about 2,645 BCM / 7,142 t (estimate at the five-digger rate of 1,763.5 BCM/h).",
+  "date": "2026-12-09",
+  "topic": "Grade Control November 2026",
+  "title": "Grade Control November 2026",
+  "body": "When digpolys are late or unclear, loading units stand or ore and waste get mixed. On Nov 16, EX-263 waited 4.5 h for Grade Control: about 1,395 BCM / 3,767 t lost at its own 310 BCM/h that day.",
   "keyPoints": [
-    "Balance the water. Too little kills visibility. Too much makes switchbacks and ramps slippery and stretches braking distance.",
-    "Any supervisor who sees the pit that dusty stops the job. Don't wait for the escalation to work its way up.",
-    "Flush the pump after chemical use. Residue left standing sets like tar and damages it.",
-    "Water cart runs with headlights and amber strobe on, seat belts worn, radio contact, no unauthorised passengers.",
-    "Protect the water truck tyres. As of 3 December, two trucks were down for tyres with one spare in stock. Watch dump-site driving and axle load."
+    "Know where the high grade sits before the bucket goes in. In block 720-B170, SHG-1 was only 16% of the ore tonnes but held 48% of the ounces.",
+    "Track every block against its targets by material class. By Nov 14, 720-170-1/2 was shown over target by 8,953 t of LG alone. Query that while the face is still open.",
+    "Don't mix densities. The grade control plots run about 1.93 to 2.12 t/BCM, while survey and truck tonnage use 2.7.",
+    "Check the sheet's units before quoting a balance. Targets matched map BCM, but mined entries read like tonnes.",
+    "Ask for the next digpoly before the current block runs out. Waiting on block 850-520 left EX-247 with 12.5 h logged as no job on Nov 11."
   ],
-  "apply": "The Dust-Ex trial plan has 4,000 L of chemical with 16,000 L of water on two trips today, so log the mix, drying time and truck passes, and have the operator run about two tanks of clean water through afterwards.",
-  "generatedAt": "2026-12-08T05:27:57"
+  "apply": "At each ore face, confirm the excavator has a marked digpoly in hand and a second one ready, and call Grade Control early for any unit that doesn't.",
+  "generatedAt": "2026-12-09T05:41:25"
 }
