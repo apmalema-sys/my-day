@@ -1,20 +1,20 @@
 {
-  "generatedAt": "2026-12-09T11:32:06",
-  "date": "2026-12-09",
-  "runNumber": 244,
-  "summary": "1. Tuesday Dec 8 moved 21,111 BCM against 22,706 BCM planned (-7.0%); 1. the cycle stands at 280,333 vs 295,175 BCM (-5.0%, -14,842 BCM / -40,073 t)… 2. Fix the truck cover: no operator 43 h (2,054 BCM / 5,545 t) and no job 37.5 h (1,791 BCM / 4,836 t) cost more than breakdown 36.5 h (1,743 BCM /… 3. Get return times for DT-128 (rear suspension bearing, 24 h), DT-108, DT-245 (service brake), WL-329 (500 h service and bucket plate) and MG-266… 4. Explain why the crusher took no stockpile feed (0 LCM against 4,133 LCM) on a day with a 10 h maintenance stop and a choke, and confirm the plant… 5. Review the 2027 Mining Plan Commitment Acknowledgement from the Ad Duwayhi Mine Director before JRAR signs: monthly shortfalls must be notified…",
+  "generatedAt": "2026-12-10T11:32:21",
+  "date": "2026-12-10",
+  "runNumber": 246,
+  "summary": "1. Wednesday Dec 9 moved 24,676 BCM against 22,706 BCM planned (+8.7%); 1. the cycle stands at 305,009 vs 317,881 BCM (-4.0%, -12,872 BCM / -34,754 t)… 2. EX-123 stood a second day (main hydraulic pump), about 10,320 BCM / 27,864 t at the plan rate (estimate), and EX-247, EX-253 and daily service add… 3. Get the return date for EX-123 (hydraulic pump 3 and 4, second day down) and the reason EX-263 shows 0 h at 100% availability on Dec 9. 4. Confirm with Survey that the 204.8 kt on Dec 8 is Stage 6 volume not surveyed since Dec 1, and ask for the Dec 9 survey (INX-SUM) so the gap headline… 5. Crusher stockpile feed stayed at 0 LCM against 4,133 LCM per day (MTD 0 of 128,133 LCM); pit feed was 3,516 BCM with only 55 min of stops.",
   "kpis": [
     {
       "label": "MTD BCM",
-      "value": "280,333",
-      "delta": "-5.0% vs target",
+      "value": "305,009",
+      "delta": "-4.0% vs target",
       "good": false
     },
     {
       "label": "Survey Gap",
-      "value": "-16.9%",
+      "value": "+3.9%",
       "delta": "survey vs trucks MTD",
-      "good": false
+      "good": true
     },
     {
       "label": "Crusher MTD",
@@ -24,8 +24,8 @@
     },
     {
       "label": "Days Remain",
-      "value": "23",
-      "delta": "after 8 Dec",
+      "value": "22",
+      "delta": "after 9 Dec",
       "good": null
     }
   ],
@@ -127,30 +127,34 @@
       "actual": 21111,
       "target": 21471,
       "half": false
+    },
+    {
+      "date": "2026-12-09",
+      "label": "9 Dec",
+      "actual": 24676,
+      "target": 21471,
+      "half": false
     }
   ],
   "fleet": {
-    "exAvail": "91.0%",
     "exUnits": 6,
-    "dtAvail": "96.8%",
-    "dtUnits": 23,
-    "availMtd": "75.60%",
+    "dtUnits": 22,
     "excavators": [
       {
         "unit": "EX-340",
-        "avail": "93.8%"
+        "avail": "97.9%"
       },
       {
         "unit": "EX-262",
-        "avail": "95.8%"
+        "avail": "97.9%"
       },
       {
         "unit": "EX-253",
-        "avail": null
+        "avail": "91.7%"
       },
       {
         "unit": "EX-263",
-        "avail": "83.3%"
+        "avail": null
       },
       {
         "unit": "EX-247",
@@ -161,9 +165,11 @@
         "avail": null
       }
     ],
+    "exAvail": "95.8%",
     "exBasis": "3/6",
-    "pdfDate": "08-12",
-    "dtBasis": "23 active ≥8h"
+    "pdfDate": "09-12",
+    "dtAvail": "95.2%",
+    "dtBasis": "22 active ≥8h"
   },
   "equipment": [
     {
@@ -187,14 +193,14 @@
       "comment": "COOLANT LEAKING FROM CRACK  CYLINDER HEAD L.H"
     },
     {
-      "unit": "DT-128",
+      "unit": "DT-365",
       "type": "Haul Truck",
       "status": "down",
       "avail": "0.0%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": "Changing Rear Suspension Bearing"
+      "comment": "Tyre Air Pressure Low"
     },
     {
       "unit": "LT-121",
@@ -234,17 +240,37 @@
       "util": "19%",
       "bd_hrs": "13.5",
       "note": "Rear suspension bearing and air system from 17:30, no out time",
-      "comment": "Rear Suspension Bearing  Replacement and air system Check"
+      "comment": ""
     },
     {
-      "unit": "LV-065",
+      "unit": "LV-047",
       "type": "",
       "status": "down",
-      "avail": "77.1%",
+      "avail": "56.2%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": "Front Tyre Flat - P-01"
+      "comment": "Tyre Puncher ( Replace New Tire P- 04 )"
+    },
+    {
+      "unit": "DT-244",
+      "type": "Haul Truck",
+      "status": "down",
+      "avail": "68.8%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Tyre Change Out - P-03 & P-04"
+    },
+    {
+      "unit": "DR-343",
+      "type": "Drill",
+      "status": "down",
+      "avail": "75.0%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Stabilizer Pressure Error"
     },
     {
       "unit": "WL-101",
@@ -254,27 +280,17 @@
       "util": "50%",
       "bd_hrs": "4",
       "note": "Front tire replaced P1 and P2, back 09:30",
-      "comment": "Front Tyre Air Leaking Low -  Replace New Tyre P1 & P2"
+      "comment": ""
     },
     {
-      "unit": "EX-263",
-      "type": "Excavator",
-      "status": "down",
-      "avail": "83.3%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "",
-      "comment": "Door Lock Bolt Loose"
-    },
-    {
-      "unit": "EX-327",
-      "type": "Excavator",
+      "unit": "DT-5036",
+      "type": "Haul Truck",
       "status": "down",
       "avail": "87.5%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": "Hydraulic in line for breaker leaks (  Replace the seal )"
+      "comment": "Horn Direct Working"
     },
     {
       "unit": "EX-102",
@@ -287,14 +303,14 @@
       "comment": "Hydraulic Leakage"
     },
     {
-      "unit": "DR-343",
+      "unit": "DR-297",
       "type": "Drill",
       "status": "warning",
       "avail": "0.0%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": "Faulty For Padel Warning"
+      "comment": ""
     },
     {
       "unit": "DT-109",
@@ -317,64 +333,84 @@
       "comment": "MAIN HYDRAULIC Pump 3,4 Failure"
     },
     {
-      "unit": "WS-044",
-      "type": "",
-      "status": "warning",
-      "avail": "0.0%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "",
-      "comment": ""
-    },
-    {
-      "unit": "LV-047",
-      "type": "",
-      "status": "warning",
-      "avail": "92.7%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "",
-      "comment": "Tyre Puncher"
-    },
-    {
-      "unit": "DR-303",
+      "unit": "DR-140",
       "type": "Drill",
       "status": "warning",
-      "avail": "93.8%",
+      "avail": "79.2%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": "Change Pito Jaw Cylinder and Dust  Collector Hose"
+      "comment": "Hydraulic Oil Leaking"
     },
     {
-      "unit": "EX-340",
+      "unit": "DT-106",
+      "type": "Haul Truck",
+      "status": "warning",
+      "avail": "91.7%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Dust Coning Inside the Cabin From  Door Side ( WeldingDoor Frame )"
+    },
+    {
+      "unit": "EX-253",
       "type": "Excavator",
       "status": "warning",
-      "avail": "93.8%",
+      "avail": "91.7%",
       "util": "",
       "bd_hrs": "",
       "note": "",
       "comment": "Engine Cannot Start"
     },
     {
-      "unit": "LT-200",
+      "unit": "DT-346",
+      "type": "Haul Truck",
+      "status": "warning",
+      "avail": "95.8%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Engine Not Start"
+    },
+    {
+      "unit": "LV-049",
       "type": "",
       "status": "warning",
       "avail": "95.8%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": "Faulty for Engine"
+      "comment": "Engine Failure"
     },
     {
-      "unit": "LV-049",
+      "unit": "ST-265",
       "type": "",
+      "status": "warning",
+      "avail": "95.8%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Replace Tyre P-06"
+    },
+    {
+      "unit": "DT-128",
+      "type": "Haul Truck",
       "status": "warning",
       "avail": "100.0%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": "Engine Failure"
+      "comment": "Changing Rear Suspension Bearing"
+    },
+    {
+      "unit": "WT-304",
+      "type": "Water Truck",
+      "status": "warning",
+      "avail": "100.0%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Breakdown in Loading Area"
     },
     {
       "unit": "ACN-018",
@@ -404,7 +440,7 @@
       "util": "21%",
       "bd_hrs": "17.5",
       "note": "Low tire pressure P-03 returned 14:00; service brake not working from 17:30, no out time",
-      "comment": "Tyre Air Pressure Low # P-03"
+      "comment": "Brake system problem & Check  accumulator for leakage"
     },
     {
       "unit": "WL-329",
@@ -424,17 +460,7 @@
       "util": "50%",
       "bd_hrs": "5",
       "note": "250 h service done 22:15 (overdue item from the HOD closed)",
-      "comment": ""
-    },
-    {
-      "unit": "DR-125",
-      "type": "Drill",
-      "status": "scheduled",
-      "avail": "83.3%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "",
-      "comment": "Compressore System Service"
+      "comment": "Lights Change Out"
     },
     {
       "unit": "DT-79",
@@ -453,46 +479,46 @@
     "monthlyTarget": 740741,
     "normalTarget": 21471,
     "fridayTarget": 10735,
-    "lastReported": "2026-12-08",
-    "lastLabel": "8 Dec",
-    "mtd": 280333.0,
-    "targetToDate": 279120,
-    "trendSum": 280333,
-    "daysRemain": 23,
-    "normalRemain": 20,
+    "lastReported": "2026-12-09",
+    "lastLabel": "9 Dec",
+    "mtd": 305009.0,
+    "targetToDate": 300590,
+    "trendSum": 305009,
+    "daysRemain": 22,
+    "normalRemain": 19,
     "fridaysRemain": 3,
-    "remainingBcm": 460408,
-    "requiredNormal": 21414,
-    "requiredFriday": 10707
+    "remainingBcm": 435732,
+    "requiredNormal": 21255,
+    "requiredFriday": 10628
   },
   "followUps": [
     {
-      "priority": "MONITOR",
-      "title": "Fix the truck cover: no operator 43 h (2,054 BCM / 5,545 t) and no job 3...",
+      "priority": "HIGH",
+      "title": "Get the return date for EX-123 (hydraulic pump 3 and 4, second day down)...",
+      "body": "",
+      "action": ""
+    },
+    {
+      "priority": "HIGH",
+      "title": "Contradictions: CMR excavators 97% available against the Dec 8 Final Rep...",
       "body": "",
       "action": ""
     },
     {
       "priority": "MONITOR",
-      "title": "Get return times for DT-128 (rear suspension bearing, 24 h), DT-108, DT-...",
+      "title": "Confirm with Survey that the 204.8 kt on Dec 8 is Stage 6 volume not sur...",
       "body": "",
       "action": ""
     },
     {
       "priority": "MONITOR",
-      "title": "Explain why the crusher took no stockpile feed (0 LCM against 4,133 LCM)...",
+      "title": "Crusher stockpile feed stayed at 0 LCM against 4,133 LCM per day (MTD 0 ...",
       "body": "",
       "action": ""
     },
     {
       "priority": "MONITOR",
-      "title": "Review the 2027 Mining Plan Commitment Acknowledgement from the Ad Duway...",
-      "body": "",
-      "action": ""
-    },
-    {
-      "priority": "MONITOR",
-      "title": "Close the eye-infection trend: five cases 14-Nov to 6-Dec, root cause st...",
+      "title": "Broken stock: CMR closes Dec 9 at 257,176 BCM after Blast 11 (55,928 BCM...",
       "body": "",
       "action": ""
     }
