@@ -1,15 +1,16 @@
 {
-  "date": "2026-12-09",
-  "topic": "Grade Control November 2026",
-  "title": "Grade Control November 2026",
-  "body": "When digpolys are late or unclear, loading units stand or ore and waste get mixed. On Nov 16, EX-263 waited 4.5 h for Grade Control: about 1,395 BCM / 3,767 t lost at its own 310 BCM/h that day.",
+  "date": "2026-12-10",
+  "topic": "Grading and Road Construction",
+  "title": "Grading and Road Construction",
+  "body": "Rock left on the roads and a missing grader mean cut tires and uneven truck loading. Management tied the Oct tire damage directly to the grading gap after the only grader operator left. Switchbacks are also where most ramp incidents happen.",
   "keyPoints": [
-    "Know where the high grade sits before the bucket goes in. In block 720-B170, SHG-1 was only 16% of the ore tonnes but held 48% of the ounces.",
-    "Track every block against its targets by material class. By Nov 14, 720-170-1/2 was shown over target by 8,953 t of LG alone. Query that while the face is still open.",
-    "Don't mix densities. The grade control plots run about 1.93 to 2.12 t/BCM, while survey and truck tonnage use 2.7.",
-    "Check the sheet's units before quoting a balance. Targets matched map BCM, but mined entries read like tonnes.",
-    "Ask for the next digpoly before the current block runs out. Waiting on block 850-520 left EX-247 with 12.5 h logged as no job on Nov 11 (est. 3,250 BCM / 8,775 t at a 260 BCM/h reference rate)."
+    "High spots and degraded switchbacks are grader jobs. Prioritise by traffic exposure, and log the fix against the daily pit inspection road check.",
+    "Grade in the direction of traffic flow, push spillage to the side of the road, and keep diff lock on while grading. No sharp turns with diff lock engaged.",
+    "No unsupervised grading parallel to a high wall inside the 10 m no-go zone. The high-wall rule beats the grading routine.",
+    "Grader pre-start: full brake test on the brake test ramp, signed checklist, valid competency permit, no passengers, ripper up and blade retracted when travelling, low gear down the ramp.",
+    "PM targets: running surfaces within tolerance, grader last unit out of the pit each shift to clean switchback spillage, grader time on switchbacks at lunch.",
+    "Hard-base ramp damage is not a profile problem. Grading alone won't fix it; the July plan was to mix soft material into the surface."
   ],
-  "apply": "At each ore face, confirm the excavator has a marked digpoly in hand and a second one ready, and call Grade Control early for any unit that doesn't.",
-  "generatedAt": "2026-12-09T05:41:36"
+  "apply": "At the SB02 and SB03 switchbacks, watch trucks stopping at the stop sign and queuing behind loaded climbers (up to 29 s in Monday's timing). Check spillage and corner condition there before the expansion work starts.",
+  "generatedAt": "2026-12-10T05:39:40"
 }
