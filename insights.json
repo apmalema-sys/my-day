@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T11:32:37",
+  "generatedAt": "2026-12-11T12:18:11",
   "date": "2026-12-11",
   "runNumber": 251,
   "summary": "1. Thursday Dec 10 moved 24,831 BCM against 22,706 BCM planned (+9.4%), all waste with zero ore, and the cycle gap narrows to -10,747 BCM (-3.2%) with… 2. Get the reason for zero ore and the Dec 11 ore plan; get operator cover for the trucks and the rental fleet. 3. Confirm the status of DT-71, DT-72, DT-79, DT-81 (A&U down, Final Report silent), DT-131 after the spill, and EX-253 (workshop \"waiting parts\"). 4. Plan EX-123 and EX-104 (out to 26-Dec per the Week 51-52 plan): both have no return date; DT-109 engine is out for overhaul. 5. Contradictions flagged: CMR vs DPR plan basis (ore 13,416 vs 12,509 t); YTD 17.83 vs 17.756 vs 17.955 Mt; truck-hour reasons add to 152 h against a…",
@@ -34,112 +34,112 @@
       "date": "2026-11-25",
       "label": "25 Nov",
       "actual": 23095,
-      "target": 21471,
+      "target": 22706,
       "half": false
     },
     {
       "date": "2026-11-26",
       "label": "26 Nov",
       "actual": 21545,
-      "target": 21471,
+      "target": 22706,
       "half": false
     },
     {
       "date": "2026-11-27",
       "label": "27 Nov",
       "actual": 10540,
-      "target": 10735,
+      "target": 11353,
       "half": true
     },
     {
       "date": "2026-11-28",
       "label": "28 Nov",
       "actual": 18569,
-      "target": 21471,
+      "target": 22706,
       "half": false
     },
     {
       "date": "2026-11-29",
       "label": "29 Nov",
       "actual": 14322,
-      "target": 21471,
+      "target": 22706,
       "half": false
     },
     {
       "date": "2026-11-30",
       "label": "30 Nov",
       "actual": 19747,
-      "target": 21471,
+      "target": 22706,
       "half": false
     },
     {
       "date": "2026-12-01",
       "label": "1 Dec",
       "actual": 20336,
-      "target": 21471,
+      "target": 22706,
       "half": false
     },
     {
       "date": "2026-12-02",
       "label": "2 Dec",
       "actual": 27466,
-      "target": 21471,
+      "target": 22706,
       "half": false
     },
     {
       "date": "2026-12-03",
       "label": "3 Dec",
       "actual": 25823,
-      "target": 21471,
+      "target": 22706,
       "half": false
     },
     {
       "date": "2026-12-04",
       "label": "4 Dec",
       "actual": 14849,
-      "target": 10735,
+      "target": 11353,
       "half": true
     },
     {
       "date": "2026-12-05",
       "label": "5 Dec",
       "actual": 23591,
-      "target": 21471,
+      "target": 22706,
       "half": false
     },
     {
       "date": "2026-12-06",
       "label": "6 Dec",
       "actual": 21514,
-      "target": 21471,
+      "target": 22706,
       "half": false
     },
     {
       "date": "2026-12-07",
       "label": "7 Dec",
       "actual": 17825,
-      "target": 21471,
+      "target": 22706,
       "half": false
     },
     {
       "date": "2026-12-08",
       "label": "8 Dec",
       "actual": 21111,
-      "target": 21471,
+      "target": 22706,
       "half": false
     },
     {
       "date": "2026-12-09",
       "label": "9 Dec",
       "actual": 24676,
-      "target": 21471,
+      "target": 22706,
       "half": false
     },
     {
       "date": "2026-12-10",
       "label": "10 Dec",
       "actual": 24831,
-      "target": 21471,
+      "target": 22706,
       "half": false
     }
   ],
@@ -434,20 +434,20 @@
   "plan": {
     "cycleStart": "2026-11-25",
     "cycleEnd": "2026-12-31",
-    "monthlyTarget": 740741,
-    "normalTarget": 21471,
-    "fridayTarget": 10735,
+    "monthlyTarget": 783349,
+    "normalTarget": 22706,
+    "fridayTarget": 11353,
     "lastReported": "2026-12-10",
     "lastLabel": "10 Dec",
     "mtd": 329840.0,
-    "targetToDate": 322061,
+    "targetToDate": 340587,
     "trendSum": 329840,
     "daysRemain": 21,
     "normalRemain": 18,
     "fridaysRemain": 3,
-    "remainingBcm": 410901,
-    "requiredNormal": 21072,
-    "requiredFriday": 10536
+    "remainingBcm": 453509,
+    "requiredNormal": 23257,
+    "requiredFriday": 11628
   },
   "followUps": [
     {
