@@ -1,16 +1,15 @@
 {
-  "date": "2026-12-11",
-  "topic": "Equipment Running Hours Log",
-  "title": "Equipment Running Hours Log",
-  "body": "The A&U workbook and daily report are built on the hour-meter readings in this log. When a meter isn't read or a shift is logged wrong, availability, utilization and lost-volume numbers are wrong at ADW, and Maaden sees them.",
+  "date": "2026-12-12",
+  "topic": "Frontline Supervision: Run the Shift, Report the Variance",
+  "title": "Frontline Supervision: Run the Shift, Report the Variance",
+  "body": "When the pit changes dig or dump locations without telling Dispatch, the variance never reaches the Dispatch Diary or the morning meeting. Management sees lost production with no cause, and nobody fixes it.",
   "keyPoints": [
-    "The log is the source layer: hour-meter Start/Stop, hours, diesel in litres and operator emp. no, per machine, per shift. A&U and the daily report are computed from it.",
-    "Fuel against hours is the early warning. Trucks run about 65-80 L/hr. High fuel on low hours means idling or a developing fault. Fuel issued against zero hours means a top-up or a missed meter reading.",
-    "Equal Start and Stop means the unit didn't run. Cross-check against the Availability Final Report: down or just not dispatched? Where they disagree, the Final Report wins.",
-    "The Emp. No column ties a named operator to a machine and shift. When an NCR names a unit and time, this sheet says who was on it.",
-    "Check the totals cells. Several have been blank or wrong (drill totals, a 1,940 L excavator diesel gap). Trust the per-unit row sums.",
-    "Normal truck-hour range is 380-435 hrs/day. Fridays halve it because of the roster break. That's not a fault."
+    "Don't dispatch from the pit. Call Dispatch before changing a dig, dump or drill location, relocating a shovel or pulling a machine.",
+    "Split the roles: Dispatch controls truck allocation, standby and last bucket. Pit Supervision controls operators, dig sequence, floor and machine set-up.",
+    "When an operator doesn't comply: detect, escalate, act now, record it for the 0800 meeting, then take it to the Pit Superintendent.",
+    "Real-time delay coding is the operator's job. Uncoded delays hide where the cycle is losing time.",
+    "Completed paperwork doesn't mean the job is safe. The frontliner controls the risk in the field, and anyone can stop work."
   ],
-  "apply": "Look at excavators and trucks showing diesel in the day column but unchanged meters, like EX-263 on 3 Oct. Those are unrecorded hours, and every unrecorded hour understates BCM and utilization.",
-  "generatedAt": "2026-12-11T05:27:53"
+  "apply": "At the loading face, time spot and queue on one excavator and check every delay is coded. The pack's 30-second spot target is an M&M example, not an ADW standard. Also confirm who from JRAR attends Maaden's supervisor training on 15-Dec (Confined Space); Maaden says our attendance has been short.",
+  "generatedAt": "2026-12-12T07:23:17"
 }
