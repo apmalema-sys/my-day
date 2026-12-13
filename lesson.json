@@ -1,15 +1,16 @@
 {
-  "date": "2026-12-12",
-  "topic": "Frontline Supervision: Run the Shift, Report the Variance",
-  "title": "Frontline Supervision: Run the Shift, Report the Variance",
-  "body": "When the pit changes dig or dump locations without telling Dispatch, the variance never reaches the Dispatch Diary or the morning meeting. Management sees lost production with no cause, and nobody fixes it.",
+  "date": "2026-12-13",
+  "topic": "Geotechnical risk register",
+  "title": "Geotechnical risk register",
+  "body": "Rockfall and slope hazards cost people first, then volume. On Nov 23-24 the Stage 4D access closure and lack of loading area cost about 12,456 BCM / 33,631 t (estimate, overlaps with other losses).",
   "keyPoints": [
-    "Don't dispatch from the pit. Call Dispatch before changing a dig, dump or drill location, relocating a shovel or pulling a machine.",
-    "Split the roles: Dispatch controls truck allocation, standby and last bucket. Pit Supervision controls operators, dig sequence, floor and machine set-up.",
-    "When an operator doesn't comply: detect, escalate, act now, record it for the 0800 meeting, then take it to the Pit Superintendent.",
-    "Real-time delay coding is the operator's job. Uncoded delays hide where the cycle is losing time.",
-    "Completed paperwork doesn't mean the job is safe. The frontliner controls the risk in the field, and anyone can stop work."
+    "Keep standoff from the wall. No light vehicle or haul truck parks or stops along the ramp or wall, and no-go zones stay closed.",
+    "No simultaneous Stage 5 and Stage 4 work under HZ-ADW-039. Mine out the Stage 5 edge fully before Stage 4 operations are allowed, and inspect after each blast.",
+    "Build catchment before you work below. Mine out overspill from the top and keep windrows in place.",
+    "Use a spotter when mining near a no-go zone or running traffic through the high-risk switchback area (HZ-ADW-038).",
+    "Scale loose rock and hard toes with a rock breaker to design toe and crest.",
+    "If you see movement, stop work, withdraw and report to Geotechnical."
   ],
-  "apply": "At the loading face, time spot and queue on one excavator and check every delay is coded. The pack's 30-second spot target is an M&M example, not an ADW standard. Also confirm who from JRAR attends Maaden's supervisor training on 15-Dec (Confined Space); Maaden says our attendance has been short.",
-  "generatedAt": "2026-12-12T07:23:17"
+  "apply": "Before releasing any Phase 4 face, check the current hazard map against what Stage 5 is doing above it. The latest one in this article is Week 48 (Nov 23), so confirm with Geotechnical whether a newer map applies.",
+  "generatedAt": "2026-12-13T05:27:13"
 }
