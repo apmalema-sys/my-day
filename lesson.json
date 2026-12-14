@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-13",
-  "topic": "Geotechnical risk register",
-  "title": "Geotechnical risk register",
-  "body": "Rockfall and slope hazards cost people first, then volume. On Nov 23-24 the Stage 4D access closure and lack of loading area cost about 12,456 BCM / 33,631 t (estimate, overlaps with other losses).",
+  "date": "2026-12-14",
+  "topic": "In-pit groundwater management",
+  "title": "In-pit groundwater management",
+  "body": "Water at the Stage 4 bottom collapses drill holes, forcing larger-diameter casing first. Uncontrolled standing water also damages roads and hides depth from operators.",
   "keyPoints": [
-    "Keep standoff from the wall. No light vehicle or haul truck parks or stops along the ramp or wall, and no-go zones stay closed.",
-    "No simultaneous Stage 5 and Stage 4 work under HZ-ADW-039. Mine out the Stage 5 edge fully before Stage 4 operations are allowed, and inspect after each blast.",
-    "Build catchment before you work below. Mine out overspill from the top and keep windrows in place.",
-    "Use a spotter when mining near a no-go zone or running traffic through the high-risk switchback area (HZ-ADW-038).",
-    "Scale loose rock and hard toes with a rock breaker to design toe and crest.",
-    "If you see movement, stop work, withdraw and report to Geotechnical."
+    "Unplanned water on a road or work area: stop traffic, barricade, tell the Shift Supervisor, and reopen only on their authorisation.",
+    "Nobody and nothing enters water of unknown depth.",
+    "Before pumping, check pre-start, discharge point, pond capacity and freeboard. If the pond can't take it, don't pump.",
+    "Hand over sump levels, pump condition, discharge route, open defects and any blasting that affects dewatering.",
+    "LOTO and zero-energy check before pump or pipe maintenance. Depressurise before disconnecting.",
+    "Know the limit: ADW has no pit-scale dewatering system. The Yanmar pump has been used to fill water trucks for dust suppression."
   ],
-  "apply": "Before releasing any Phase 4 face, check the current hazard map against what Stage 5 is doing above it. The latest one in this article is Week 48 (Nov 23), so confirm with Geotechnical whether a newer map applies.",
-  "generatedAt": "2026-12-13T05:27:13"
+  "apply": "Check the Stage 4 sump before sending drills or trucks near it. The SOP behind these rules was still a draft in the latest source, and pump figures there conflict, so don't quote a capacity to Ma'aden until it's confirmed.",
+  "generatedAt": "2026-12-14T06:20:32"
 }
