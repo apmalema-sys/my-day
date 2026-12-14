@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-12T11:32:28",
-  "date": "2026-12-12",
-  "runNumber": 253,
-  "summary": "1. Friday Dec 11 moved 14,601 BCM against 11,353 BCM (+28.6%) with 20 days left: 1. no ore for the second day, MTD ore -8,567 BCM (-23,131 t); 2. the… 2. Ore plan: 840-503-1 shows 13,005 t of HG and LG ore on the 11-Dec dig plan with none mined; get it onto the face before Week 51 asks for 106,603 t of… 3. EX-263 night shift has no reason logged (12 h, about 3,960 BCM / 10,692 t), and 216 of 287 short truck-hours have no DPR reason. 4. Week 51 draft outlook: ROM stockpile passes 70,000 t on Wed 16 on plan basis; confirm the excavator-by-block schedule, crusher plan and blast windows… 5. Ma'aden set nine high-priority environmental actions for the DT-131 diesel spill; confirm owner and date for the bunded refueling surface.",
+  "generatedAt": "2026-12-14T11:32:04",
+  "date": "2026-12-14",
+  "runNumber": 255,
+  "summary": "1. Saturday Dec 12: 21,452 BCM (57,920 t) vs 22,706 BCM (-1,254 BCM, -3,385 t); MTD -8,752 BCM (-2.3%, -23,631 t); ore 1,643 BCM / 4,436 t vs 12,509 t… 2. Survey 261213: survey 14,564 vs trucks 21,452 BCM (-6,888 BCM, -18,598 t); cycle -6,782 BCM (-1.89%, -18,311 t) after +106 BCM; month -11,259 BCM… 3. Lost time: trucks short 155 h of 540 h (about 9,412 BCM / 25,411 t at 60.72 BCM per truck-hour, CMR rate, estimate): breakdown 59 h, no job 67.5 h… 4. Excavators down 32 h (about 10,629 BCM / 28,698 t; EX-123 24 h at the 324.9 BCM/h fleet actual, estimate). 5. Four excavators standing by about 65.5 h (about 18,245 BCM / 49,262 t, estimate: EX-398, EX-253, EX-247, EX-263, no reason logged).",
   "kpis": [
     {
       "label": "MTD BCM",
@@ -12,7 +12,7 @@
     },
     {
       "label": "Survey Gap",
-      "value": "+0.7%",
+      "value": "-1.9%",
       "delta": "survey vs trucks MTD",
       "good": true
     },
@@ -24,8 +24,8 @@
     },
     {
       "label": "Days Remain",
-      "value": "20",
-      "delta": "after 11 Dec",
+      "value": "19",
+      "delta": "after 12 Dec",
       "good": null
     }
   ],
@@ -148,26 +148,33 @@
       "actual": 14601,
       "target": 11353,
       "half": true
+    },
+    {
+      "date": "2026-12-12",
+      "label": "12 Dec",
+      "actual": 21452,
+      "target": 22706,
+      "half": false
     }
   ],
   "fleet": {
-    "exAvail": "81.9%",
+    "exAvail": "94.3%",
     "exUnits": 6,
-    "dtAvail": "94.7%",
-    "dtUnits": 26,
+    "dtAvail": "93.1%",
+    "dtUnits": 22,
     "availMtd": "76.84%",
     "excavators": [
       {
         "unit": "EX-340",
-        "avail": null
+        "avail": "100.0%"
       },
       {
         "unit": "EX-262",
-        "avail": "50.0%"
+        "avail": "85.4%"
       },
       {
         "unit": "EX-253",
-        "avail": "97.9%"
+        "avail": "91.7%"
       },
       {
         "unit": "EX-263",
@@ -175,16 +182,16 @@
       },
       {
         "unit": "EX-247",
-        "avail": "97.9%"
+        "avail": "100.0%"
       },
       {
         "unit": "EX-398",
         "avail": null
       }
     ],
-    "exBasis": "3/6",
-    "pdfDate": "11-12",
-    "dtBasis": "26 active ≥8h"
+    "exBasis": "4/6",
+    "pdfDate": "12-12",
+    "dtBasis": "22 active ≥8h"
   },
   "equipment": [
     {
@@ -195,7 +202,7 @@
       "util": "",
       "bd_hrs": "",
       "note": "Coolant leak from cracked cylinder head, since 26-Nov",
-      "comment": "COOLANT LEAKING FROM CRACK  CYLINDER HEAD L.H"
+      "comment": "COOLANT LEAKING FROM CRACK"
     },
     {
       "unit": "MG-266",
@@ -215,7 +222,17 @@
       "util": "",
       "bd_hrs": "",
       "note": "Drifter problem, general maintenance, since 10-Dec",
-      "comment": "Drifter Problem"
+      "comment": "General Maintenance"
+    },
+    {
+      "unit": "DR-125",
+      "type": "Drill",
+      "status": "down",
+      "avail": "0.0%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Electrical problem ( Driver's seat  R.H Rest Bad Connection )"
     },
     {
       "unit": "DZ-279",
@@ -258,14 +275,24 @@
       "comment": "Suspension Problem"
     },
     {
-      "unit": "WL-295",
-      "type": "Wheel Loader",
+      "unit": "LV-105",
+      "type": "",
       "status": "down",
-      "avail": "45.8%",
+      "avail": "0.0%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": "C/O Tans Hose Leak"
+      "comment": "ABS Cable Issue ( Waiting Parts )"
+    },
+    {
+      "unit": "WT-300",
+      "type": "Water Truck",
+      "status": "down",
+      "avail": "0.0%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Water Pump Not Start"
     },
     {
       "unit": "EX-262",
@@ -275,27 +302,7 @@
       "util": "",
       "bd_hrs": "",
       "note": "Tight bolts on sprocket, one bolt missing, night shift from 17:30",
-      "comment": "TIGHT BOLTS SPROCKET 2X & 1  BOLT MISSING"
-    },
-    {
-      "unit": "EX-327",
-      "type": "Excavator",
-      "status": "down",
-      "avail": "50.0%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "",
-      "comment": "JACK HAMMAR  REPLACE BOTTOM  SUPPORT"
-    },
-    {
-      "unit": "DR-125",
-      "type": "Drill",
-      "status": "down",
-      "avail": "52.1%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "",
-      "comment": "Electrical problem"
+      "comment": "TIGHT BOLTS SPROCKET 2X & 1  BOLT MISSING (  replaced damaged  sprocket bolts torque all bolts and  test )"
     },
     {
       "unit": "DT-345",
@@ -308,44 +315,44 @@
       "comment": "Pos# 5 Punture"
     },
     {
-      "unit": "DT-244",
+      "unit": "DT-129",
       "type": "Haul Truck",
       "status": "down",
-      "avail": "76.0%",
+      "avail": "75.0%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": "C/O Pos# 5 & 6"
+      "comment": "FSS Inspection ( The Fire System   Detection Wire have been Repaired  )"
     },
     {
-      "unit": "LV-079",
+      "unit": "EX-327",
+      "type": "Excavator",
+      "status": "down",
+      "avail": "79.2%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "JACK HAMMAR  REPLACE BOTTOM  SUPPORT"
+    },
+    {
+      "unit": "BT-68",
       "type": "",
       "status": "down",
-      "avail": "77.1%",
+      "avail": "83.3%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": "Punture Tyre"
+      "comment": "Door Waynder Replacement"
     },
     {
-      "unit": "WL-101",
+      "unit": "WL-329",
       "type": "Wheel Loader",
       "status": "down",
-      "avail": "85.4%",
+      "avail": "89.6%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": "Bucket Adaptor Broken ( C/O Tips &  Welding In Bucket )"
-    },
-    {
-      "unit": "WT-300",
-      "type": "Water Truck",
-      "status": "down",
-      "avail": "88.5%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "",
-      "comment": "Water Pump Not Start"
+      "comment": "Replace Bucket Tips"
     },
     {
       "unit": "EX-123",
@@ -368,6 +375,16 @@
       "comment": "Engine Failure"
     },
     {
+      "unit": "DT-344",
+      "type": "Haul Truck",
+      "status": "warning",
+      "avail": "6.2%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": ""
+    },
+    {
       "unit": "DT-130",
       "type": "Haul Truck",
       "status": "warning",
@@ -375,17 +392,67 @@
       "util": "",
       "bd_hrs": "",
       "note": "Parking brake not releasing and high exhaust temperature",
-      "comment": "Parking Brake Not Release"
+      "comment": "Replace hydraulic hoses"
     },
     {
       "unit": "EX-253",
       "type": "Excavator",
       "status": "warning",
-      "avail": "97.9%",
+      "avail": "91.7%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": "Check A/C"
+      "comment": "Door Lock Problem and Welding"
+    },
+    {
+      "unit": "FT-388",
+      "type": "",
+      "status": "warning",
+      "avail": "93.8%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Tire Puncher P-07"
+    },
+    {
+      "unit": "LV-079",
+      "type": "",
+      "status": "warning",
+      "avail": "95.8%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Front Tyre Puncher - P-01"
+    },
+    {
+      "unit": "WT-304",
+      "type": "Water Truck",
+      "status": "warning",
+      "avail": "95.8%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Water Pump Not Working"
+    },
+    {
+      "unit": "EX-247",
+      "type": "Excavator",
+      "status": "warning",
+      "avail": "100.0%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "A/C Not Working"
+    },
+    {
+      "unit": "EX-340",
+      "type": "Excavator",
+      "status": "warning",
+      "avail": "100.0%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Install New Bucket Tips"
     },
     {
       "unit": "LV-049",
@@ -408,16 +475,6 @@
       "comment": "Fuel Pump Faulty"
     },
     {
-      "unit": "LV-106",
-      "type": "",
-      "status": "warning",
-      "avail": "",
-      "util": "",
-      "bd_hrs": "",
-      "note": "",
-      "comment": "Tyre Air Pressure Low"
-    },
-    {
       "unit": "DT-79",
       "type": "Haul Truck",
       "status": "scheduled",
@@ -434,46 +491,46 @@
     "monthlyTarget": 783349,
     "normalTarget": 22706,
     "fridayTarget": 11353,
-    "lastReported": "2026-12-11",
-    "lastLabel": "11 Dec",
+    "lastReported": "2026-12-12",
+    "lastLabel": "12 Dec",
     "mtd": 344441.0,
-    "targetToDate": 351939,
-    "trendSum": 344441,
-    "daysRemain": 20,
-    "normalRemain": 18,
+    "targetToDate": 374645,
+    "trendSum": 365893,
+    "daysRemain": 19,
+    "normalRemain": 17,
     "fridaysRemain": 2,
     "remainingBcm": 438908,
-    "requiredNormal": 23100,
-    "requiredFriday": 11550
+    "requiredNormal": 24384,
+    "requiredFriday": 12192
   },
   "followUps": [
     {
-      "priority": "MONITOR",
-      "title": "Ore plan: 840-503-1 shows 13,005 t of HG and LG ore on the 11-Dec dig pl...",
+      "priority": "HIGH",
+      "title": "Survey 261213: survey 14,564 vs trucks 21,452 BCM (-6,888 BCM, -18,598 t...",
       "body": "",
       "action": ""
     },
     {
       "priority": "MONITOR",
-      "title": "EX-263 night shift has no reason logged (12 h, about 3,960 BCM / 10,692 ...",
+      "title": "Lost time: trucks short 155 h of 540 h (about 9,412 BCM / 25,411 t at 60...",
       "body": "",
       "action": ""
     },
     {
       "priority": "MONITOR",
-      "title": "Week 51 draft outlook: ROM stockpile passes 70,000 t on Wed 16 on plan b...",
+      "title": "Fleet (Final Report governs): excavators 82.44%, trucks 87.26%, drills 74.22%",
+      "body": "DT-130 parking brake would not release on the nights of Dec 11 and 12. Week 51 services: excavators 56 h (about 17,499 BCM / 47,249 t if uncovered), trucks 120 h (about 7,286 BCM / 19,672 t), estimates.",
+      "action": ""
+    },
+    {
+      "priority": "MONITOR",
+      "title": "EOY deck 11-Dec: YTD 18.099 Mt, -487.7 kt vs plan (81%), realistic 19.41...",
       "body": "",
       "action": ""
     },
     {
       "priority": "MONITOR",
-      "title": "Ma'aden set nine high-priority environmental actions for the DT-131 dies...",
-      "body": "",
-      "action": ""
-    },
-    {
-      "priority": "MONITOR",
-      "title": "DT-130 logged a parking brake that would not release on the night of Dec...",
+      "title": "Contradictions (open): DR-125 cause (electrical vs overheating); lightin...",
       "body": "",
       "action": ""
     }
