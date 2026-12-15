@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-14",
-  "topic": "In-pit groundwater management",
-  "title": "In-pit groundwater management",
-  "body": "Water at the Stage 4 bottom collapses drill holes, forcing larger-diameter casing first. Uncontrolled standing water also damages roads and hides depth from operators.",
+  "date": "2026-12-15",
+  "topic": "Internal Audit and Corrective-Action Closeout",
+  "title": "Internal Audit and Corrective-Action Closeout",
+  "body": "A finding marked closed without proof can still be live in the pit. On our Phase 1 audit, the closure memo showed all nine closed while the working corrective action report still had three open, including the diesel bay electrics and emergency stop. It took a direct check to confirm they were done.",
   "keyPoints": [
-    "Unplanned water on a road or work area: stop traffic, barricade, tell the Shift Supervisor, and reopen only on their authorisation.",
-    "Nobody and nothing enters water of unknown depth.",
-    "Before pumping, check pre-start, discharge point, pond capacity and freeboard. If the pond can't take it, don't pump.",
-    "Hand over sump levels, pump condition, discharge route, open defects and any blasting that affects dewatering.",
-    "LOTO and zero-energy check before pump or pipe maintenance. Depressurise before disconnecting.",
-    "Know the limit: ADW has no pit-scale dewatering system. The Yanmar pump has been used to fill water trucks for dust suppression."
+    "Run every finding through four stages: checklist finding, corrective action with a named owner and date, action steps with the evidence required, then verified closure with sign-off.",
+    "Closed means evidence attached: before and after photos, signed inspection logs, toolbox talk attendance.",
+    "Update the working action report when the job is done. A closure memo and a tracker that disagree will not survive the next audit.",
+    "Closing a finding does not fix the habit. Delineation, berm height and pedestrian signs keep coming back in monthly inspections.",
+    "Use the same four stages on NCRs so \"done\" means checked in the field.",
+    "Name the department that maintains delineators and signs in each zone, using the accountability matrix, and confirm the material is on site."
   ],
-  "apply": "Check the Stage 4 sump before sending drills or trucks near it. The SOP behind these rules was still a draft in the latest source, and pump figures there conflict, so don't quote a capacity to Ma'aden until it's confirmed.",
-  "generatedAt": "2026-12-14T06:20:32"
+  "apply": "On your first ramp and tip run, check delineators are no more than 50 m apart on the safety berms, berms are at height and the no-pedestrian signs are still standing; photograph any gap and give it an owner before end of shift.",
+  "generatedAt": "2026-12-15T05:27:50"
 }
