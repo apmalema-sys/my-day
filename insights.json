@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-15T11:32:18",
+  "generatedAt": "2026-12-16T12:28:59",
   "date": "2026-12-15",
-  "runNumber": 258,
-  "summary": "1. Monday Dec 14 moved 22,258 BCM (60,097 t) against 22,706 BCM, 98.0%, so MTD is 410,595 BCM, -9,462 BCM (-25,547 t, -2.3%) behind plan with 10 CMR… 2. Trucks ran only 314.5 of 540 h, short 225.5 h (about 12,098 BCM / 32,665 t at 53.65 BCM per truck-hour, estimate), yet the plan was missed by only… 3. Excavator down time was 32.5 h (about 11,102 BCM / 29,975 t, EX-123 24 h with pump 4 still awaiting parts) and EX-398 stood the whole day with no job… 4. The crusher stopped 5 h 20 min (stockpile full 4 h 20 min, about 676 BCM / 1,828 t of feed) and no stockpile-to-crusher feed was logged for a second… 5. Drilling hit 2,790 m (+294 m), 15,099 m ahead of plan, and blast 14 (840-501 ramp, 15,791 BCM) added 15,791 BCM but broken stock still fell to…",
+  "runNumber": 3,
+  "summary": "1. Survey for Dec 14 production: 21,281 BCM (57,459 t) vs trucks 22,258 BCM: -977 BCM (-2,638 t, -4.6%), smallest gap since Dec 6. 2. MTD trucks 410,595 vs survey 395,410 BCM = -15,185 BCM (-41,000 t, -3.8%). 345,331 BCM remain for 16 days = 21,565 BCM/day (58,226 t) needed; the… 3. Broken Stock dashboard (v80, 15-Dec): 236,778 BCM (639,301 t), 13.9 days cover at 17,065 BCM/d (10.9 excluding 51,266 BCM in unworked blocks)… 4. Differences vs CMR flagged: closing stock 259,493 vs 236,778 BCM (22,715 BCM, cutoff effect likely); 13-Dec blasts 49,110 (dashboard) vs 73,458 BCM… 5. Lost hours from the 15-Dec meetings: EX-340 downtime 2.5 h + 4.5 h = about 2,708 BCM / 7,312 t at its 386.8 BCM/h (estimate; the 4.5 h day not…",
   "kpis": [
     {
       "label": "MTD BCM",
@@ -209,23 +209,13 @@
   },
   "equipment": [
     {
-      "unit": "MG-266",
-      "type": "Motor Grader",
-      "status": "down",
-      "avail": "0.0%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "24 h (engine, since 6-Dec)",
-      "comment": ""
-    },
-    {
       "unit": "EX-123",
       "type": "Excavator",
       "status": "down",
       "avail": "0.0%",
       "util": "",
       "bd_hrs": "",
-      "note": "pump 4 awaiting parts",
+      "note": "return date drive the PC2000 stick repair?",
       "comment": "MAIN HYDRAULIC Pump 3,4 Failure"
     },
     {
@@ -349,6 +339,16 @@
       "comment": "Fire Extingusher Expire"
     },
     {
+      "unit": "EX-247",
+      "type": "Excavator",
+      "status": "down",
+      "avail": "81.2%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "on standby, trucks parked idle. Decision: move the",
+      "comment": ""
+    },
+    {
       "unit": "DT-345",
       "type": "Haul Truck",
       "status": "down",
@@ -359,6 +359,16 @@
       "comment": "Tyre No 2 Stuck Rock"
     },
     {
+      "unit": "EX-340",
+      "type": "Excavator",
+      "status": "down",
+      "avail": "89.6%",
+      "util": "",
+      "bd_hrs": "",
+      "note": ": 2.5 h and 4.5 h downtime quoted (about 2,708 BCM / 7,312 t for 7 h at the unit's 386.8 BCM per hour from the",
+      "comment": "A/C Not Working ( Replace  Compressor and Dryer )"
+    },
+    {
       "unit": "DT-109",
       "type": "Haul Truck",
       "status": "warning",
@@ -367,6 +377,16 @@
       "bd_hrs": "",
       "note": "",
       "comment": "Engine Failure"
+    },
+    {
+      "unit": "MG-266",
+      "type": "Motor Grader",
+      "status": "warning",
+      "avail": "0.0%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": ""
     },
     {
       "unit": "DT-245",
@@ -389,16 +409,6 @@
       "comment": "Parking Brake Not Release (  Adjusted Air Pressure )"
     },
     {
-      "unit": "EX-247",
-      "type": "Excavator",
-      "status": "warning",
-      "avail": "81.2%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "4.5 h (A/C compressor and dryer replaced, 10:30 to 14:30, then A/C again 30 min)",
-      "comment": ""
-    },
-    {
       "unit": "LV-047",
       "type": "",
       "status": "warning",
@@ -419,13 +429,23 @@
       "comment": "Low Power"
     },
     {
+      "unit": "DZ-279",
+      "type": "Track Dozer",
+      "status": "warning",
+      "avail": "95.8%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Coolant Cor Leak"
+    },
+    {
       "unit": "EX-253",
       "type": "Excavator",
       "status": "warning",
       "avail": "97.9%",
       "util": "",
       "bd_hrs": "",
-      "note": "0.5 h plus 2 h opportunity seat repair",
+      "note": "down, and does the",
       "comment": ""
     },
     {
@@ -435,17 +455,7 @@
       "avail": "97.9%",
       "util": "",
       "bd_hrs": "",
-      "note": "0.5 h daily checks",
-      "comment": ""
-    },
-    {
-      "unit": "EX-263",
-      "type": "Excavator",
-      "status": "warning",
-      "avail": "97.9%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "0.5 h daily checks",
+      "note": "(PC2000) stick cracked at the boom connection: stable, monitor; replacement only possible when",
       "comment": ""
     },
     {
@@ -479,6 +489,26 @@
       "comment": "Engine Failure"
     },
     {
+      "unit": "EX-398",
+      "type": "Excavator",
+      "status": "warning",
+      "avail": "",
+      "util": "",
+      "bd_hrs": "",
+      "note": "as 24 h no job (about 8,137 BCM / 21,970 t, estimate), so the standby cost is booked.",
+      "comment": ""
+    },
+    {
+      "unit": "EX-107",
+      "type": "Excavator",
+      "status": "warning",
+      "avail": "",
+      "util": "",
+      "bd_hrs": "",
+      "note": "engine work continue. DT106 suspension leaks (rear and front left): kits to be checked, P1 if none. - Dump tru",
+      "comment": ""
+    },
+    {
       "unit": "ACN-018",
       "type": "",
       "status": "warning",
@@ -487,26 +517,6 @@
       "bd_hrs": "",
       "note": "",
       "comment": "Fuel Pump Faulty"
-    },
-    {
-      "unit": "EX-340",
-      "type": "Excavator",
-      "status": "scheduled",
-      "avail": "89.6%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "service ran 23:30 to 01:30 on the night of Dec 14; the weekly plan books 12 h for Dec 15. Is the service compl",
-      "comment": "A/C Not Working ( Replace  Compressor and Dryer )"
-    },
-    {
-      "unit": "DZ-279",
-      "type": "Track Dozer",
-      "status": "scheduled",
-      "avail": "95.8%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "24 h (2,000 h service and coolant leak, since 15-Nov)",
-      "comment": "Coolant Cor Leak"
     },
     {
       "unit": "DT-79",
@@ -539,32 +549,32 @@
   },
   "followUps": [
     {
-      "priority": "HIGH",
-      "title": "Contradictions (open): DPR blast 26,899 BCM / 15,345 kg vs CMR and surve...",
-      "body": "",
+      "priority": "MONITOR",
+      "title": "2",
+      "body": "Broken Stock dashboard (v80, 15-Dec): 236,778 BCM (639,301 t), 13.9 days cover at 17,065 BCM/d (10.9 excluding 51,266 BCM in unworked blocks); month-end projection 87% of plan. Differences vs CMR flagged: closing stock 259,493 vs 236,778 BCM (22,715 BCM, cutoff effect likely); 13-Dec blasts 49,110 (dashboard) vs 73,458 BCM; the dashboard's 840-501 ramp blast 15,791 BCM supports the CMR over the DPR (26,899).",
       "action": ""
     },
     {
       "priority": "MONITOR",
-      "title": "Final Report (governs): excavators 80.65% (MTD 78.02%), trucks 88.99% (M...",
-      "body": "",
+      "title": "3",
+      "body": "Lost hours from the 15-Dec meetings: EX-340 downtime 2.5 h + 4.5 h = about 2,708 BCM / 7,312 t at its 386.8 BCM/h (estimate; the 4.5 h day not stated); EX-253 breakdown with EX-247 and EX-398 on standby, hours not stated (open). Dump trucks short of two operators limit Dec 15 to five machines.",
       "action": ""
     },
     {
       "priority": "MONITOR",
-      "title": "Follow-up: four trucks had brake-system stops in four days (DT-130 on De...",
-      "body": "",
+      "title": "4",
+      "body": "Staffing: drilling operator resigned 15-Dec, three safety officers leave next week, foreman vacancy 20-Dec; two interviews held, no decision.",
       "action": ""
     },
     {
       "priority": "MONITOR",
-      "title": "Follow-up: DR-125 is down a fourth day (electrical) and DR-139 lost 7 h ...",
-      "body": "",
+      "title": "5",
+      "body": "DT131 Team 2 interviews: refueling team had been split for 3 to 4 weeks, fueling window one hour (12:00 to 13:00), phone found in the driver's jacket; CCTV review pending, no owner named.",
       "action": ""
     },
     {
       "priority": "MONITOR",
-      "title": "Follow-up: Peter's input on the structured refueling schedule and the No...",
+      "title": "Contradictions (open): HOD \"18.1 million YTD\" and \"22.5 million ton push...",
       "body": "",
       "action": ""
     }
