@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-15",
-  "topic": "Internal Audit and Corrective-Action Closeout",
-  "title": "Internal Audit and Corrective-Action Closeout",
-  "body": "A finding marked closed without proof can still be live in the pit. On our Phase 1 audit, the closure memo showed all nine closed while the working corrective action report still had three open, including the diesel bay electrics and emergency stop. It took a direct check to confirm they were done.",
+  "date": "2026-12-16",
+  "topic": "Equipment Running Hours Log",
+  "title": "Equipment Running Hours Log",
+  "body": "Availability and utilization ratios are only as good as the meter readings under them. When a machine's hours are missed or mis-keyed, the A&U sheet, the daily report and the Maaden numbers drift apart, and we lose arguments we should win.",
   "keyPoints": [
-    "Run every finding through four stages: checklist finding, corrective action with a named owner and date, action steps with the evidence required, then verified closure with sign-off.",
-    "Closed means evidence attached: before and after photos, signed inspection logs, toolbox talk attendance.",
-    "Update the working action report when the job is done. A closure memo and a tracker that disagree will not survive the next audit.",
-    "Closing a finding does not fix the habit. Delineation, berm height and pedestrian signs keep coming back in monthly inspections.",
-    "Use the same four stages on NCRs so \"done\" means checked in the field.",
-    "Name the department that maintains delineators and signs in each zone, using the accountability matrix, and confirm the material is on site."
+    "Hours worked = hour-meter Stop minus Start, per shift, per unit. Equal Start and Stop means the unit did not run. Check A&U to see whether it was down or just not dispatched.",
+    "This sheet is the only place fuel sits next to hours. Trucks normally burn 65–80 L/hr. Fuel high with hours low means idling or a developing fault, so it shows up here before it shows as a breakdown.",
+    "The Emp. No column ties every shift to a named operator. When an NCR names a unit and time, this sheet says who was on it.",
+    "Fuel issued is not fuel burned. Large litres against zero hours is either a top-up while parked or a missed meter reading. Confirm against refuelling records before calling it a fault.",
+    "Don't trust block totals blindly. Totals cells have been left blank or broken (drilling from 29 May, excavator diesel on 3 June, 1,940 L out). Use the per-unit row sum.",
+    "Cross-check against A&U every time. Nov 9 excavators: 86.9 h here against 75.5 h in A&U, an 11.4 h gap. Unreconciled hours become wrong BCM-per-hour rates."
   ],
-  "apply": "On your first ramp and tip run, check delineators are no more than 50 m apart on the safety berms, berms are at height and the no-pedestrian signs are still standing; photograph any gap and give it an owner before end of shift.",
-  "generatedAt": "2026-12-15T05:27:50"
+  "apply": "Pick one excavator that logged zero hours or has an unchanged meter, and check its Final Report downtime. If the meter is frozen but the unit was parked rather than down, that is lost production you can name.",
+  "generatedAt": "2026-12-16T05:39:05"
 }
