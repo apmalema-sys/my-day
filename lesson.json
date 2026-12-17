@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-16",
-  "topic": "Equipment Running Hours Log",
-  "title": "Equipment Running Hours Log",
-  "body": "Availability and utilization ratios are only as good as the meter readings under them. When a machine's hours are missed or mis-keyed, the A&U sheet, the daily report and the Maaden numbers drift apart, and we lose arguments we should win.",
+  "date": "2026-12-17",
+  "topic": "Frontline Supervision Training Pack",
+  "title": "Frontline Supervision Training Pack",
+  "body": "When a supervisor changes a dig, dump or machine location without calling Dispatch, the variance never reaches the Dispatch Diary or the 0800 meeting record. Management sees an unexplained loss, and the shift gets blamed for hours nobody can account for.",
   "keyPoints": [
-    "Hours worked = hour-meter Stop minus Start, per shift, per unit. Equal Start and Stop means the unit did not run. Check A&U to see whether it was down or just not dispatched.",
-    "This sheet is the only place fuel sits next to hours. Trucks normally burn 65–80 L/hr. Fuel high with hours low means idling or a developing fault, so it shows up here before it shows as a breakdown.",
-    "The Emp. No column ties every shift to a named operator. When an NCR names a unit and time, this sheet says who was on it.",
-    "Fuel issued is not fuel burned. Large litres against zero hours is either a top-up while parked or a missed meter reading. Confirm against refuelling records before calling it a fault.",
-    "Don't trust block totals blindly. Totals cells have been left blank or broken (drilling from 29 May, excavator diesel on 3 June, 1,940 L out). Use the per-unit row sum.",
-    "Cross-check against A&U every time. Nov 9 excavators: 86.9 h here against 75.5 h in A&U, an 11.4 h gap. Unreconciled hours become wrong BCM-per-hour rates."
+    "Don't dispatch from the pit. Call Dispatch before changing dig or dump locations, relocating a shovel or pulling a machine.",
+    "Operator non-compliance runs in order: detect, escalate, act now, record in the MER for the 0800 meeting, then escalate to the Pit Superintendent.",
+    "Operators code every delay in the fleet system in real time. Missed arrivals and first-bucket exceptions push time into the wrong cycle segment and under-report spot time.",
+    "Pack targets (M&M examples, not ADW standards): payload 92 t minimum, load time 2.2 min, spot 30 s, shift change 30 min, windrows 2 m on ramps and 1.5 m in pit and at dumps.",
+    "On the SIC sheets, 10 is good, 6-8 is fair (fix this shift) and 0-4 is poor (act and report). Scores of 5 and 9 have no band. Shift target is 90% or better.",
+    "The pack contradicts itself on truck spotting angle (45° vs 60°) and in-pit windrow height. Confirm which one the ADW traffic standard uses before quoting either."
   ],
-  "apply": "Pick one excavator that logged zero hours or has an unchanged meter, and check its Final Report downtime. If the meter is frozen but the unit was parked rather than down, that is lost production you can name.",
-  "generatedAt": "2026-12-16T05:39:05"
+  "apply": "Watch loader standby and the shift-change gap at the loading face. If a machine moves or sits idle, check that Dispatch has it logged with a reason, because that is where unreported losses start.",
+  "generatedAt": "2026-12-17T05:28:37"
 }
