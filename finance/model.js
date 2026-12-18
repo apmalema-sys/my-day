@@ -180,6 +180,51 @@
       return '';
     }
 
+    // ---- Editable month-by-month input rows (balances, Timiza, income)
+    model.inputs = [];
+    function addInput(t, sheetName, r, def) {
+      const ws = sheet(wb, sheetName), rng = XLSX.utils.decode_range(ws['!ref']);
+      const cols = {}, locked = {};
+      t.cols.forEach(m => {
+        const addr = XLSX.utils.encode_cell({ r: r + rng.s.r, c: m.c + rng.s.c });
+        cols[m.k] = XLSX.utils.encode_col(m.c + rng.s.c);
+        if (ws[addr] && ws[addr].f) locked[m.k] = true;
+      });
+      model.inputs.push(Object.assign({ sheet: Object.keys(wb.Sheets).find(n => norm(n) === norm(sheetName)), row: r + rng.s.r + 1, cols, locked, values: rowValues(t, r) }, def));
+    }
+    const incT = monthTable('Income & Cash Flow');
+    if (incT.hr >= 0) {
+      for (let r = incT.hr + 1; r < incT.g.length; r++) {
+        const raw = labelOf(incT.g[r]), label = norm(raw);
+        let m;
+        if ((m = raw.match(/^month-end balance\s*-\s*(.+)$/i))) addInput(incT, 'Income & Cash Flow', r, { key: 'bal:' + m[1].trim(), group: 'balances', label: m[1].trim() });
+        else if (label.startsWith('actual new inflows received')) addInput(incT, 'Income & Cash Flow', r, { key: 'inc:actual', group: 'income', label: 'Income received (actual)', add: true });
+        else if (label.startsWith('other income')) addInput(incT, 'Income & Cash Flow', r, { key: 'inc:other', group: 'income', label: 'Other income (plan)' });
+        else if (label.startsWith('loan inflow')) addInput(incT, 'Income & Cash Flow', r, { key: 'inc:loan', group: 'income', label: 'Loan inflow (plan)' });
+        else if (label.startsWith('cash at month end')) model.cash.monthEnd = rowValues(incT, r);
+        else if (label === 'unexplained difference') model.cash.diff = rowValues(incT, r);
+      }
+    }
+    const svT = monthTable('Savings');
+    if (svT.hr >= 0) {
+      let block = '', section = '';
+      for (let r = svT.hr + 1; r < svT.g.length; r++) {
+        const raw = labelOf(svT.g[r]), label = norm(raw);
+        const b = raw.match(/^(\d+)\.\s+(.+?)\s+-\s+/);
+        if (b && b[2] === b[2].toUpperCase()) { block = norm(b[2]); section = ''; continue; }
+        if (label === 'plan' || label === 'actual') { section = label; continue; }
+        if (/^interest/.test(label)) section = 'interest';
+        if (block.startsWith('timiza') && section === 'actual') {
+          if (label === 'deposits') addInput(svT, 'Savings', r, { key: 'tim:dep', group: 'timiza', label: 'Deposits (actual)', add: true });
+          else if (label === 'withdrawals') addInput(svT, 'Savings', r, { key: 'tim:wd', group: 'timiza', label: 'Withdrawals (actual)', add: true });
+          else if (label.startsWith('statement balance')) addInput(svT, 'Savings', r, { key: 'tim:stmt', group: 'timiza', label: 'Statement balance' });
+          else if (label.startsWith('closing balance (actual)')) model.timiza = Object.assign(model.timiza || {}, { closing: rowValues(svT, r) });
+          else if (label.startsWith('growth (interest')) model.timiza = Object.assign(model.timiza || {}, { growth: rowValues(svT, r) });
+        }
+        if (block.startsWith('wazo') && label === 'credited (actual)') addInput(svT, 'Savings', r, { key: 'inc:saccos', group: 'income', label: 'Wazo Saccos interest (actual)', add: true });
+      }
+    }
+
     const sv = monthTable('Savings');
     if (sv.hr >= 0) {
       let inSummary = false;
@@ -192,7 +237,7 @@
       }
     }
 
-    const inc = monthTable('Income & Cash Flow');
+    const inc = incT;
     if (inc.hr >= 0) {
       for (let r = inc.hr + 1; r < inc.g.length; r++) {
         const label = norm(labelOf(inc.g[r]));

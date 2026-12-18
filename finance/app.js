@@ -117,8 +117,21 @@
   function effective() {
     const m = state.model;
     if (!m) return null;
-    const extra = state.pending.map(p => ({ date: p.date, category: p.category, line: p.line, amount: p.amount, account: p.account, desc: p.desc, month: p.override || p.date.slice(0, 7), pending: true }));
-    return Object.assign({}, m, { actuals: m.actuals.concat(extra) });
+    const extra = state.pending.filter(p => p.kind !== 'input').map(p => ({ date: p.date, category: p.category, line: p.line, amount: p.amount, account: p.account, desc: p.desc, month: p.override || p.date.slice(0, 7), pending: true }));
+    const inputs = applyInputs(m.inputs || [], state.pending);
+    return Object.assign({}, m, { actuals: m.actuals.concat(extra), inputs });
+  }
+  /** Copy of the input rows with pending edits applied (in order). */
+  function applyInputs(inputs, pending) {
+    const out = inputs.map(i => Object.assign({}, i, { values: Object.assign({}, i.values), pendingAt: {} }));
+    for (const p of pending) {
+      if (p.kind !== 'input') continue;
+      const inp = out.find(i => i.key === p.key);
+      if (!inp) continue;
+      inp.values[p.month] = p.mode === 'add' ? (inp.values[p.month] || 0) + p.value : p.value;
+      inp.pendingAt[p.month] = true;
+    }
+    return out;
   }
   function defaultMonth(m) {
     const cur = todayISO().slice(0, 7);
@@ -181,9 +194,20 @@
         const batch = state.pending.slice();
         if (!batch.length) { commitModel(model, meta); break; }
         const sheet = model.actualsSheet;
-        const rows = batch.map((p, i) => buildRow(model, p, sheet.nextRow + i));
+        const actuals = batch.filter(p => p.kind !== 'input'), edits = batch.filter(p => p.kind === 'input');
         const softCols = [sheet.cols.month, sheet.cols.owner].filter(Boolean);
-        const res = await XW.writeRows(JSZip, data, sheet.name, rows, { softCols });
+        const ops = actuals.map((p, i) => Object.assign(buildRow(model, p, sheet.nextRow + i), { sheet: sheet.name, softCols }));
+        // Input edits: add/replace against the values just read from Dropbox.
+        const current = applyInputs(model.inputs || [], []);
+        for (const p of edits) {
+          const inp = current.find(i => i.key === p.key);
+          if (!inp || !inp.cols[p.month]) throw new Error('Could not find "' + (p.label || p.key) + '" for ' + FM.monthLabel(p.month) + ' in the workbook');
+          if (inp.locked[p.month]) throw new Error('"' + inp.label + '" for ' + FM.monthLabel(p.month) + ' is a formula in Excel – change it there');
+          const v = p.mode === 'add' ? (inp.values[p.month] || 0) + p.value : p.value;
+          inp.values[p.month] = v;
+          ops.push({ sheet: inp.sheet, row: inp.row, cells: { [inp.cols[p.month]]: v }, styleCols: Object.values(inp.cols) });
+        }
+        const res = await XW.writeCells(JSZip, data, ops);
         let up;
         try { up = await DBX.upload(meta.path_display || LS.get('path'), res.data, meta.rev); }
         catch (e) { if (e.conflict && attempt < 2) continue; throw e; }
@@ -192,7 +216,11 @@
         LS.set('pending', state.pending);
         const after = FM.parse(XLSX, XLSX.read(res.data, { type: 'array', cellDates: true }));
         commitModel(after, up);
-        toast(batch.length === 1 ? 'Saved to Excel – Actuals Log row ' + sheet.nextRow : batch.length + ' entries saved to Excel (rows ' + sheet.nextRow + '–' + (sheet.nextRow + batch.length - 1) + ')');
+        const parts = [];
+        if (actuals.length === 1) parts.push('Actuals Log row ' + sheet.nextRow);
+        else if (actuals.length) parts.push(actuals.length + ' actuals (rows ' + sheet.nextRow + '–' + (sheet.nextRow + actuals.length - 1) + ')');
+        if (edits.length) parts.push(edits.length === 1 ? edits[0].label + ' ' + FM.monthLabel(edits[0].month) : edits.length + ' figures updated');
+        toast('Saved to Excel – ' + parts.join(', '));
         break;
       }
     } catch (e) {
@@ -247,7 +275,7 @@
       ['Actual spend', fmt(s.actual), pct(s.actual, s.plan) + ' of plan used'],
       ['Remaining budget', '<span class="' + (remaining < 0 ? 'neg' : '') + '">' + (remaining < 0 ? '−' + fmt(-remaining) : fmt(remaining)) + '</span>', remaining < 0 ? 'over budget' : 'left to spend'],
       ['Closing balance (plan)', fmt(closing || 0), 'cash at month end'],
-      ['Month elapsed', Math.round(pace * 100) + '%', pace >= 1 ? 'month closed' : pace === 0 ? 'not started' : 'of ' + FM.monthLabel(mon)],
+      cashTile(m, mon),
     ];
     let h = '<div class="tiles" style="margin-top:12px">' + tiles.map(t => '<div class="tile"><div class="k">' + t[0] + '</div><div class="v">' + t[1] + '</div><div class="d">' + t[2] + '</div></div>').join('') + '</div>';
     h += '<div class="card"><h2>Plan used</h2><div class="row"><span>' + fmt(s.actual) + ' of ' + fmt(s.plan) + '</span><span class="n">' + pct(s.actual, s.plan) + '</span></div>' + meter(s.actual, s.plan, pace, true) + '<div class="muted">Bar = spend vs plan · tick = share of month elapsed</div></div>';
@@ -268,6 +296,14 @@
     }
     h += '<p class="muted">Plan and actual are computed live from Budget Plan and Actuals Log. Funds and closing balance are read from the workbook as last calculated in Excel.</p>';
     $('#dashBody').innerHTML = h;
+  }
+
+  function cashTile(m, mon) {
+    const bals = (m.inputs || []).filter(i => i.group === 'balances');
+    const entered = bals.filter(b => b.values[mon]);
+    if (!entered.length) return ['Cash in accounts', '–', 'no balances entered for ' + FM.monthLabel(mon)];
+    const total = bals.reduce((s, b) => s + (b.values[mon] || 0), 0);
+    return ['Cash in accounts', fmt(total), bals.map(b => b.label).join(' + ')];
   }
 
   function renderBudget() {
@@ -299,6 +335,73 @@
     }
     h += '<p class="muted">Savings figures are the workbook\'s month-end balances (actual where entered, otherwise plan) as last calculated in Excel.</p>';
     $('#savingsBody').innerHTML = h;
+  }
+
+  // ---------- cash: balances, Timiza, income ----------
+  function inputRow(inp, mon) {
+    const cur = inp.values[mon] || 0, locked = inp.locked[mon], pend = inp.pendingAt && inp.pendingAt[mon];
+    const ph = inp.add ? '+ amount' : 'new value';
+    return '<div class="item"><div class="row"><label for="in-' + esc(inp.key) + '" style="margin:0;color:var(--ink);font-size:15px">' + esc(inp.label) + '</label><span class="n">' + fmt(cur) + (pend ? ' <span class="muted">(waiting)</span>' : '') + '</span></div>' +
+      (locked ? '<div class="muted">Calculated by a formula in Excel for ' + FM.monthLabel(mon) + '.</div>'
+        : '<input id="in-' + esc(inp.key) + '" class="num" data-key="' + esc(inp.key) + '" inputmode="decimal" placeholder="' + ph + '" style="margin-top:6px">') + '</div>';
+  }
+  function renderCash() {
+    const m = effective(), mon = state.month, inputs = m.inputs || [];
+    monthChips($('#cashMonths'));
+    const g = k => inputs.filter(i => i.group === k);
+    const order = { 'tim:stmt': 0, 'tim:dep': 1, 'tim:wd': 2, 'inc:actual': 0, 'inc:saccos': 1, 'inc:other': 2, 'inc:loan': 3 };
+    const bals = g('balances'), tim = g('timiza').sort((a, b) => order[a.key] - order[b.key]), inc = g('income').sort((a, b) => order[a.key] - order[b.key]);
+    const today = new Date().toLocaleDateString([], { day: 'numeric', month: 'short' });
+    let h = '';
+    if (bals.length) {
+      const total = bals.reduce((s, b) => s + (b.values[mon] || 0), 0);
+      const diff = m.cash.diff && m.cash.diff[mon];
+      h += '<form class="card" data-group="balances"><h2>Account balances · ' + FM.monthLabel(mon) + '</h2><div class="muted">Type today\'s balance (' + today + '). It replaces the figure for ' + FM.monthLabel(mon) + ', so the last one you enter becomes the month-end balance.</div>' +
+        bals.map(b => inputRow(b, mon)).join('') +
+        '<div class="item"><div class="row"><strong>Total cash</strong><strong class="n">' + fmt(total) + '</strong></div>' +
+        (diff ? '<div class="row muted"><span>Unexplained difference (last Excel calc)</span><span class="n ' + (diff ? 'neg' : '') + '">' + fmt(diff) + '</span></div>' : '') + '</div>' +
+        '<button class="primary" type="submit">Save balances</button></form>';
+    }
+    if (tim.length) {
+      const growth = m.timiza && m.timiza.growth && m.timiza.growth[mon];
+      h += '<form class="card" data-group="timiza"><h2>Timiza Funds · ' + FM.monthLabel(mon) + '</h2><div class="muted">Enter the month-end statement balance from the Zan app. Deposits and withdrawals are added to the month total.</div>' +
+        tim.map(b => inputRow(b, mon)).join('') +
+        (growth ? '<div class="item"><div class="row muted"><span>Growth (interest) – Excel</span><span class="n">' + fmt(growth) + '</span></div></div>' : '') +
+        replaceToggle('timiza') + '<button class="primary" type="submit">Save Timiza</button></form>';
+    }
+    if (inc.length) {
+      h += '<form class="card" data-group="income"><h2>Income · ' + FM.monthLabel(mon) + '</h2><div class="muted">Received amounts are added to the month total. Plan figures replace the value.</div>' +
+        inc.map(b => inputRow(b, mon)).join('') + replaceToggle('income') + '<button class="primary" type="submit">Save income</button></form>';
+    }
+    if (!h) h = '<div class="card muted">No balance, Timiza or income rows were found in the workbook.</div>';
+    $('#cashBody').innerHTML = h;
+  }
+  function replaceToggle(group) {
+    return '<label style="display:flex;gap:8px;align-items:center;color:var(--ink2)"><input type="checkbox" data-replace="' + group + '" style="width:auto"> Replace the totals instead of adding</label>';
+  }
+  function parseNum(str) {
+    const t = String(str).replace(/[^\d.\-]/g, '');
+    if (!t || t === '-' || t === '.') return null;
+    const n = +t;
+    return isFinite(n) ? n : null;
+  }
+  function submitCash(form) {
+    const mon = state.month, inputs = state.model.inputs || [];
+    const replace = form.querySelector('[data-replace]') && form.querySelector('[data-replace]').checked;
+    const items = [];
+    form.querySelectorAll('input.num').forEach(el => {
+      const v = parseNum(el.value);
+      if (v == null) return;
+      const inp = inputs.find(i => i.key === el.dataset.key);
+      if (!inp) return;
+      items.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: 'input', key: inp.key, label: inp.label, month: mon, value: v, mode: inp.add && !replace ? 'add' : 'set' });
+    });
+    if (!items.length) { toast('Type at least one amount'); return; }
+    state.pending.push(...items);
+    LS.set('pending', state.pending);
+    render();
+    toast('Saving…');
+    sync();
   }
 
   // ---------- add form ----------
@@ -346,12 +449,13 @@
     $('#recentList').innerHTML = recent.map(a => entryHtml(a, false)).join('') || '<div class="muted">No entries yet.</div>';
   }
   function entryHtml(a, pending) {
+    if (a.kind === 'input') return '<div class="item entry"><div class="row"><span>' + esc(a.label) + '</span><span class="n">' + (a.mode === 'add' ? '+' : '') + fmt(a.value) + '</span></div><div class="row muted"><span>' + FM.monthLabel(a.month) + (a.mode === 'add' ? ' · added to total' : ' · replaces value') + '</span><span>waiting</span></div></div>';
     const d = a.date ? new Date(a.date + 'T00:00').toLocaleDateString([], { day: '2-digit', month: 'short' }) : '';
     return '<div class="item entry"><div class="row"><span>' + esc(a.line) + '</span><span class="n">' + fmt(a.amount) + '</span></div><div class="row muted"><span>' + d + ' · ' + esc(a.category) + (a.desc ? ' · ' + esc(a.desc) : '') + '</span><span style="white-space:nowrap">' + (pending ? 'waiting' : (a.excelRow ? 'row ' + a.excelRow : '')) + '</span></div></div>';
   }
 
   // ---------- shell ----------
-  const TITLES = { dash: 'Dashboard', add: 'Add actual', budget: 'Budget', savings: 'Savings' };
+  const TITLES = { dash: 'Dashboard', add: 'Add actual', cash: 'Cash & income', budget: 'Budget', savings: 'Savings' };
   function render() {
     const b = [];
     if (state.error) b.push('<div class="banner err">' + esc(state.error) + '</div>');
@@ -359,14 +463,14 @@
     $('#banners').innerHTML = b.join('');
     statusIdle();
     if (!state.model) {
-      ['#dashBody', '#budgetBody', '#savingsBody'].forEach(s => { $(s).innerHTML = '<div class="card muted">No workbook loaded yet.</div>'; });
-      ['#dashMonths', '#budgetMonths', '#savingsMonths'].forEach(s => { $(s).innerHTML = ''; });
+      ['#dashBody', '#budgetBody', '#savingsBody', '#cashBody'].forEach(s => { $(s).innerHTML = '<div class="card muted">No workbook loaded yet.</div>'; });
+      ['#dashMonths', '#budgetMonths', '#savingsMonths', '#cashMonths'].forEach(s => { $(s).innerHTML = ''; });
       $('#saveBtn').disabled = true;
       return;
     }
     if (!state.month || !state.model.months.includes(state.month)) state.month = defaultMonth(state.model);
     $('#saveBtn').disabled = false;
-    renderDash(); renderBudget(); renderSavings(); fillForm(); renderRecent();
+    renderDash(); renderBudget(); renderSavings(); renderCash(); fillForm(); renderRecent();
   }
   function show(view) {
     state.view = view;
@@ -425,6 +529,12 @@
     sync();
   };
 
+  $('#cashBody').addEventListener('submit', e => { e.preventDefault(); submitCash(e.target); });
+  $('#cashBody').addEventListener('input', e => {
+    if (!e.target.classList.contains('num')) return;
+    const raw = e.target.value, neg = raw.trim().startsWith('-'), n = parseNum(raw.replace('-', ''));
+    e.target.value = n == null ? (neg ? '-' : '') : (neg ? '-' : '') + nf.format(Math.floor(n)) + (/\.\d*$/.test(raw) ? raw.slice(raw.indexOf('.')) : '');
+  });
   $('#fCategory').onchange = fillLines;
   $('#fLine').onchange = lineHint;
   $('#fDate').onchange = lineHint;

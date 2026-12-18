@@ -72,6 +72,7 @@
   form label { display: block; font-size: 13px; color: var(--ink2); margin: 12px 0 4px; }
   input, select, textarea { width: 100%; font: inherit; font-size: 17px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); -webkit-appearance: none; appearance: none; }
   select { background-image: linear-gradient(45deg, transparent 50%, var(--ink3) 50%), linear-gradient(135deg, var(--ink3) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 30px; }
+  input[type=checkbox] { -webkit-appearance: auto; appearance: auto; width: 20px; height: 20px; padding: 0; accent-color: var(--accent); }
   .amount { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .primary { width: 100%; border: 0; border-radius: 12px; padding: 14px; background: var(--accent); color: #fff; font-weight: 600; font-size: 17px; margin-top: 16px; cursor: pointer; }
@@ -153,6 +154,11 @@
     </div>
   </section>
 
+  <section class="view" id="v-cash">
+    <div class="chips" id="cashMonths" role="tablist" aria-label="Budget month"></div>
+    <div id="cashBody"></div>
+  </section>
+
   <section class="view" id="v-budget">
     <div class="chips" id="budgetMonths" role="tablist" aria-label="Budget month"></div>
     <div id="budgetBody"></div>
@@ -167,6 +173,7 @@
 <nav class="tabs" aria-label="Sections">
   <button data-view="dash" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Dashboard</button>
   <button data-view="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add</button>
+  <button data-view="cash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/><path d="M6 6V4h12v2"/></svg>Cash</button>
   <button data-view="budget"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h6"/></svg>Budget</button>
   <button data-view="savings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Savings</button>
 </nav>

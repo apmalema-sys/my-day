@@ -4,6 +4,11 @@ An installable web app for logging daily actuals into the finance workbook in Dr
 
 - **No financial data lives in this repo.** The app signs in to Dropbox on your device and reads and writes the workbook there. Your entries, cached figures and the Dropbox sign-in are kept only in that browser's local storage.
 - **Saving** fills the next empty row of the *Actuals Log* tab: Date, Category, Budget Line, Amount, Account, Description and, optionally, Budget month override. Only those cells are edited inside the .xlsx, so formulas, formatting, charts and the other tabs are untouched. Cells that hold a formula (such as Budget month, Owner and Check) are never overwritten. The workbook is flagged so Excel recalculates everything when it is next opened.
+- **Cash tab** (writes single cells, one value per month column):
+  - *Account balances* fills the *Income & Cash Flow* rows that start with "Month-end balance - …". Update it any day; each update replaces that month's value, so the last one you enter is the month-end balance.
+  - *Timiza Funds* fills the ACTUAL section of the *Savings* tab. The statement balance replaces the month's value. Deposits and withdrawals are added to the month's total.
+  - *Income* fills *Actual new inflows received* and *Wazo Saccos interest credited (actual)*, which are added to the month's total. It also sets *Other income* and *Loan inflow* in the plan, replacing those values.
+  - Tick "Replace the totals instead of adding" to overwrite a total instead of adding to it. A month whose cell is a formula in Excel can't be edited in the app.
 - **Safe saves.** Each save uploads only if the file is unchanged since it was read. If it changed, the app re-reads it and tries again, so it never overwrites your edits.
 - **Offline.** If Dropbox can't be reached, entries wait on the device and sync automatically when you're back online.
 - **Live figures.** Dashboard and Budget figures are computed live from *Budget Plan* and *Actuals Log*. Funds available, closing balance and savings balances are read from the workbook as Excel last calculated them.

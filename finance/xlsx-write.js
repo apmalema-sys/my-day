@@ -111,26 +111,31 @@
   }
 
   /**
-   * Write rows into a sheet.
-   * rows: [{ row: 57, cells: { B: 46000, C: 'Family', ... } }, ...]
-   * opts.softCols: columns to write only when the target cell is not a formula.
-   * Returns { data: Uint8Array, skipped: {row: [cols]} }.
+   * Write cells into one or more sheets in a single pass.
+   * ops: [{ sheet: 'Actuals Log', row: 57, cells: { B: 46000, C: 'Family' }, softCols: ['H'], styleCols: ['D','E'] }, ...]
+   * softCols: columns written only when the target cell is not a formula.
+   * styleCols: sibling columns whose style a brand-new cell may borrow (same row).
+   * Returns { data: Uint8Array, skipped: { 'Sheet!row': [cols] } }.
    */
-  async function writeRows(JSZip, data, sheetName, rows, opts) {
-    opts = opts || {};
+  async function writeCells(JSZip, data, ops) {
     const zip = await JSZip.loadAsync(data, { createFolders: false });
-    const { path } = await sheetPath(zip, sheetName);
-    let xml = await zip.file(path).async('string');
     const skipped = {};
-    for (const r of rows) {
-      const found = findRow(xml, r.row);
-      if (!found) throw new Error('Row ' + r.row + ' of "' + sheetName + '" is not a prepared input row');
-      const prev = findRow(xml, r.row - 1);
-      const res = patchRow(found.xml, r.row, r.cells, { softCols: opts.softCols, styleFrom: styleMap(prev && prev.xml) });
-      if (res.skipped.length) skipped[r.row] = res.skipped;
-      xml = xml.slice(0, found.start) + res.xml + xml.slice(found.end);
+    const bySheet = new Map();
+    for (const op of ops) { if (!bySheet.has(op.sheet)) bySheet.set(op.sheet, []); bySheet.get(op.sheet).push(op); }
+    for (const [sheetName, list] of bySheet) {
+      const { path } = await sheetPath(zip, sheetName);
+      let xml = await zip.file(path).async('string');
+      for (const op of list) {
+        const found = findRow(xml, op.row);
+        if (!found) throw new Error('Row ' + op.row + ' of "' + sheetName + '" is not a prepared input row');
+        const prev = findRow(xml, op.row - 1);
+        const styles = Object.assign(styleMap(prev && prev.xml), op.styleCols ? nearStyles(found.xml, Object.keys(op.cells), op.styleCols) : {});
+        const res = patchRow(found.xml, op.row, op.cells, { softCols: op.softCols, styleFrom: styles });
+        if (res.skipped.length) skipped[sheetName + '!' + op.row] = res.skipped;
+        xml = xml.slice(0, found.start) + res.xml + xml.slice(found.end);
+      }
+      zip.file(path, xml, { createFolders: false });
     }
-    zip.file(path, xml, { createFolders: false });
 
     // Ask Excel to recalculate every formula on open.
     let wb = await zip.file('xl/workbook.xml').async('string');
@@ -147,12 +152,35 @@
     return { data: out, skipped };
   }
 
+  /** For new cells in a row, borrow the style of the nearest styled cell among styleCols (e.g. the other month columns). */
+  function nearStyles(rowXml, cols, styleCols) {
+    const allowed = new Set(styleCols);
+    const cells = [];
+    const re = /<c\b[^>]*\br="([A-Z]+)\d+"[^>]*?\bs="(\d+)"/g;
+    let m;
+    while ((m = re.exec(rowXml))) if (allowed.has(m[1])) cells.push({ n: colToNum(m[1]), s: m[2] });
+    const out = {};
+    for (const col of cols) {
+      const n = colToNum(col);
+      let best = null;
+      for (const c of cells) if (c.n !== n && (!best || Math.abs(c.n - n) < Math.abs(best.n - n))) best = c;
+      if (best) out[col] = best.s;
+    }
+    return out;
+  }
+
+  /** Backwards-compatible: rows into one sheet. */
+  async function writeRows(JSZip, data, sheetName, rows, opts) {
+    opts = opts || {};
+    return writeCells(JSZip, data, rows.map(r => ({ sheet: sheetName, row: r.row, cells: r.cells, softCols: opts.softCols })));
+  }
+
   async function info(JSZip, data, sheetName) {
     const zip = await JSZip.loadAsync(data);
     return sheetPath(zip, sheetName);
   }
 
-  const api = { writeRows, info, toSerial, colToNum, numToCol };
+  const api = { writeRows, writeCells, info, toSerial, colToNum, numToCol };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.XlsxWrite = api;
 })(typeof self !== 'undefined' ? self : this);
