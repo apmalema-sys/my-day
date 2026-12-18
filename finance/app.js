@@ -561,9 +561,6 @@
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + view));
     document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.view === view));
     $('#title').textContent = TITLES[view];
-    document.body.dataset.view = view;
-    const ico = document.querySelector('nav.tabs button[data-view="' + view + '"] svg');
-    $('#badge').innerHTML = ico ? ico.outerHTML : '';
     window.scrollTo(0, 0);
   }
   let toastTimer;
@@ -733,7 +730,6 @@
 
   // ---------- start ----------
   (async () => {
-    show(state.view);
     render();
     try {
       if (await DBX.handleRedirect()) { openSettings(); $('#connState').textContent = 'Connected. Now choose your workbook below.'; }

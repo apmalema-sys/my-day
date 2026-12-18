@@ -6,56 +6,44 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Finance">
-<meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1A1917" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex">
 <title>Finance</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <style>
   :root {
-    /* Warm "Claude" palette: cream paper, terracotta accent */
-    --bg: #F4F1EA; --card: #FFFDF8; --ink: #1F1E1D; --ink2: #5E5A52; --ink3: #8F8A80;
-    --line: #E6E0D4; --track: #F1DDD2; --accent: #C96442; --good: #5B8C51; --goodText: #3F6E36;
-    --warn: #D9A441; --crit: #C0392B; --critText: #B23A2A; --chip: #EEE8DC;
-    /* one colour per section */
-    --c-dash: #C96442; --c-add: #5B8C51; --c-cash: #3D7A9E; --c-budget: #C98A2E; --c-savings: #8A5A9E;
-    --shadow: 0 1px 2px rgba(60,45,30,.06), 0 2px 8px rgba(60,45,30,.05);
+    --bg: #F2F2F7; --card: #FFFFFF; --ink: #0b0b0b; --ink2: #5f5f64; --ink3: #8e8e93;
+    --line: #e5e5ea; --track: #d6e4ff; --accent: #2a62e0; --good: #0aac23; --goodText: #006c10;
+    --warn: #fbb315; --crit: #dc3c3d; --critText: #c42b2c; --chip: #e9e9ee;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #1A1917; --card: #262522; --ink: #F4F1EA; --ink2: #C3BDB1; --ink3: #8F8A80;
-      --line: #3A3833; --track: #4A3027; --accent: #D97757; --good: #7DAE6F; --goodText: #8DC07F;
-      --warn: #E0B25A; --crit: #E0604E; --critText: #F08A78; --chip: #34322E;
-      --c-dash: #D97757; --c-add: #7DAE6F; --c-cash: #5FA0C6; --c-budget: #E0A848; --c-savings: #B183C4;
-      --shadow: 0 0 0 transparent;
+      --bg: #000000; --card: #1c1c1e; --ink: #f2f2f2; --ink2: #b0b0b5; --ink3: #8e8e93;
+      --line: #303030; --track: #20325c; --accent: #5b8cff; --good: #0aac23; --goodText: #53c556;
+      --warn: #fbb315; --crit: #dc3c3d; --critText: #ff6b6b; --chip: #2c2c2e;
     }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
   body { padding: env(safe-area-inset-top) 0 calc(92px + env(safe-area-inset-bottom)); }
   header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 6px; max-width: 760px; margin: 0 auto; }
-  header h1 { font: 600 30px/1.1 ui-serif, "New York", "Iowan Old Style", Georgia, serif; margin: 0; letter-spacing: -0.3px; }
-  header .ttl { display: flex; align-items: center; gap: 10px; }
-  .badge { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--sec); color: #fff; display: grid; place-items: center; }
-  .badge svg { width: 19px; height: 19px; }
-  body { --sec: var(--c-dash); }
-  body[data-view=add] { --sec: var(--c-add); } body[data-view=cash] { --sec: var(--c-cash); }
-  body[data-view=budget] { --sec: var(--c-budget); } body[data-view=savings] { --sec: var(--c-savings); }
+  header h1 { font-size: 28px; margin: 0; letter-spacing: -0.5px; }
   .sub { color: var(--ink2); font-size: 13px; }
   button { font: inherit; }
   .iconbtn { background: var(--chip); border: 0; border-radius: 18px; height: 36px; min-width: 36px; padding: 0 12px; color: var(--ink); cursor: pointer; }
   main { max-width: 760px; margin: 0 auto; padding: 0 16px; }
   .view { display: none; } .view.on { display: block; }
-  .card { background: var(--card); border-radius: 14px; padding: 14px 16px; margin: 12px 0; border: 1px solid var(--line); box-shadow: var(--shadow); }
-  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: var(--sec); margin: 0 0 10px; font-weight: 700; }
+  .card { background: var(--card); border-radius: 14px; padding: 14px 16px; margin: 12px 0; }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .4px; color: var(--ink2); margin: 0 0 10px; font-weight: 600; }
   .chips { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 2px; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chip { flex: none; border: 0; border-radius: 16px; padding: 6px 12px; background: var(--chip); color: var(--ink); cursor: pointer; font-size: 14px; }
-  .chip.on { background: var(--sec); color: #fff; font-weight: 600; }
+  .chip.on { background: var(--ink); color: var(--card); font-weight: 600; }
   .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
   @media (min-width: 620px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
-  .tile { background: var(--card); border-radius: 14px; padding: 12px 14px; border: 1px solid var(--line); box-shadow: inset 4px 0 0 var(--sec), var(--shadow); padding-left: 16px; }
+  .tile { background: var(--card); border-radius: 14px; padding: 12px 14px; }
   .tile .k { font-size: 12px; color: var(--ink2); }
   .tile .v { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; margin-top: 2px; }
   .tile .d { font-size: 12px; color: var(--ink3); margin-top: 2px; }
@@ -94,13 +82,10 @@
   .hint { background: var(--bg); border-radius: 10px; padding: 8px 10px; margin-top: 8px; font-size: 13px; }
   nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid var(--line); display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
   nav.tabs { gap: 6px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); }
-  nav.tabs button { --sec: var(--c-dash); flex: 1; max-width: 150px; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 14px; padding: 7px 0 6px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; box-shadow: 0 1px 2px rgba(0,0,0,.08); -webkit-tap-highlight-color: transparent; }
-  nav.tabs button svg { width: 22px; height: 22px; color: var(--sec); }
-  nav.tabs button[data-view=add] { --sec: var(--c-add); } nav.tabs button[data-view=cash] { --sec: var(--c-cash); }
-  nav.tabs button[data-view=budget] { --sec: var(--c-budget); } nav.tabs button[data-view=savings] { --sec: var(--c-savings); }
+  nav.tabs button { flex: 1; max-width: 150px; border: 1px solid var(--line); background: var(--chip); color: var(--ink); border-radius: 14px; padding: 7px 0 6px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; box-shadow: 0 1px 2px rgba(0,0,0,.08); -webkit-tap-highlight-color: transparent; }
+  nav.tabs button svg { width: 22px; height: 22px; }
   nav.tabs button:active { transform: scale(.96); }
-  nav.tabs button.on { background: var(--sec); border-color: var(--sec); color: #fff; box-shadow: 0 2px 6px color-mix(in srgb, var(--sec) 40%, transparent); }
-  nav.tabs button.on svg { color: #fff; }
+  nav.tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 2px 6px color-mix(in srgb, var(--accent) 40%, transparent); }
   .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--card); padding: 10px 16px; border-radius: 12px; font-size: 14px; max-width: 90vw; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 40; }
   .toast.show { opacity: 1; }
   .banner { border-radius: 12px; padding: 10px 12px; margin: 10px 0; font-size: 14px; background: color-mix(in srgb, var(--warn) 22%, var(--card)); }
@@ -111,7 +96,7 @@
   ol.steps { padding-left: 20px; font-size: 14px; } ol.steps li { margin: 6px 0; }
   code { background: var(--chip); padding: 1px 5px; border-radius: 5px; font-size: 13px; word-break: break-all; }
   .bars { display: flex; align-items: flex-end; gap: 4px; height: 90px; margin-top: 8px; }
-  .bars div { flex: 1; background: var(--sec); border-radius: 4px 4px 0 0; min-height: 2px; position: relative; opacity: .45; }
+  .bars div { flex: 1; background: var(--accent); border-radius: 4px 4px 0 0; min-height: 2px; position: relative; opacity: .45; }
   .bars div.cur { opacity: 1; }
   .bars div:hover { opacity: .85; }
   .axis { display: flex; gap: 4px; font-size: 10px; color: var(--ink3); border-top: 1px solid var(--line); padding-top: 3px; }
@@ -124,7 +109,7 @@
 <body>
 <header>
   <div>
-    <div class="ttl"><span class="badge" id="badge" aria-hidden="true"></span><h1 id="title">Dashboard</h1></div>
+    <h1 id="title">Dashboard</h1>
     <div class="sub" id="status">Not connected</div>
   </div>
   <div style="display:flex;gap:8px">
@@ -247,10 +232,10 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="vendor/xlsx.full.min.js?v=5"></script>
-<script src="vendor/jszip.min.js?v=5"></script>
-<script src="model.js?v=5"></script>
-<script src="xlsx-write.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="vendor/xlsx.full.min.js?v=4"></script>
+<script src="vendor/jszip.min.js?v=4"></script>
+<script src="model.js?v=4"></script>
+<script src="xlsx-write.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
