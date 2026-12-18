@@ -451,8 +451,9 @@
       const v = p.values[mon] || 0, pv = prev ? p.values[prev] || 0 : null;
       return '<div class="item"><div class="row"><span>' + esc(p.name) + '</span><span class="n">' + fmt(v) + '</span></div><div class="row muted"><span>' + esc(p.held) + '</span><span>' + (pv == null ? '' : (v - pv >= 0 ? '+' : '−') + fmt(Math.abs(v - pv))) + '</span></div></div>';
     }).join('') || '<div class="muted">No savings summary found.</div>') + '</div>';
+    const openDebts = m.debts.filter(d => d.remaining > 0), paidOff = m.debts.length - openDebts.length;
     if (m.debts.length) {
-      h += '<div class="card"><h2>Debts</h2>' + m.debts.map(d => '<div class="item"><div class="row"><span>' + esc(d.name) + ' <span class="muted">' + esc(d.lender) + '</span></span><span class="n">' + (d.remaining > 0 ? fmt(d.remaining) : '<span class="tag ok">&#10003; Cleared</span>') + '</span></div>' + (d.notes ? '<div class="muted">' + esc(d.notes) + '</div>' : '') + '</div>').join('') + '</div>';
+      h += '<div class="card"><h2>Debts</h2>' + (openDebts.length ? '' : '<div class="muted">No open debts.</div>') + openDebts.map(d => '<div class="item"><div class="row"><span>' + esc(d.name) + ' <span class="muted">' + esc(d.lender) + '</span></span><span class="n">' + (d.remaining > 0 ? fmt(d.remaining) : '<span class="tag ok">&#10003; Cleared</span>') + '</span></div>' + (d.notes ? '<div class="muted">' + esc(d.notes) + '</div>' : '') + '</div>').join('') + (paidOff ? '<div class="muted" style="margin-top:6px">' + paidOff + ' paid-off debt' + (paidOff > 1 ? 's' : '') + ' hidden.</div>' : '') + '</div>';
     }
     h += '<p class="muted">Savings figures are the workbook\'s month-end balances (actual where entered, otherwise plan) as last calculated in Excel.</p>';
     $('#savingsBody').innerHTML = h;
@@ -584,7 +585,8 @@
   function fillForm() {
     const m = state.model;
     const catSel = $('#fCategory'), cur = catSel.value;
-    const cats = m.categories.filter(c => m.lines.some(l => l.category === c));
+    const closedF = closedLines(m);
+    const cats = m.categories.filter(c => m.lines.some(l => l.category === c && !closedF.has(l.line)));
     catSel.innerHTML = '<option value="">Choose…</option>' + cats.map(c => '<option>' + esc(c) + '</option>').join('');
     if (cats.includes(cur)) catSel.value = cur;
     const acc = $('#fAccount'), curA = acc.value || LS.get('lastAccount', '');
@@ -598,7 +600,8 @@
   }
   function fillLines() {
     const m = state.model, cat = $('#fCategory').value, sel = $('#fLine'), cur = sel.value;
-    const lines = [...new Set(m.lines.filter(l => l.category === cat).map(l => l.line))];
+    const closed = closedLines(m);
+    const lines = [...new Set(m.lines.filter(l => l.category === cat && !closed.has(l.line)).map(l => l.line))];
     sel.innerHTML = '<option value="">' + (cat ? 'Choose…' : 'Pick a category first') + '</option>' + lines.map(l => '<option>' + esc(l) + '</option>').join('');
     if (lines.includes(cur)) sel.value = cur;
     lineHint();
@@ -617,9 +620,11 @@
   function parseAmount() { return +String($('#fAmount').value).replace(/[^\d.]/g, '') || 0; }
 
   /** One-tap budget lines: the lines you log most often in the last 90 days. */
+  /** Budget lines of debts that are paid off (Debt Tracker remaining = 0): hidden from data entry. */
+  function closedLines(m) { return new Set((m.debts || []).filter(d => d.owed > 0 && !(d.remaining > 0)).map(d => d.name)); }
   function renderQuick() {
-    const m = state.model, since = new Date(Date.now() - 90 * 86400000).toISOString().slice(0, 10), cnt = {};
-    m.actuals.forEach(a => { if (a.date >= since && a.line && m.lines.some(l => l.category === a.category && l.line === a.line)) { const k = a.category + '\u0000' + a.line; cnt[k] = (cnt[k] || 0) + 1; } });
+    const m = state.model, closed = closedLines(m), since = new Date(Date.now() - 90 * 86400000).toISOString().slice(0, 10), cnt = {};
+    m.actuals.forEach(a => { if (a.date >= since && a.line && !closed.has(a.line) && m.lines.some(l => l.category === a.category && l.line === a.line)) { const k = a.category + '\u0000' + a.line; cnt[k] = (cnt[k] || 0) + 1; } });
     const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 8);
     $('#quickCard').hidden = !top.length;
     $('#quick').innerHTML = top.map(k => { const [c, l] = k.split('\u0000'); return '<button type="button" class="chip" data-qc="' + esc(c) + '" data-ql="' + esc(l) + '">' + esc(l) + '</button>'; }).join('');
