@@ -186,8 +186,23 @@
       <div class="muted" id="keyHelp"></div>
       <label for="sKey">App key</label>
       <input id="sKey" placeholder="e.g. abc123xyz" autocapitalize="off" spellcheck="false">
+      <label id="useCodeRow" style="display:flex;gap:8px;align-items:center;color:var(--ink2)"><input type="checkbox" id="useCode"> Sign in with a copy-paste code (no redirect)</label>
       <button class="primary" id="connectBtn" type="button">Connect Dropbox</button>
       <div class="muted" id="connState" style="margin-top:8px"></div>
+      <div id="codeBox" hidden>
+        <label for="sCode">Code from Dropbox</label>
+        <input id="sCode" placeholder="Paste the code here" autocapitalize="off" spellcheck="false">
+        <button class="primary" id="codeBtn" type="button">Finish connecting</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Move setup to the Home Screen app</h2>
+      <div class="muted">An app added to the Home Screen has its own storage, separate from Safari. In Safari, tap <em>Copy setup code</em>. Then, in the Home Screen app, paste it here and tap Connect.</div>
+      <div class="two" style="margin-top:8px">
+        <button class="secondary" id="copySetup" type="button">Copy setup code</button>
+        <button class="secondary" id="pasteSetup" type="button">Use pasted code</button>
+      </div>
+      <input id="sSetup" placeholder="Paste setup code (FIN1:…)" autocapitalize="off" spellcheck="false" style="margin-top:8px">
     </div>
     <div class="card">
       <h2>2 · Workbook</h2>

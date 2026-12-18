@@ -20,34 +20,39 @@
   const DBX = {
     appKey: () => LS.get('appKey', ''),
     connected: () => !!LS.get('tokens', null),
-    async authorize() {
+    /** Home-screen (standalone) apps on iPhone cannot receive the redirect back, so they use the copy-code flow. */
+    standalone: () => window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches),
+    async authorize(useCode) {
       const key = DBX.appKey();
       if (!key) throw new Error('Enter your Dropbox app key first');
       const bytes = crypto.getRandomValues(new Uint8Array(48));
       const verifier = b64url(bytes);
       const challenge = b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
-      sessionStorage.setItem('fin.pkce', verifier);
+      LS.set('pkce', verifier);
       const q = new URLSearchParams({
         client_id: key, response_type: 'code', code_challenge: challenge, code_challenge_method: 'S256',
-        redirect_uri: REDIRECT, token_access_type: 'offline',
-        scope: 'files.metadata.read files.content.read files.content.write',
+        token_access_type: 'offline', scope: 'files.metadata.read files.content.read files.content.write',
       });
-      location.href = 'https://www.dropbox.com/oauth2/authorize?' + q;
+      if (!useCode) q.set('redirect_uri', REDIRECT);
+      const url = 'https://www.dropbox.com/oauth2/authorize?' + q;
+      if (useCode) window.open(url, '_blank'); else location.href = url;
+    },
+    async exchange(code, withRedirect) {
+      const body = { code: code.trim(), grant_type: 'authorization_code', client_id: DBX.appKey(), code_verifier: LS.get('pkce', '') };
+      if (withRedirect) body.redirect_uri = REDIRECT;
+      const res = await fetch('https://api.dropboxapi.com/oauth2/token', { method: 'POST', body: new URLSearchParams(body) });
+      const j = await res.json();
+      if (!res.ok) throw new Error('Dropbox sign-in failed: ' + (j.error_description || j.error || res.status) + '. Tap Connect again for a fresh code.');
+      LS.set('tokens', { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in - 60) * 1000 });
+      LS.del('pkce');
+      return true;
     },
     async handleRedirect() {
       const p = new URLSearchParams(location.search);
       if (!p.has('code') && !p.has('error')) return false;
       history.replaceState(null, '', REDIRECT);
       if (p.has('error')) throw new Error('Dropbox sign-in cancelled: ' + (p.get('error_description') || p.get('error')));
-      const verifier = sessionStorage.getItem('fin.pkce');
-      const res = await fetch('https://api.dropboxapi.com/oauth2/token', {
-        method: 'POST',
-        body: new URLSearchParams({ code: p.get('code'), grant_type: 'authorization_code', client_id: DBX.appKey(), code_verifier: verifier, redirect_uri: REDIRECT }),
-      });
-      const j = await res.json();
-      if (!res.ok) throw new Error('Dropbox sign-in failed: ' + (j.error_description || j.error || res.status));
-      LS.set('tokens', { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in - 60) * 1000 });
-      return true;
+      return DBX.exchange(p.get('code'), true);
     },
     async token(force) {
       const t = LS.get('tokens', null);
@@ -504,6 +509,8 @@
     $('#sPath').value = LS.get('path', '');
     $('#keyHelp').innerHTML = '<ol class="steps"><li>Open <strong>dropbox.com/developers/apps</strong> → <em>Create app</em> → <em>Scoped access</em> → <em>Full Dropbox</em>, any name.</li><li><em>Permissions</em> tab: tick <code>files.metadata.read</code>, <code>files.content.read</code>, <code>files.content.write</code> → Submit.</li><li><em>Settings</em> tab → <em>OAuth 2 Redirect URIs</em>: add <code>' + esc(REDIRECT) + '</code></li><li>Copy the <em>App key</em> (not the secret) into the box below.</li></ol>';
     $('#connState').textContent = DBX.connected() ? 'Connected to Dropbox on this device.' : 'Not connected.';
+    $('#useCodeRow').hidden = DBX.standalone();
+    $('#codeBox').hidden = !LS.get('pkce', '') || DBX.connected();
     $('#settings').classList.add('on');
   }
 
@@ -523,7 +530,32 @@
   $('#syncBtn').onclick = () => sync();
   $('#connectBtn').onclick = async () => {
     LS.set('appKey', $('#sKey').value.trim());
-    try { await DBX.authorize(); } catch (e) { $('#connState').textContent = e.message; }
+    const useCode = DBX.standalone() || $('#useCode').checked;
+    try {
+      await DBX.authorize(useCode);
+      if (useCode) { $('#codeBox').hidden = false; $('#connState').textContent = 'Approve in Dropbox, copy the code it shows, then come back here and paste it below.'; }
+    } catch (e) { $('#connState').textContent = e.message; }
+  };
+  $('#codeBtn').onclick = async () => {
+    try {
+      await DBX.exchange($('#sCode').value, false);
+      $('#codeBox').hidden = true; $('#sCode').value = '';
+      $('#connState').textContent = 'Connected. Now choose your workbook below.';
+      render(); if (LS.get('path', '')) sync();
+    } catch (e) { $('#connState').textContent = e.message; }
+  };
+  $('#copySetup').onclick = async () => {
+    const code = 'FIN1:' + btoa(unescape(encodeURIComponent(JSON.stringify({ k: DBX.appKey(), p: LS.get('path', '') }))));
+    try { await navigator.clipboard.writeText(code); toast('Setup code copied'); } catch (e) { prompt('Copy this setup code:', code); }
+  };
+  $('#pasteSetup').onclick = () => {
+    const raw = ($('#sSetup').value || '').trim();
+    try {
+      const o = JSON.parse(decodeURIComponent(escape(atob(raw.replace(/^FIN1:/, '')))));
+      if (o.k) { LS.set('appKey', o.k); $('#sKey').value = o.k; }
+      if (o.p) { LS.set('path', o.p); $('#sPath').value = o.p; }
+      $('#connState').textContent = 'Setup imported. Now tap Connect Dropbox.';
+    } catch (e) { $('#connState').textContent = 'That setup code is not valid.'; }
   };
   $('#signOutBtn').onclick = async () => {
     try { await DBX.rpc('auth/token/revoke', null); } catch (e) { /* ignore */ }
