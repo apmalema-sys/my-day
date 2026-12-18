@@ -605,19 +605,58 @@
       render(); if (LS.get('path', '')) sync();
     } catch (e) { $('#connState').textContent = e.message; }
   };
-  $('#copySetup').onclick = async () => {
-    const code = 'FIN1:' + btoa(unescape(encodeURIComponent(JSON.stringify({ k: DBX.appKey(), p: LS.get('path', '') }))));
-    try { await navigator.clipboard.writeText(code); toast('Setup code copied'); } catch (e) { prompt('Copy this setup code:', code); }
+  // Copy / paste helpers. Clipboard calls must run straight from the tap (iOS), so nothing is awaited first.
+  function copyFrom(el) {
+    el.focus(); el.select(); try { el.setSelectionRange(0, el.value.length); } catch (e) { /* ignore */ }
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(el.value).catch(() => {});
+    return ok || !!(navigator.clipboard && navigator.clipboard.writeText);
+  }
+  async function readClipboard() {
+    if (!navigator.clipboard || !navigator.clipboard.readText) return '';
+    try { return (await navigator.clipboard.readText()) || ''; } catch (e) { return ''; }
+  }
+  function importSetup(raw) {
+    const o = JSON.parse(decodeURIComponent(escape(atob(raw.trim().replace(/^FIN1:/, '')))));
+    if (!o.k) throw new Error('no key');
+    LS.set('appKey', o.k); $('#sKey').value = o.k;
+    if (o.p) { LS.set('path', o.p); $('#sPath').value = o.p; }
+  }
+  $('#copySetup').onclick = () => {
+    const key = ($('#sKey').value || '').trim() || DBX.appKey();
+    const st = $('#setupState');
+    if (!key) { st.textContent = 'No app key on this device yet. Enter it in step 1 first.'; return; }
+    LS.set('appKey', key);
+    const code = 'FIN1:' + btoa(unescape(encodeURIComponent(JSON.stringify({ k: key, p: ($('#sPath').value || '').trim() || LS.get('path', '') }))));
+    const box = $('#sSetup'); box.value = code;
+    const ok = copyFrom(box);
+    st.textContent = ok ? 'Copied. Now open the Home Screen app → Settings → Use pasted code.' : 'Select the code in the box, tap Copy, then paste it in the Home Screen app.';
+    toast(ok ? 'Setup code copied' : 'Copy the code from the box');
   };
-  $('#pasteSetup').onclick = () => {
-    const raw = ($('#sSetup').value || '').trim();
+  $('#pasteSetup').onclick = async () => {
+    const st = $('#setupState'); const box = $('#sSetup');
+    let raw = (box.value || '').trim();
+    if (!/^FIN1:/.test(raw)) { const c = (await readClipboard()).trim(); if (c) { raw = c; box.value = c; } }
+    if (!raw) { st.textContent = 'Nothing to paste. Press and hold in the box above, tap Paste, then tap Use pasted code again.'; box.focus(); return; }
     try {
-      const o = JSON.parse(decodeURIComponent(escape(atob(raw.replace(/^FIN1:/, '')))));
-      if (o.k) { LS.set('appKey', o.k); $('#sKey').value = o.k; }
-      if (o.p) { LS.set('path', o.p); $('#sPath').value = o.p; }
-      $('#connState').textContent = 'Setup imported. Now tap Connect Dropbox.';
-    } catch (e) { $('#connState').textContent = 'That setup code is not valid.'; }
+      importSetup(raw);
+      st.textContent = 'Setup imported. Now tap Connect Dropbox in step 1.';
+      $('#connState').textContent = 'Setup imported. Tap Connect Dropbox.';
+      toast('Setup imported');
+      $('#connectBtn').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch (e) { st.textContent = 'That is not a setup code. It starts with FIN1: - copy it again in Safari.'; }
   };
+  $('#pasteCode').onclick = async () => {
+    const c = (await readClipboard()).trim();
+    if (c) { $('#sCode').value = c; toast('Code pasted'); }
+    else { $('#sCode').focus(); toast('Press and hold in the box and tap Paste'); }
+  };
+  // A setup code pasted into the app key box works too.
+  $('#sKey').addEventListener('input', () => {
+    const v = $('#sKey').value.trim();
+    if (/^FIN1:/.test(v)) { try { importSetup(v); $('#connState').textContent = 'Setup imported. Tap Connect Dropbox.'; } catch (e) { /* keep typing */ } }
+  });
   $('#signOutBtn').onclick = async () => {
     try { await DBX.rpc('auth/token/revoke', null); } catch (e) { /* ignore */ }
     LS.del('tokens'); $('#connState').textContent = 'Signed out.'; render();

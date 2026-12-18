@@ -83,7 +83,7 @@
   nav.tabs button { flex: 1; max-width: 190px; border: 0; background: none; color: var(--ink3); padding: 8px 0 10px; font-size: 11px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
   nav.tabs button svg { width: 24px; height: 24px; }
   nav.tabs button.on { color: var(--accent); }
-  .toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--card); padding: 10px 16px; border-radius: 12px; font-size: 14px; max-width: 90vw; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 10; }
+  .toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--card); padding: 10px 16px; border-radius: 12px; font-size: 14px; max-width: 90vw; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 40; }
   .toast.show { opacity: 1; }
   .banner { border-radius: 12px; padding: 10px 12px; margin: 10px 0; font-size: 14px; background: color-mix(in srgb, var(--warn) 22%, var(--card)); }
   .banner.err { background: color-mix(in srgb, var(--crit) 18%, var(--card)); }
@@ -191,18 +191,22 @@
       <div class="muted" id="connState" style="margin-top:8px"></div>
       <div id="codeBox" hidden>
         <label for="sCode">Code from Dropbox</label>
-        <input id="sCode" placeholder="Paste the code here" autocapitalize="off" spellcheck="false">
-        <button class="primary" id="codeBtn" type="button">Finish connecting</button>
+        <div class="two">
+          <input id="sCode" placeholder="Paste the code here" autocapitalize="off" spellcheck="false">
+          <button class="secondary" id="pasteCode" type="button">Paste</button>
+        </div>
+        <button class="primary" id="codeBtn" type="button" style="margin-top:8px">Finish connecting</button>
       </div>
     </div>
     <div class="card">
       <h2>Move setup to the Home Screen app</h2>
-      <div class="muted">An app added to the Home Screen has its own storage, separate from Safari. In Safari, tap <em>Copy setup code</em>. Then, in the Home Screen app, paste it here and tap Connect.</div>
+      <div class="muted">An app added to the Home Screen has its own storage, separate from Safari. In Safari, tap <em>Copy setup code</em>. Then, in the Home Screen app, tap <em>Use pasted code</em> and then Connect. (Or simply type the app key in step 1 again.)</div>
       <div class="two" style="margin-top:8px">
         <button class="secondary" id="copySetup" type="button">Copy setup code</button>
         <button class="secondary" id="pasteSetup" type="button">Use pasted code</button>
       </div>
-      <input id="sSetup" placeholder="Paste setup code (FIN1:…)" autocapitalize="off" spellcheck="false" style="margin-top:8px">
+      <textarea id="sSetup" rows="2" placeholder="Setup code (FIN1:…) appears or is pasted here" autocapitalize="off" spellcheck="false" style="margin-top:8px;width:100%;font:13px ui-monospace,Menlo,monospace;word-break:break-all"></textarea>
+      <div class="muted" id="setupState" style="margin-top:6px"></div>
     </div>
     <div class="card">
       <h2>2 · Workbook</h2>
