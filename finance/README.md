@@ -10,6 +10,10 @@ An installable web app for logging daily actuals into the finance workbook in Dr
   - *Income* fills *Actual new inflows received* and *Wazo Saccos interest credited (actual)*, which are added to the month's total. It also sets *Other income* and *Loan inflow* in the plan, replacing those values.
   - Tick "Replace the totals instead of adding" to overwrite a total instead of adding to it. A month whose cell is a formula in Excel can't be edited in the app.
 - **Income Log** (when the workbook has the *Income Log* tab): the Cash tab logs each income as a row, with Date, Type (Salary / Loan / Other income), Source, Amount, Account, Description and Budget month override. *Actual new inflows received* on *Income & Cash Flow* is the month's total of this log, so log all income, salary included. Until a month's first entry, Excel uses the planned inflows.
+- **Edit or delete.** Tap any recent entry (Add tab) or income entry (Cash tab) to change or delete it. A change rewrites that row's input cells; a delete clears them and leaves an empty row until the next rebuild. If the row changed in Excel since the app loaded it, the edit is not saved.
+- **Quick add.** The Add tab shows your most-used budget lines of the last 90 days; one tap fills category, line and account.
+- **Budget periods.** The Budget tab switches between a single month and the workbook's report periods (stub, Q1–Q4, H1, H2, FY).
+- **Reminder.** The Dashboard shows a note when nothing has been logged since before yesterday. *Nothing spent* hides it for the day.
 - **Safe saves.** Each save uploads only if the file is unchanged since it was read. If it changed, the app re-reads it and tries again, so it never overwrites your edits.
 - **Offline.** If Dropbox can't be reached, entries wait on the device and sync automatically when you're back online.
 - **Live figures.** Dashboard and Budget figures are computed live from *Budget Plan* and *Actuals Log*. Funds available, closing balance and savings balances are read from the workbook as Excel last calculated them.

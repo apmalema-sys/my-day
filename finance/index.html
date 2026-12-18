@@ -78,6 +78,14 @@
   .primary { width: 100%; border: 0; border-radius: 12px; padding: 14px; background: var(--accent); color: #fff; font-weight: 600; font-size: 17px; margin-top: 16px; cursor: pointer; }
   .primary:disabled { opacity: .5; }
   [hidden] { display: none !important; }
+  .secondary.danger { color: var(--critText); font-weight: 600; }
+  .entry[data-edit] { cursor: pointer; }
+  .entry[data-edit]:active { background: var(--chip); }
+  .chips.wrap { flex-wrap: wrap; overflow: visible; }
+  .seg { display: flex; background: var(--chip); border-radius: 10px; padding: 2px; margin: 10px 0 0; }
+  .seg button { flex: 1; border: 0; background: none; padding: 7px 0; border-radius: 8px; color: var(--ink); font-size: 14px; cursor: pointer; }
+  .seg button.on { background: var(--card); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .banner.remind { background: color-mix(in srgb, var(--accent) 12%, var(--card)); }
   .secondary { border: 0; border-radius: 10px; padding: 10px 14px; background: var(--chip); color: var(--ink); cursor: pointer; }
   .hint { background: var(--bg); border-radius: 10px; padding: 8px 10px; margin-top: 8px; font-size: 13px; }
   nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid var(--line); display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
@@ -127,6 +135,11 @@
   </section>
 
   <section class="view" id="v-add">
+    <div class="card" id="quickCard" hidden>
+      <h2>Quick add</h2>
+      <div class="chips wrap" id="quick"></div>
+      <div class="muted" style="margin-top:6px">Tap a line you use often, then type the amount.</div>
+    </div>
     <form class="card" id="addForm" autocomplete="off">
       <h2>New actual</h2>
       <label for="fAmount">Amount (TZS)</label>
@@ -153,6 +166,7 @@
     </div>
     <div class="card">
       <h2 id="recentTitle">Recent entries</h2>
+      <div class="muted" style="margin:-4px 0 4px">Tap an entry to change or delete it.</div>
       <div id="recentList"></div>
     </div>
   </section>
@@ -163,7 +177,8 @@
   </section>
 
   <section class="view" id="v-budget">
-    <div class="chips" id="budgetMonths" role="tablist" aria-label="Budget month"></div>
+    <div class="seg" id="bmode" role="tablist" aria-label="Budget view"><button type="button" data-bmode="month" class="on">Month</button><button type="button" data-bmode="period">Quarter / year</button></div>
+    <div class="chips" id="budgetMonths" role="tablist" aria-label="Budget period"></div>
     <div id="budgetBody"></div>
   </section>
 
@@ -180,6 +195,16 @@
   <button data-view="budget"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h6"/></svg>Budget</button>
   <button data-view="savings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Savings</button>
 </nav>
+
+<div class="sheet" id="editSheet" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+  <div class="panel">
+    <div class="row"><h2 id="editTitle" style="margin:0;font-size:20px">Edit entry</h2><button class="iconbtn" id="editCancel" type="button">Cancel</button></div>
+    <div class="card"><div id="editFields"></div>
+      <button class="primary" id="editSave" type="button">Save changes</button>
+      <button class="secondary danger" id="editDelete" type="button" style="width:100%;margin-top:10px">Delete entry</button>
+    </div>
+  </div>
+</div>
 
 <div class="sheet" id="settings" role="dialog" aria-modal="true" aria-labelledby="setTitle">
   <div class="panel">
@@ -232,10 +257,10 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="vendor/xlsx.full.min.js?v=6"></script>
-<script src="vendor/jszip.min.js?v=6"></script>
-<script src="model.js?v=6"></script>
-<script src="xlsx-write.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="vendor/xlsx.full.min.js?v=7"></script>
+<script src="vendor/jszip.min.js?v=7"></script>
+<script src="model.js?v=7"></script>
+<script src="xlsx-write.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

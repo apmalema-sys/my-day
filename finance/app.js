@@ -114,6 +114,7 @@
     pending: LS.get('pending', []),
     month: null,
     view: 'dash',
+    bmode: 'month', period: null,
     busy: false,
     error: null,
   };
@@ -123,14 +124,24 @@
   function effective() {
     const m = state.model;
     if (!m) return null;
-    const extra = state.pending.filter(p => !p.kind || p.kind === 'actual').map(p => ({ date: p.date, category: p.category, line: p.line, amount: p.amount, account: p.account, desc: p.desc, month: p.override || p.date.slice(0, 7), pending: true }));
+    const extra = state.pending.filter(p => !p.kind || p.kind === 'actual').map(p => ({ id: p.id, date: p.date, category: p.category, line: p.line, amount: p.amount, account: p.account, desc: p.desc, override: p.override, month: p.override || p.date.slice(0, 7), pending: true }));
     const inputs = applyInputs(m.inputs || [], state.pending);
+    const edits = state.pending.filter(p => p.kind === 'rowEdit');
+    const patch = (list, target) => {
+      const out = [];
+      for (const e of list) {
+        const ed = edits.filter(x => x.target === target && x.row === e.excelRow).pop();
+        if (!ed) { out.push(e); continue; }
+        if (ed.after) out.push(Object.assign({}, e, ed.after, { month: ed.after.override || ed.after.date.slice(0, 7), edited: true }));
+      }
+      return out;
+    };
     let incomeLog = m.incomeLog;
     if (incomeLog) {
       const pend = state.pending.filter(p => p.kind === 'income').map(p => Object.assign({}, p, { month: p.override || p.date.slice(0, 7), pending: true }));
-      incomeLog = Object.assign({}, incomeLog, { entries: incomeLog.entries.concat(pend) });
+      incomeLog = Object.assign({}, incomeLog, { entries: patch(incomeLog.entries, 'income').concat(pend) });
     }
-    return Object.assign({}, m, { actuals: m.actuals.concat(extra), inputs, incomeLog });
+    return Object.assign({}, m, { actuals: patch(m.actuals, 'actual').concat(extra), inputs, incomeLog });
   }
   /** Copy of the input rows with pending edits applied (in order). */
   function applyInputs(inputs, pending) {
@@ -186,6 +197,7 @@
     if (c.account) cells[c.account] = p.account;
     if (c.desc) cells[c.desc] = p.desc || '';
     if (p.override && c.override) { const [oy, om] = p.override.split('-').map(Number); cells[c.override] = XW.toSerial(oy, om, 1); }
+    else if (c.override && p.clearOverride) cells[c.override] = null;
     // Written only where the workbook has no formula in that cell:
     const bm = (p.override || p.date.slice(0, 7)).split('-').map(Number);
     if (c.month) cells[c.month] = XW.toSerial(bm[0], bm[1], 1);
@@ -206,6 +218,7 @@
         if (!batch.length) { commitModel(model, meta); break; }
         const sheet = model.actualsSheet;
         const actuals = batch.filter(p => !p.kind || p.kind === 'actual'), edits = batch.filter(p => p.kind === 'input'), incomes = batch.filter(p => p.kind === 'income');
+        const rowEdits = batch.filter(p => p.kind === 'rowEdit');
         if (incomes.length && !model.incomeLog) throw new Error('The workbook has no Income Log tab yet – rebuild it with the updated generator');
         const softCols = [sheet.cols.month, sheet.cols.owner].filter(Boolean);
         const ops = actuals.map((p, i) => Object.assign(buildRow(model, p, sheet.nextRow + i), { sheet: sheet.name, softCols }));
@@ -231,6 +244,40 @@
           inp.values[p.month] = v;
           ops.push({ sheet: inp.sheet, row: inp.row, cells: { [inp.cols[p.month]]: v }, styleCols: Object.values(inp.cols) });
         }
+        // Edits and deletions of rows already in Excel. The row must still hold what the app showed, else it is left alone.
+        const stale = [];
+        for (const p of rowEdits) {
+          const isInc = p.target === 'income';
+          if (isInc && !model.incomeLog) { stale.push(p); continue; }
+          const list = isInc ? model.incomeLog.entries : model.actuals;
+          const cur = list.find(e => e.excelRow === p.row);
+          const b = p.before;
+          if (!cur || cur.date !== b.date || Math.round(cur.amount) !== Math.round(b.amount) || (isInc ? cur.type !== b.type : cur.line !== b.line)) { stale.push(p); continue; }
+          if (isInc) {
+            const c = model.incomeLog.cols, cells = {};
+            if (p.after) {
+              const a = p.after, [y, mo, d] = a.date.split('-').map(Number);
+              cells[c.date] = XW.toSerial(y, mo, d); cells[c.type] = a.type; cells[c.amount] = a.amount;
+              if (c.source) cells[c.source] = a.source || ''; if (c.account) cells[c.account] = a.account || ''; if (c.desc) cells[c.desc] = a.desc || '';
+              if (c.override) { if (a.override) { const [oy, om] = a.override.split('-').map(Number); cells[c.override] = XW.toSerial(oy, om, 1); } else cells[c.override] = null; }
+            } else ['date', 'type', 'source', 'amount', 'account', 'desc', 'override'].forEach(k => { if (c[k]) cells[c[k]] = null; });
+            ops.push({ sheet: model.incomeLog.name, row: p.row, cells });
+          } else {
+            const softCols = [sheet.cols.month, sheet.cols.owner].filter(Boolean);
+            if (p.after) ops.push(Object.assign(buildRow(model, Object.assign({}, p.after, { clearOverride: true }), p.row), { sheet: sheet.name, softCols }));
+            else {
+              const c = sheet.cols, cells = {};
+              ['date', 'category', 'line', 'amount', 'account', 'desc', 'override', 'month', 'owner'].forEach(k => { if (c[k]) cells[c[k]] = null; });
+              ops.push({ sheet: sheet.name, row: p.row, cells, softCols });
+            }
+          }
+        }
+        if (stale.length) {
+          const ids0 = new Set(stale.map(p => p.id));
+          state.pending = state.pending.filter(p => !ids0.has(p.id)); LS.set('pending', state.pending);
+          state.error = (stale.length === 1 ? 'An edit was' : stale.length + ' edits were') + ' not saved: the row changed in Excel since the app loaded it. Check the entry and try again.';
+          if (stale.length === batch.length) { commitModel(model, meta); break; }
+        }
         const res = await XW.writeCells(JSZip, data, ops);
         let up;
         try { up = await DBX.upload(meta.path_display || LS.get('path'), res.data, meta.rev); }
@@ -245,6 +292,8 @@
         else if (actuals.length) parts.push(actuals.length + ' actuals (rows ' + sheet.nextRow + '–' + (sheet.nextRow + actuals.length - 1) + ')');
         if (incomes.length) parts.push(incomes.length === 1 ? 'Income Log row ' + model.incomeLog.nextRow : incomes.length + ' income entries');
         if (edits.length) parts.push(edits.length === 1 ? edits[0].label + ' ' + FM.monthLabel(edits[0].month) : edits.length + ' figures updated');
+        const okEdits = rowEdits.filter(p => !stale.includes(p));
+        if (okEdits.length) parts.push(okEdits.length === 1 ? (okEdits[0].after ? 'row ' + okEdits[0].row + ' changed' : 'row ' + okEdits[0].row + ' deleted') : okEdits.length + ' rows changed');
         toast('Saved to Excel – ' + parts.join(', '));
         break;
       }
@@ -302,7 +351,8 @@
       ['Closing balance (plan)', fmt(closing || 0), 'cash at month end'],
       cashTile(m, mon),
     ];
-    let h = '<div class="tiles" style="margin-top:12px">' + tiles.map(t => '<div class="tile"><div class="k">' + t[0] + '</div><div class="v">' + t[1] + '</div><div class="d">' + t[2] + '</div></div>').join('') + '</div>';
+    let h = reminderHtml(m);
+    h += '<div class="tiles" style="margin-top:12px">' + tiles.map(t => '<div class="tile"><div class="k">' + t[0] + '</div><div class="v">' + t[1] + '</div><div class="d">' + t[2] + '</div></div>').join('') + '</div>';
     h += '<div class="card"><h2>Plan used</h2><div class="row"><span>' + fmt(s.actual) + ' of ' + fmt(s.plan) + '</span><span class="n">' + pct(s.actual, s.plan) + '</span></div>' + meter(s.actual, s.plan, pace, true) + '<div class="muted">Bar = spend vs plan · tick = share of month elapsed</div></div>';
 
     h += '<div class="card"><h2>Spend by category</h2>';
@@ -323,6 +373,22 @@
     $('#dashBody').innerHTML = h;
   }
 
+  /** "Nothing logged" nudge: shown when no spending was entered yesterday or today. */
+  function reminderHtml(m) {
+    const today = todayISO();
+    if (!m.months.includes(today.slice(0, 7)) || LS.get('remindAck', '') === today) return '';
+    const dates = m.actuals.map(a => a.date).filter(d => d && d <= today).sort();
+    if (!dates.length) return '';
+    const last = dates[dates.length - 1];
+    const y = new Date(); y.setDate(y.getDate() - 1);
+    const yISO = y.getFullYear() + '-' + String(y.getMonth() + 1).padStart(2, '0') + '-' + String(y.getDate()).padStart(2, '0');
+    if (last >= yISO) return '';
+    const days = Math.round((new Date(today + 'T00:00') - new Date(last + 'T00:00')) / 86400000);
+    const lastL = new Date(last + 'T00:00').toLocaleDateString([], { day: 'numeric', month: 'short' });
+    return '<div class="banner remind"><strong>Nothing logged since ' + lastL + '</strong> (' + days + ' days). Add what you spent so the budget stays accurate.' +
+      '<div class="two" style="margin-top:8px"><button class="secondary" type="button" data-goto="add">Add now</button><button class="secondary" type="button" data-remind-ack>Nothing spent</button></div></div>';
+  }
+
   function cashTile(m, mon) {
     const bals = (m.inputs || []).filter(i => i.group === 'balances');
     const entered = bals.filter(b => b.values[mon]);
@@ -331,10 +397,38 @@
     return ['Cash in accounts', fmt(total), bals.map(b => b.label).join(' + ')];
   }
 
+  /** Report periods like the workbook's Reports tab: stub before the report year, Q1-Q4, H1, H2, FY. */
+  function periods(m) {
+    const ry = m.months[m.months.length - 1].slice(0, 4), yy = ry.slice(2), out = [];
+    const inYear = (a, b) => m.months.filter(k => k.slice(0, 4) === ry && +k.slice(5) >= a && +k.slice(5) <= b);
+    const stub = m.months.filter(k => k.slice(0, 4) < ry);
+    if (stub.length) out.push({ id: 'stub', label: FM.monthLabel(stub[0]) + (stub.length > 1 ? '–' + FM.monthLabel(stub[stub.length - 1]) : ''), months: stub });
+    [1, 2, 3, 4].forEach(q => out.push({ id: 'Q' + q, label: 'Q' + q + '-' + yy, months: inYear(q * 3 - 2, q * 3) }));
+    out.push({ id: 'H1', label: 'H1-' + yy, months: inYear(1, 6) }, { id: 'H2', label: 'H2-' + yy, months: inYear(7, 12) }, { id: 'FY', label: 'FY-' + ry, months: inYear(1, 12) });
+    return out.filter(p => p.months.length);
+  }
+  function currentPeriod(m) {
+    const ps = periods(m);
+    let p = ps.find(x => x.id === state.period);
+    if (!p) p = ps.find(x => x.id.startsWith('Q') && x.months.includes(state.month)) || ps.find(x => x.months.includes(state.month)) || ps[0];
+    state.period = p.id;
+    return { p, ps };
+  }
   function renderBudget() {
-    const m = effective(), mon = state.month, s = FM.summarise(m, mon), pace = elapsedShare(mon);
-    monthChips($('#budgetMonths'));
-    let h = '<div class="card"><div class="row"><strong>Total ' + FM.monthLabel(mon) + '</strong><span class="n">' + fmt(s.actual) + ' <span class="muted">/ ' + fmt(s.plan) + '</span></span></div>' + meter(s.actual, s.plan, pace, true) + '<div class="row muted"><span>Remaining</span><span class="n ' + (s.plan - s.actual < 0 ? 'neg' : '') + '">' + fmt(s.plan - s.actual) + '</span></div></div>';
+    const m = effective();
+    $('#bmode').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.bmode === state.bmode));
+    let mon, label, pace;
+    if (state.bmode === 'period') {
+      const { p, ps } = currentPeriod(m);
+      $('#budgetMonths').innerHTML = ps.map(x => '<button class="chip' + (x.id === p.id ? ' on' : '') + '" data-period="' + x.id + '">' + esc(x.label) + '</button>').join('');
+      mon = p.months; label = p.label + (p.months.length > 1 ? ' <span class="muted">(' + FM.monthLabel(p.months[0]) + '–' + FM.monthLabel(p.months[p.months.length - 1]) + ')</span>' : '');
+      pace = p.months.reduce((t, k) => t + elapsedShare(k), 0) / p.months.length;
+    } else {
+      mon = state.month; label = FM.monthLabel(mon); pace = elapsedShare(mon);
+      monthChips($('#budgetMonths'));
+    }
+    const s = FM.summarise(m, mon);
+    let h = '<div class="card"><div class="row"><strong>Total ' + label + '</strong><span class="n">' + fmt(s.actual) + ' <span class="muted">/ ' + fmt(s.plan) + '</span></span></div>' + meter(s.actual, s.plan, pace, true) + '<div class="row muted"><span>Remaining</span><span class="n ' + (s.plan - s.actual < 0 ? 'neg' : '') + '">' + fmt(s.plan - s.actual) + '</span></div></div>';
     h += s.categories.map(c => {
       const lines = c.lines.map(l => '<div class="item"><div class="row"><span>' + esc(l.line) + '</span><span class="n">' + fmt(l.actual) + ' <span class="muted">/ ' + fmt(l.plan) + '</span></span></div>' + meter(l.actual, l.plan, pace) + '<div class="row"><span>' + statusTag(l.actual, l.plan, pace) + '</span><span class="muted n">' + (l.plan - l.actual < 0 ? 'over by ' + fmt(l.actual - l.plan) : fmt(l.plan - l.actual) + ' left') + '</span></div></div>').join('');
       return '<details class="card"><summary><div class="row"><span><strong>' + esc(c.category) + '</strong> <span class="muted">' + esc(c.cls) + ' · ' + c.lines.length + (c.lines.length === 1 ? ' line' : ' lines') + '</span></span><span class="n">' + fmt(c.actual) + ' <span class="muted">/ ' + fmt(c.plan) + '</span></span></div>' + meter(c.actual, c.plan, pace) + statusTag(c.actual, c.plan, pace) + '</summary><div class="lines">' + lines + '</div></details>';
@@ -348,7 +442,9 @@
     const tot = m.savingsTotal || {};
     const idx = m.months.indexOf(mon), prev = idx > 0 ? m.months[idx - 1] : null;
     const delta = prev != null && tot[prev] != null ? (tot[mon] || 0) - tot[prev] : null;
-    let h = '<div class="tiles" style="margin-top:12px"><div class="tile" style="grid-column:1/-1"><div class="k">Total savings · ' + FM.monthLabel(mon) + '</div><div class="v">' + fmt(tot[mon] || 0) + '</div><div class="d">' + (delta == null ? 'month-end balance' : '<span class="' + (delta < 0 ? 'neg' : 'pos') + '">' + (delta < 0 ? '▼ ' : '▲ ') + fmt(Math.abs(delta)) + '</span> vs ' + FM.monthLabel(prev)) + '</div></div></div>';
+    const owed = (m.debts || []).reduce((t, d) => t + (d.remaining > 0 ? d.remaining : 0), 0);
+    let h = '<div class="tiles" style="margin-top:12px"><div class="tile" style="grid-column:1/-1"><div class="k">Total savings · ' + FM.monthLabel(mon) + '</div><div class="v">' + fmt(tot[mon] || 0) + '</div><div class="d">' + (delta == null ? 'month-end balance' : '<span class="' + (delta < 0 ? 'neg' : 'pos') + '">' + (delta < 0 ? '▼ ' : '▲ ') + fmt(Math.abs(delta)) + '</span> vs ' + FM.monthLabel(prev)) + '</div></div>' +
+      ((m.debts || []).length ? '<div class="tile" style="grid-column:1/-1"><div class="k">Debts still owed</div><div class="v' + (owed ? ' neg' : '') + '">' + fmt(owed) + '</div><div class="d">' + (owed ? 'after payments logged · details below' : 'all debts cleared') + '</div></div>' : '') + '</div>';
     const vals = m.months.map(k => tot[k] || 0), max = Math.max.apply(null, vals.concat([1]));
     h += '<div class="card"><h2>Total savings by month</h2><div class="bars" role="img" aria-label="Total savings by month">' + m.months.map((k, i) => '<div class="' + (k === mon ? 'cur' : '') + '" style="height:' + (vals[i] / max * 100).toFixed(1) + '%" title="' + FM.monthLabel(k) + ': ' + fmt(vals[i]) + '"></div>').join('') + '</div><div class="axis">' + m.months.map(k => '<span>' + FM.monthLabel(k).slice(0, 3) + '</span>').join('') + '</div></div>';
     h += '<div class="card"><h2>Savings pots</h2>' + (m.savings.map(p => {
@@ -520,26 +616,130 @@
   }
   function parseAmount() { return +String($('#fAmount').value).replace(/[^\d.]/g, '') || 0; }
 
+  /** One-tap budget lines: the lines you log most often in the last 90 days. */
+  function renderQuick() {
+    const m = state.model, since = new Date(Date.now() - 90 * 86400000).toISOString().slice(0, 10), cnt = {};
+    m.actuals.forEach(a => { if (a.date >= since && a.line && m.lines.some(l => l.category === a.category && l.line === a.line)) { const k = a.category + '\u0000' + a.line; cnt[k] = (cnt[k] || 0) + 1; } });
+    const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 8);
+    $('#quickCard').hidden = !top.length;
+    $('#quick').innerHTML = top.map(k => { const [c, l] = k.split('\u0000'); return '<button type="button" class="chip" data-qc="' + esc(c) + '" data-ql="' + esc(l) + '">' + esc(l) + '</button>'; }).join('');
+  }
+  function quickPick(cat, line) {
+    $('#fCategory').value = cat; fillLines(); $('#fLine').value = line;
+    const last = state.model.actuals.filter(a => a.category === cat && a.line === line && a.account).sort((a, b) => (b.date || '').localeCompare(a.date || '')).shift();
+    if (last && state.model.accounts.includes(last.account)) $('#fAccount').value = last.account;
+    lineHint();
+    $('#fAmount').focus();
+    $('#addForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   function renderRecent() {
     const m = state.model;
     const pend = state.pending.slice().reverse();
     $('#pendingCard').hidden = !pend.length;
     $('#pendingList').innerHTML = pend.map(p => entryHtml(p, true)).join('');
-    const recent = m.actuals.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.excelRow - a.excelRow).slice(0, 15);
+    const recent = effective().actuals.filter(a => !a.pending).sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.excelRow - a.excelRow).slice(0, 15);
     $('#recentList').innerHTML = recent.map(a => entryHtml(a, false)).join('') || '<div class="muted">No entries yet.</div>';
   }
+  function editAttr(a, pending) {
+    if (pending) return a.id ? ' data-edit="p:' + a.id + '" role="button" tabindex="0"' : '';
+    if (!a.excelRow) return '';
+    return ' data-edit="' + (a.line === undefined ? 'i' : 'a') + ':' + a.excelRow + '" role="button" tabindex="0"';
+  }
   function entryHtml(a, pending) {
+    const ed = editAttr(a, pending), tail = pending ? 'waiting ›' : (a.edited ? 'edit waiting ›' : (a.excelRow ? 'row ' + a.excelRow + ' ›' : ''));
     if (a.kind === 'income' || (!pending && a.type !== undefined && a.line === undefined)) {
       const d = a.date ? new Date(a.date + 'T00:00').toLocaleDateString([], { day: '2-digit', month: 'short' }) : '';
-      return '<div class="item entry"><div class="row"><span>' + esc(a.source || a.type) + '</span><span class="n pos">+' + fmt(a.amount) + '</span></div><div class="row muted"><span>' + d + ' · ' + esc(a.type) + (a.desc ? ' · ' + esc(a.desc) : '') + (a.override ? ' · for ' + FM.monthLabel(a.override) : '') + '</span><span style="white-space:nowrap">' + (pending ? 'waiting' : (a.excelRow ? 'row ' + a.excelRow : '')) + '</span></div></div>';
+      return '<div class="item entry"' + ed + '><div class="row"><span>' + esc(a.source || a.type) + '</span><span class="n pos">+' + fmt(a.amount) + '</span></div><div class="row muted"><span>' + d + ' · ' + esc(a.type) + (a.desc ? ' · ' + esc(a.desc) : '') + (a.override ? ' · for ' + FM.monthLabel(a.override) : '') + '</span><span style="white-space:nowrap">' + tail + '</span></div></div>';
     }
-    if (a.kind === 'input') return '<div class="item entry"><div class="row"><span>' + esc(a.label) + '</span><span class="n">' + (a.mode === 'add' ? '+' : '') + fmt(a.value) + '</span></div><div class="row muted"><span>' + FM.monthLabel(a.month) + (a.mode === 'add' ? ' · added to total' : ' · replaces value') + '</span><span>waiting</span></div></div>';
+    if (a.kind === 'rowEdit') return '<div class="item entry"' + ed + '><div class="row"><span>' + (a.after ? 'Change' : 'Delete') + ' ' + (a.target === 'income' ? 'Income Log' : 'Actuals Log') + ' row ' + a.row + '</span><span class="n">' + fmt((a.after || a.before).amount) + '</span></div><div class="row muted"><span>' + esc(a.before.line || a.before.source || a.before.type || '') + '</span><span>waiting ›</span></div></div>';
+    if (a.kind === 'input') return '<div class="item entry"' + ed + '><div class="row"><span>' + esc(a.label) + '</span><span class="n">' + (a.mode === 'add' ? '+' : '') + fmt(a.value) + '</span></div><div class="row muted"><span>' + FM.monthLabel(a.month) + (a.mode === 'add' ? ' · added to total' : ' · replaces value') + '</span><span>waiting</span></div></div>';
     const d = a.date ? new Date(a.date + 'T00:00').toLocaleDateString([], { day: '2-digit', month: 'short' }) : '';
-    return '<div class="item entry"><div class="row"><span>' + esc(a.line) + '</span><span class="n">' + fmt(a.amount) + '</span></div><div class="row muted"><span>' + d + ' · ' + esc(a.category) + (a.desc ? ' · ' + esc(a.desc) : '') + '</span><span style="white-space:nowrap">' + (pending ? 'waiting' : (a.excelRow ? 'row ' + a.excelRow : '')) + '</span></div></div>';
+    return '<div class="item entry"' + ed + '><div class="row"><span>' + esc(a.line) + '</span><span class="n">' + fmt(a.amount) + '</span></div><div class="row muted"><span>' + d + ' · ' + esc(a.category) + (a.desc ? ' · ' + esc(a.desc) : '') + '</span><span style="white-space:nowrap">' + tail + '</span></div></div>';
   }
 
+  // ---------- edit / delete ----------
+  let editing = null;
+  function openEdit(ref) {
+    const [t, key] = [ref.slice(0, 1), ref.slice(2)], m = effective(), base = state.model;
+    let kind, entry, pendingItem = null;
+    if (t === 'p') {
+      pendingItem = state.pending.find(p => p.id === key);
+      if (!pendingItem) return;
+      if (pendingItem.kind === 'input' || pendingItem.kind === 'rowEdit') { editing = { pendingItem, kind: 'queue' }; }
+      else { kind = pendingItem.kind === 'income' ? 'income' : 'actual'; entry = pendingItem; }
+    } else {
+      kind = t === 'i' ? 'income' : 'actual';
+      const list = kind === 'income' ? (m.incomeLog ? m.incomeLog.entries : []) : m.actuals;
+      entry = list.find(e => e.excelRow === +key && !e.pending);
+      if (!entry) return;
+    }
+    const f = $('#editFields');
+    if (editing && editing.kind === 'queue') {
+      $('#editTitle').textContent = 'Waiting to sync';
+      f.innerHTML = '<div class="muted">This change has not reached Excel yet. You can remove it from the queue.</div>';
+      $('#editSave').hidden = true; $('#editDelete').textContent = 'Remove from queue';
+      $('#editSheet').classList.add('on'); return;
+    }
+    const orig = t === 'p' ? null : base && (kind === 'income' ? base.incomeLog.entries : base.actuals).find(e => e.excelRow === +key);
+    editing = { kind, pendingItem, row: t === 'p' ? null : +key, before: orig ? { date: orig.date, amount: orig.amount, line: orig.line, category: orig.category, type: orig.type, source: orig.source } : null };
+    const monthOpts = sel => '<option value="">Same as date</option>' + base.months.map(k => '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + FM.monthLabel(k) + '</option>').join('');
+    const acctOpts = sel => base.accounts.concat(sel && !base.accounts.includes(sel) ? [sel] : []).map(a => '<option' + (a === sel ? ' selected' : '') + '>' + esc(a) + '</option>').join('');
+    let h = '<label for="eAmount">Amount (TZS)</label><input id="eAmount" class="amount" inputmode="numeric" value="' + nf.format(entry.amount || 0) + '">' +
+      '<div class="two"><div><label for="eDate">Date</label><input id="eDate" type="date" value="' + esc(entry.date || '') + '"></div><div><label for="eAccount">Account</label><select id="eAccount">' + acctOpts(entry.account) + '</select></div></div>';
+    if (kind === 'actual') {
+      const cats = base.categories.filter(c => base.lines.some(l => l.category === c));
+      h += '<label for="eCategory">Category</label><select id="eCategory">' + cats.map(c => '<option' + (c === entry.category ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select>' +
+        '<label for="eLine">Budget line</label><select id="eLine"></select>';
+    } else {
+      h += '<div class="two"><div><label for="eType">Type</label><select id="eType">' + base.incomeLog.types.map(x => '<option' + (x === entry.type ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></div>' +
+        '<div><label for="eSource">Source / payer</label><input id="eSource" value="' + esc(entry.source || '') + '"></div></div>';
+    }
+    h += '<label for="eDesc">Description</label><input id="eDesc" value="' + esc(entry.desc || '') + '">' +
+      '<label for="eOverride">Budget month</label><select id="eOverride">' + monthOpts(entry.override || '') + '</select>';
+    f.innerHTML = h;
+    if (kind === 'actual') { editLines(entry.line); $('#eCategory').onchange = () => editLines(''); }
+    $('#eAmount').oninput = e => { const n = parseNum(e.target.value); e.target.value = n ? nf.format(Math.floor(n)) : ''; };
+    $('#editTitle').textContent = t === 'p' ? 'Edit entry (not synced yet)' : 'Edit ' + (kind === 'income' ? 'Income Log' : 'Actuals Log') + ' row ' + key;
+    $('#editSave').hidden = false; $('#editDelete').textContent = t === 'p' ? 'Remove entry' : 'Delete entry';
+    $('#editSheet').classList.add('on');
+  }
+  function editLines(cur) {
+    const cat = $('#eCategory').value, lines = [...new Set(state.model.lines.filter(l => l.category === cat).map(l => l.line))];
+    if (cur && !lines.includes(cur)) lines.unshift(cur);
+    $('#eLine').innerHTML = lines.map(l => '<option' + (l === cur ? ' selected' : '') + '>' + esc(l) + '</option>').join('');
+  }
+  function closeEdit() { $('#editSheet').classList.remove('on'); editing = null; }
+  function queue(item) { state.pending.push(item); LS.set('pending', state.pending); closeEdit(); render(); toast('Saving…'); sync(); }
+  function editValues() {
+    const a = { date: $('#eDate').value, amount: parseNum($('#eAmount').value), account: $('#eAccount').value, desc: $('#eDesc').value.trim(), override: $('#eOverride').value || null };
+    if (editing.kind === 'actual') { a.category = $('#eCategory').value; a.line = $('#eLine').value; }
+    else { a.type = $('#eType').value; a.source = $('#eSource').value.trim(); }
+    return a;
+  }
+  $('#editSave').onclick = () => {
+    if (!editing || editing.kind === 'queue') return;
+    const a = editValues();
+    if (!a.date || !(a.amount > 0) || (editing.kind === 'actual' ? !a.line : !a.type)) { toast('Fill in amount, date and ' + (editing.kind === 'actual' ? 'budget line' : 'type')); return; }
+    if (editing.pendingItem) { Object.assign(editing.pendingItem, a); LS.set('pending', state.pending); closeEdit(); render(); toast('Entry updated'); if (!state.busy) sync(); return; }
+    // replace an earlier queued edit of the same row
+    state.pending = state.pending.filter(p => !(p.kind === 'rowEdit' && p.target === editing.kind && p.row === editing.row));
+    queue({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: 'rowEdit', target: editing.kind, row: editing.row, before: editing.before, after: a });
+  };
+  $('#editDelete').onclick = () => {
+    if (!editing) return;
+    if (editing.pendingItem) {
+      if (!confirm('Remove this entry before it reaches Excel?')) return;
+      state.pending = state.pending.filter(p => p !== editing.pendingItem); LS.set('pending', state.pending); closeEdit(); render(); toast('Removed'); return;
+    }
+    if (!confirm('Delete ' + (editing.kind === 'income' ? 'Income Log' : 'Actuals Log') + ' row ' + editing.row + ' from the workbook?\n\nThe row is cleared in Excel (it stays as an empty row until the next rebuild).')) return;
+    state.pending = state.pending.filter(p => !(p.kind === 'rowEdit' && p.target === editing.kind && p.row === editing.row));
+    queue({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: 'rowEdit', target: editing.kind, row: editing.row, before: editing.before, after: null });
+  };
+  $('#editCancel').onclick = closeEdit;
+
   // ---------- shell ----------
-  const TITLES = { dash: 'Dashboard', add: 'Add actual', cash: 'Cash & income', budget: 'Budget', savings: 'Savings' };
+  const TITLES = { dash: 'Dashboard', add: 'Add actual', cash: 'Cash & income', budget: 'Budget', savings: 'Savings & debts' };
   function render() {
     const b = [];
     if (state.error) b.push('<div class="banner err">' + esc(state.error) + '</div>');
@@ -554,7 +754,7 @@
     }
     if (!state.month || !state.model.months.includes(state.month)) state.month = defaultMonth(state.model);
     $('#saveBtn').disabled = false;
-    renderDash(); renderBudget(); renderSavings(); renderCash(); fillForm(); renderRecent();
+    renderDash(); renderBudget(); renderSavings(); renderCash(); fillForm(); renderQuick(); renderRecent();
   }
   function show(view) {
     state.view = view;
@@ -580,6 +780,17 @@
   document.addEventListener('click', e => {
     const chip = e.target.closest('.chip[data-m]');
     if (chip) { state.month = chip.dataset.m; render(); return; }
+    const per = e.target.closest('.chip[data-period]');
+    if (per) { state.period = per.dataset.period; renderBudget(); return; }
+    const bm = e.target.closest('[data-bmode]');
+    if (bm) { state.bmode = bm.dataset.bmode; renderBudget(); return; }
+    const q = e.target.closest('[data-qc]');
+    if (q) { quickPick(q.dataset.qc, q.dataset.ql); return; }
+    const ed = e.target.closest('[data-edit]');
+    if (ed) { openEdit(ed.dataset.edit); return; }
+    const go = e.target.closest('[data-goto]');
+    if (go) { show(go.dataset.goto); return; }
+    if (e.target.closest('[data-remind-ack]')) { LS.set('remindAck', todayISO()); render(); return; }
     const tab = e.target.closest('nav.tabs button');
     if (tab) { show(tab.dataset.view); return; }
     if (e.target.closest('[data-open-settings]')) { e.preventDefault(); openSettings(); return; }

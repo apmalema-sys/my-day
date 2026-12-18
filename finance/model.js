@@ -144,7 +144,7 @@
         date: d, category: String(row[C.category] || '').trim(), line: String(row[C.line] || '').trim(),
         amount: num(row[C.amount]), account: row[C.account] || '', desc: row[C.desc] || '',
         owner: C.owner != null ? (row[C.owner] || '') : '', check: C.check != null ? (row[C.check] || '') : '',
-        override, month: override || cached || (d ? d.slice(0, 7) : null),
+        override, month: override || (d ? d.slice(0, 7) : null) || cached,   // Excel's cached month can be stale after an edit
       });
     }
     // Excel row/col letters for writing
@@ -195,7 +195,7 @@
           last = r;
           const override = I.override != null ? monthKey(row[I.override]) : null;
           entries.push({ excelRow: r + rng.s.r + 1, date: d, type: String(row[I.type] || ''), source: String(row[I.source] || ''), amount: num(row[I.amount]),
-            account: row[I.account] || '', desc: row[I.desc] || '', override, month: override || (I.month != null ? monthKey(row[I.month]) : null) || (d ? d.slice(0, 7) : null) });
+            account: row[I.account] || '', desc: row[I.desc] || '', override, month: override || (d ? d.slice(0, 7) : null) || (I.month != null ? monthKey(row[I.month]) : null) });
         }
         const LL = c => (c == null ? null : XLSX.utils.encode_col(c + rng.s.c));
         const types = ['Salary', 'Loan', 'Other income'];
@@ -288,19 +288,20 @@
     return model;
   }
 
-  /** Plan vs actual for one month: totals, by category, by line. */
+  /** Plan vs actual for one month (or a list of months): totals, by category, by line. */
   function summarise(model, month) {
+    const months = Array.isArray(month) ? month : [month];
     const cats = {};
     const lineKey = (c, l) => c + '\u0000' + l;
     const lines = {};
     for (const l of model.lines) {
-      const p = l.plan[month] || 0;
+      const p = months.reduce((t, k) => t + (l.plan[k] || 0), 0);
       const k = lineKey(l.category, l.line);
       lines[k] = lines[k] || { category: l.category, line: l.line, plan: 0, actual: 0 };
       lines[k].plan += p;
     }
     for (const a of model.actuals) {
-      if (a.month !== month) continue;
+      if (!months.includes(a.month)) continue;
       const k = lineKey(a.category, a.line);
       lines[k] = lines[k] || { category: a.category, line: a.line, plan: 0, actual: 0, unplanned: true };
       lines[k].actual += a.amount;
