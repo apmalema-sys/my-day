@@ -9,6 +9,7 @@ An installable web app for logging daily actuals into the finance workbook in Dr
   - *Timiza Funds* fills the ACTUAL section of the *Savings* tab. The statement balance replaces the month's value. Deposits and withdrawals are added to the month's total.
   - *Income* fills *Actual new inflows received* and *Wazo Saccos interest credited (actual)*, which are added to the month's total. It also sets *Other income* and *Loan inflow* in the plan, replacing those values.
   - Tick "Replace the totals instead of adding" to overwrite a total instead of adding to it. A month whose cell is a formula in Excel can't be edited in the app.
+- **Income Log** (when the workbook has the *Income Log* tab): the Cash tab logs each income as a row, with Date, Type (Salary / Loan / Other income), Source, Amount, Account, Description and Budget month override. *Actual new inflows received* on *Income & Cash Flow* is the month's total of this log, so log all income, salary included. Until a month's first entry, Excel uses the planned inflows.
 - **Safe saves.** Each save uploads only if the file is unchanged since it was read. If it changed, the app re-reads it and tries again, so it never overwrites your edits.
 - **Offline.** If Dropbox can't be reached, entries wait on the device and sync automatically when you're back online.
 - **Live figures.** Dashboard and Budget figures are computed live from *Budget Plan* and *Actuals Log*. Funds available, closing balance and savings balances are read from the workbook as Excel last calculated them.

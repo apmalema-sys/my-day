@@ -180,6 +180,31 @@
       return '';
     }
 
+    // ---- Income Log (optional tab: one row per income received)
+    const ilWs = sheet(wb, 'Income Log');
+    if (ilWs && ilWs['!ref']) {
+      const il = grid(XLSX, ilWs), ih = findHeader(il, ['Date', 'Type', 'Amount (TZS)']);
+      if (ih) {
+        const rng = XLSX.utils.decode_range(ilWs['!ref']);
+        const ic = label => { const k = Object.keys(ih.col).find(x => x === norm(label) || x.startsWith(norm(label))); return k != null ? ih.col[k] : null; };
+        const I = { date: ic('Date'), type: ic('Type'), source: ic('Source'), amount: ic('Amount'), account: ic('Account'), desc: ic('Description'), month: ic('Budget month'), check: ic('Check'), override: ic('Budget month override') };
+        const entries = []; let last = ih.row;
+        for (let r = ih.row + 1; r < il.length; r++) {
+          const row = il[r] || [], d = dayKey(row[I.date]);
+          if (!d && !row[I.amount]) continue;
+          last = r;
+          const override = I.override != null ? monthKey(row[I.override]) : null;
+          entries.push({ excelRow: r + rng.s.r + 1, date: d, type: String(row[I.type] || ''), source: String(row[I.source] || ''), amount: num(row[I.amount]),
+            account: row[I.account] || '', desc: row[I.desc] || '', override, month: override || (I.month != null ? monthKey(row[I.month]) : null) || (d ? d.slice(0, 7) : null) });
+        }
+        const LL = c => (c == null ? null : XLSX.utils.encode_col(c + rng.s.c));
+        const types = ['Salary', 'Loan', 'Other income'];
+        entries.forEach(e => { if (e.type && !types.includes(e.type)) types.push(e.type); });
+        model.incomeLog = { name: Object.keys(wb.Sheets).find(n => norm(n) === 'income log'), nextRow: last + rng.s.r + 2, entries, types,
+          cols: { date: LL(I.date), type: LL(I.type), source: LL(I.source), amount: LL(I.amount), account: LL(I.account), desc: LL(I.desc), month: LL(I.month), check: LL(I.check), override: LL(I.override) } };
+      }
+    }
+
     // ---- Editable month-by-month input rows (balances, Timiza, income)
     model.inputs = [];
     function addInput(t, sheetName, r, def) {

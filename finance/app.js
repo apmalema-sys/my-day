@@ -122,9 +122,14 @@
   function effective() {
     const m = state.model;
     if (!m) return null;
-    const extra = state.pending.filter(p => p.kind !== 'input').map(p => ({ date: p.date, category: p.category, line: p.line, amount: p.amount, account: p.account, desc: p.desc, month: p.override || p.date.slice(0, 7), pending: true }));
+    const extra = state.pending.filter(p => !p.kind || p.kind === 'actual').map(p => ({ date: p.date, category: p.category, line: p.line, amount: p.amount, account: p.account, desc: p.desc, month: p.override || p.date.slice(0, 7), pending: true }));
     const inputs = applyInputs(m.inputs || [], state.pending);
-    return Object.assign({}, m, { actuals: m.actuals.concat(extra), inputs });
+    let incomeLog = m.incomeLog;
+    if (incomeLog) {
+      const pend = state.pending.filter(p => p.kind === 'income').map(p => Object.assign({}, p, { month: p.override || p.date.slice(0, 7), pending: true }));
+      incomeLog = Object.assign({}, incomeLog, { entries: incomeLog.entries.concat(pend) });
+    }
+    return Object.assign({}, m, { actuals: m.actuals.concat(extra), inputs, incomeLog });
   }
   /** Copy of the input rows with pending edits applied (in order). */
   function applyInputs(inputs, pending) {
@@ -199,9 +204,22 @@
         const batch = state.pending.slice();
         if (!batch.length) { commitModel(model, meta); break; }
         const sheet = model.actualsSheet;
-        const actuals = batch.filter(p => p.kind !== 'input'), edits = batch.filter(p => p.kind === 'input');
+        const actuals = batch.filter(p => !p.kind || p.kind === 'actual'), edits = batch.filter(p => p.kind === 'input'), incomes = batch.filter(p => p.kind === 'income');
+        if (incomes.length && !model.incomeLog) throw new Error('The workbook has no Income Log tab yet – rebuild it with the updated generator');
         const softCols = [sheet.cols.month, sheet.cols.owner].filter(Boolean);
         const ops = actuals.map((p, i) => Object.assign(buildRow(model, p, sheet.nextRow + i), { sheet: sheet.name, softCols }));
+        if (incomes.length) {
+          const il = model.incomeLog, c = il.cols;
+          incomes.forEach((p, i) => {
+            const [y, mo, d] = p.date.split('-').map(Number);
+            const cells = { [c.date]: XW.toSerial(y, mo, d), [c.type]: p.type, [c.amount]: p.amount };
+            if (c.source) cells[c.source] = p.source || '';
+            if (c.account) cells[c.account] = p.account || '';
+            if (c.desc) cells[c.desc] = p.desc || '';
+            if (p.override && c.override) { const [oy, om] = p.override.split('-').map(Number); cells[c.override] = XW.toSerial(oy, om, 1); }
+            ops.push({ sheet: il.name, row: il.nextRow + i, cells });
+          });
+        }
         // Input edits: add/replace against the values just read from Dropbox.
         const current = applyInputs(model.inputs || [], []);
         for (const p of edits) {
@@ -224,6 +242,7 @@
         const parts = [];
         if (actuals.length === 1) parts.push('Actuals Log row ' + sheet.nextRow);
         else if (actuals.length) parts.push(actuals.length + ' actuals (rows ' + sheet.nextRow + '–' + (sheet.nextRow + actuals.length - 1) + ')');
+        if (incomes.length) parts.push(incomes.length === 1 ? 'Income Log row ' + model.incomeLog.nextRow : incomes.length + ' income entries');
         if (edits.length) parts.push(edits.length === 1 ? edits[0].label + ' ' + FM.monthLabel(edits[0].month) : edits.length + ' figures updated');
         toast('Saved to Excel – ' + parts.join(', '));
         break;
@@ -375,16 +394,38 @@
         (diff ? '<div class="row muted"><span>Unexplained difference (last Excel calc)</span><span class="n ' + (diff ? 'neg' : '') + '">' + fmt(diff) + '</span></div>' : '') + '</div>' +
         '<button class="primary" type="submit">Save balances</button></form>';
     }
+    let timH = '';
     if (tim.length) {
       const growth = m.timiza && m.timiza.growth && m.timiza.growth[mon];
-      h += '<form class="card" data-group="timiza"><h2>Timiza Funds · ' + FM.monthLabel(mon) + '</h2><div class="muted">Enter the month-end statement balance from the Zan app. Deposits and withdrawals are added to the month total.</div>' +
+      timH += '<form class="card" data-group="timiza"><h2>Timiza Funds · ' + FM.monthLabel(mon) + '</h2><div class="muted">Enter the month-end statement balance from the Zan app. Deposits and withdrawals are added to the month total.</div>' +
         tim.map(b => inputRow(b, mon)).join('') +
         (growth ? '<div class="item"><div class="row muted"><span>Growth (interest) – Excel</span><span class="n">' + fmt(growth) + '</span></div></div>' : '') +
         replaceToggle('timiza') + '<button class="primary" type="submit">Save Timiza</button></form>';
     }
-    if (inc.length) {
-      h += '<form class="card" data-group="income"><h2>Income · ' + FM.monthLabel(mon) + '</h2><div class="muted">Received amounts are added to the month total. Plan figures replace the value.</div>' +
-        inc.map(b => inputRow(b, mon)).join('') + replaceToggle('income') + '<button class="primary" type="submit">Save income</button></form>';
+    const il = m.incomeLog;
+    if (il) {
+      const mine = il.entries.filter(e => e.month === mon);
+      const logged = mine.reduce((t, e) => t + e.amount, 0);
+      const plan = m.cash.inflowsPlan && m.cash.inflowsPlan[mon];
+      h += '<form class="card" id="incomeForm" autocomplete="off"><h2>Income Log · ' + FM.monthLabel(mon) + '</h2>' +
+        '<div class="row"><span>Logged this month</span><strong class="n">' + fmt(logged) + '</strong></div>' +
+        (plan ? '<div class="row muted"><span>Planned inflows</span><span class="n">' + fmt(plan) + '</span></div>' + meter(logged, plan, null) : '') +
+        '<div class="muted" style="margin-top:6px">Log every income as it arrives – salary included. The month\'s total becomes “Actual new inflows received”' + (plan ? '; until the first entry, Excel uses the plan.' : '.') + '</div>' +
+        '<label for="iAmount">Amount (TZS)</label><input id="iAmount" class="amount" inputmode="numeric" placeholder="0">' +
+        '<div class="two"><div><label for="iDate">Date</label><input id="iDate" type="date" value="' + todayISO() + '"></div>' +
+        '<div><label for="iType">Type</label><select id="iType">' + il.types.map(t => '<option>' + esc(t) + '</option>').join('') + '</select></div></div>' +
+        '<label for="iSource">Source / payer</label><input id="iSource" placeholder="e.g. JRAR salary, rent, consulting">' +
+        '<div class="two"><div><label for="iAccount">Account</label><select id="iAccount">' + m.accounts.map(a => '<option>' + esc(a) + '</option>').join('') + '</select></div>' +
+        '<div><label for="iOverride">Budget month</label><select id="iOverride"><option value="">Same as date</option>' + m.months.map(k => '<option value="' + k + '"' + (k === mon && mon !== todayISO().slice(0, 7) ? ' selected' : '') + '>' + FM.monthLabel(k) + '</option>').join('') + '</select></div></div>' +
+        '<label for="iDesc">Description</label><input id="iDesc" placeholder="Optional">' +
+        '<button class="primary" type="submit">Save income</button>' +
+        (mine.length ? '<div style="margin-top:12px">' + mine.slice().reverse().map(e => entryHtml(e, !!e.pending)).join('') + '</div>' : '') + '</form>';
+    }
+    h += timH;
+    const incShown = il ? inc.filter(i => i.key !== 'inc:actual') : inc;
+    if (incShown.length) {
+      h += '<form class="card" data-group="income"><h2>' + (il ? 'Saccos interest & income plan · ' : 'Income · ') + FM.monthLabel(mon) + '</h2><div class="muted">Received amounts are added to the month total. Plan figures replace the value.</div>' +
+        incShown.map(b => inputRow(b, mon)).join('') + replaceToggle('income') + '<button class="primary" type="submit">' + (il ? 'Save' : 'Save income') + '</button></form>';
     }
     if (!h) h = '<div class="card muted">No balance, Timiza or income rows were found in the workbook.</div>';
     $('#cashBody').innerHTML = h;
@@ -420,6 +461,22 @@
     if (cancelled) return;
     if (!items.length) { toast('Type at least one amount'); return; }
     state.pending.push(...items);
+    LS.set('pending', state.pending);
+    render();
+    toast('Saving…');
+    sync();
+  }
+
+  function submitIncome() {
+    const amount = parseNum($('#iAmount').value);
+    const entry = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: 'income', date: $('#iDate').value, type: $('#iType').value,
+      source: $('#iSource').value.trim(), amount, account: $('#iAccount').value, desc: $('#iDesc').value.trim(), override: $('#iOverride').value || null };
+    if (!entry.date || !entry.type || !(amount > 0)) { toast('Fill in amount, date and type'); return; }
+    const mon = entry.override || entry.date.slice(0, 7), m = effective();
+    const logged = m.incomeLog.entries.filter(e => e.month === mon).reduce((t, e) => t + e.amount, 0);
+    const plan = m.cash.inflowsPlan && m.cash.inflowsPlan[mon];
+    if (plan && !logged && amount < plan * 0.9 && !confirm('This is the first income logged for ' + FM.monthLabel(mon) + '.\n\nFrom now on Excel uses only the Income Log total (' + nf.format(amount) + ') as the month\'s inflows instead of the planned ' + nf.format(plan) + ' – so log the salary and other income for ' + FM.monthLabel(mon) + ' too.\n\nSave this entry?')) return;
+    state.pending.push(entry);
     LS.set('pending', state.pending);
     render();
     toast('Saving…');
@@ -471,6 +528,10 @@
     $('#recentList').innerHTML = recent.map(a => entryHtml(a, false)).join('') || '<div class="muted">No entries yet.</div>';
   }
   function entryHtml(a, pending) {
+    if (a.kind === 'income' || (!pending && a.type !== undefined && a.line === undefined)) {
+      const d = a.date ? new Date(a.date + 'T00:00').toLocaleDateString([], { day: '2-digit', month: 'short' }) : '';
+      return '<div class="item entry"><div class="row"><span>' + esc(a.source || a.type) + '</span><span class="n pos">+' + fmt(a.amount) + '</span></div><div class="row muted"><span>' + d + ' · ' + esc(a.type) + (a.desc ? ' · ' + esc(a.desc) : '') + (a.override ? ' · for ' + FM.monthLabel(a.override) : '') + '</span><span style="white-space:nowrap">' + (pending ? 'waiting' : (a.excelRow ? 'row ' + a.excelRow : '')) + '</span></div></div>';
+    }
     if (a.kind === 'input') return '<div class="item entry"><div class="row"><span>' + esc(a.label) + '</span><span class="n">' + (a.mode === 'add' ? '+' : '') + fmt(a.value) + '</span></div><div class="row muted"><span>' + FM.monthLabel(a.month) + (a.mode === 'add' ? ' · added to total' : ' · replaces value') + '</span><span>waiting</span></div></div>';
     const d = a.date ? new Date(a.date + 'T00:00').toLocaleDateString([], { day: '2-digit', month: 'short' }) : '';
     return '<div class="item entry"><div class="row"><span>' + esc(a.line) + '</span><span class="n">' + fmt(a.amount) + '</span></div><div class="row muted"><span>' + d + ' · ' + esc(a.category) + (a.desc ? ' · ' + esc(a.desc) : '') + '</span><span style="white-space:nowrap">' + (pending ? 'waiting' : (a.excelRow ? 'row ' + a.excelRow : '')) + '</span></div></div>';
@@ -584,8 +645,9 @@
     const el = document.getElementById(b.dataset.for);
     el.value = nf.format(+b.dataset.fill); el.dataset.mode = 'set'; el.focus();
   });
-  $('#cashBody').addEventListener('submit', e => { e.preventDefault(); submitCash(e.target); });
+  $('#cashBody').addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'incomeForm') submitIncome(); else submitCash(e.target); });
   $('#cashBody').addEventListener('input', e => {
+    if (e.target.id === 'iAmount') { const n = parseNum(e.target.value); e.target.value = n ? nf.format(Math.floor(n)) : ''; return; }
     if (!e.target.classList.contains('num')) return;
     if (e.inputType) delete e.target.dataset.mode;
     const raw = e.target.value, neg = raw.trim().startsWith('-'), n = parseNum(raw.replace('-', ''));
