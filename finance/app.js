@@ -320,7 +320,10 @@
     const m = state.model;
     el.innerHTML = m.months.map(k => '<button class="chip' + (k === state.month ? ' on' : '') + '" role="tab" aria-selected="' + (k === state.month) + '" data-m="' + k + '">' + FM.monthLabel(k) + '</button>').join('');
     const on = el.querySelector('.on');
-    if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+    if (on) requestAnimationFrame(() => { // centre the chosen month sideways only; never scroll the page
+      const r = on.getBoundingClientRect(), b = el.getBoundingClientRect();
+      el.scrollLeft += (r.left - b.left) - (b.width - r.width) / 2;
+    });
   }
   function meter(actual, plan, pace, paceWarn) {
     if (!plan) return '';
@@ -356,7 +359,7 @@
     h += '<div class="card"><h2>Plan used</h2><div class="row"><span>' + fmt(s.actual) + ' of ' + fmt(s.plan) + '</span><span class="n">' + pct(s.actual, s.plan) + '</span></div>' + meter(s.actual, s.plan, pace, true) + '<div class="muted">Bar = spend vs plan · tick = share of month elapsed</div></div>';
 
     h += '<div class="card"><h2>Spend by category</h2>';
-    h += s.categories.map(c => '<div class="item"><div class="row"><span>' + esc(c.category) + ' <span class="muted">' + esc(c.cls) + '</span></span><span class="n">' + fmt(c.actual) + ' <span class="muted">/ ' + fmt(c.plan) + '</span></span></div>' + meter(c.actual, c.plan, pace) + statusTag(c.actual, c.plan, pace) + '</div>').join('') || '<div class="muted">No plan for this month.</div>';
+    h += s.categories.map(c => '<div class="item"><div class="row"><span class="lbl">' + esc(c.category) + '<small>' + esc(c.cls) + '</small></span><span class="n">' + fmt(c.actual) + ' <span class="muted">/ ' + fmt(c.plan) + '</span></span></div>' + meter(c.actual, c.plan, pace) + statusTag(c.actual, c.plan, pace) + '</div>').join('') || '<div class="muted">No plan for this month.</div>';
     h += '</div>';
 
     h += '<div class="card"><h2>Plan by class</h2><table><thead><tr><th>Class</th><th>Plan</th><th>Actual</th><th>Left</th></tr></thead><tbody>';
@@ -431,7 +434,7 @@
     let h = '<div class="card"><div class="row"><strong>Total ' + label + '</strong><span class="n">' + fmt(s.actual) + ' <span class="muted">/ ' + fmt(s.plan) + '</span></span></div>' + meter(s.actual, s.plan, pace, true) + '<div class="row muted"><span>Remaining</span><span class="n ' + (s.plan - s.actual < 0 ? 'neg' : '') + '">' + fmt(s.plan - s.actual) + '</span></div></div>';
     h += s.categories.map(c => {
       const lines = c.lines.map(l => '<div class="item"><div class="row"><span>' + esc(l.line) + '</span><span class="n">' + fmt(l.actual) + ' <span class="muted">/ ' + fmt(l.plan) + '</span></span></div>' + meter(l.actual, l.plan, pace) + '<div class="row"><span>' + statusTag(l.actual, l.plan, pace) + '</span><span class="muted n">' + (l.plan - l.actual < 0 ? 'over by ' + fmt(l.actual - l.plan) : fmt(l.plan - l.actual) + ' left') + '</span></div></div>').join('');
-      return '<details class="card"><summary><div class="row"><span><strong>' + esc(c.category) + '</strong> <span class="muted">' + esc(c.cls) + ' · ' + c.lines.length + (c.lines.length === 1 ? ' line' : ' lines') + '</span></span><span class="n">' + fmt(c.actual) + ' <span class="muted">/ ' + fmt(c.plan) + '</span></span></div>' + meter(c.actual, c.plan, pace) + statusTag(c.actual, c.plan, pace) + '</summary><div class="lines">' + lines + '</div></details>';
+      return '<details class="card"><summary><div class="row"><span class="lbl"><strong>' + esc(c.category) + '</strong><small>' + esc(c.cls) + ' · ' + c.lines.length + (c.lines.length === 1 ? ' line' : ' lines') + '</small></span><span class="n">' + fmt(c.actual) + ' <span class="muted">/ ' + fmt(c.plan) + '</span></span></div>' + meter(c.actual, c.plan, pace) + statusTag(c.actual, c.plan, pace) + '</summary><div class="lines">' + lines + '</div></details>';
     }).join('');
     $('#budgetBody').innerHTML = h;
   }
@@ -762,12 +765,17 @@
     renderDash(); renderBudget(); renderSavings(); renderCash(); fillForm(); renderQuick(); renderRecent();
   }
   function show(view) {
+    const main = document.querySelector('main');
+    scrollPos[state.view] = main.scrollTop;
     state.view = view;
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + view));
     document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.view === view));
     $('#title').textContent = TITLES[view];
-    window.scrollTo(0, 0);
+    main.scrollTop = scrollPos[view] || 0;
+    document.body.classList.toggle('scrolled', main.scrollTop > 4);
   }
+  const scrollPos = {};
+  document.querySelector('main').addEventListener('scroll', e => document.body.classList.toggle('scrolled', e.target.scrollTop > 4), { passive: true });
   let toastTimer;
   function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3500); }
 
