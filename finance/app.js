@@ -182,7 +182,7 @@
     const path = LS.get('path', '');
     const meta = await DBX.rpc('files/get_metadata', { path });
     const data = await DBX.download('rev:' + meta.rev);
-    const wb = XLSX.read(data, { type: 'array', cellDates: true });
+    const wb = XLSX.read(data, { type: 'array', cellDates: true, sheetStubs: true });
     return { meta, data, model: FM.parse(XLSX, wb) };
   }
 
@@ -285,7 +285,7 @@
         const ids = new Set(batch.map(p => p.id));
         state.pending = state.pending.filter(p => !ids.has(p.id));
         LS.set('pending', state.pending);
-        const after = FM.parse(XLSX, XLSX.read(res.data, { type: 'array', cellDates: true }));
+        const after = FM.parse(XLSX, XLSX.read(res.data, { type: 'array', cellDates: true, sheetStubs: true }));
         commitModel(after, up);
         const parts = [];
         if (actuals.length === 1) parts.push('Actuals Log row ' + sheet.nextRow);
