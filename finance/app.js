@@ -861,6 +861,7 @@
     const b = [];
     if (state.error) b.push('<div class="banner err">' + esc(state.error) + '</div>');
     if (!DBX.connected() || !LS.get('path', '')) b.push('<div class="banner">Set up once: open <a href="#" data-open-settings>Settings</a>, connect Dropbox and choose your workbook.</div>');
+    if (state.model && state.model.uncalculated > 50) b.push('<div class="banner err"><strong>Excel has not calculated this workbook yet.</strong> Funds, closing balance, savings and cash flow show 0 until it is opened in Excel and saved once. Plan, actual and your entries are correct.</div>');
     $('#banners').innerHTML = b.join('');
     statusIdle();
     if (!state.model) {

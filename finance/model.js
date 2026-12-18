@@ -73,6 +73,7 @@
   /** A rebuilt workbook has no calculated values until Excel saves it. Typed sums such as =284000+424000
    *  are worked out here; other empty cells are dropped (read with sheetStubs so these cells are kept). */
   function evalTypedSums(wb) {
+    let uncalculated = 0;
     for (const name of wb.SheetNames) {
       const ws = wb.Sheets[name];
       for (const k in ws) {
@@ -84,14 +85,16 @@
           try { v = Function('"use strict";return (' + c.f + ')')(); } catch (e) { v = null; }
           if (typeof v === 'number' && isFinite(v)) { ws[k] = { t: 'n', v, f: c.f }; continue; }
         }
+        if (c.f) uncalculated++;
         delete ws[k];
       }
     }
+    return uncalculated;
   }
 
   function parse(XLSX, wb) {
-    evalTypedSums(wb);
-    const model = { months: [], lines: [], actuals: [], classes: {}, categories: [], owners: [], accounts: [], savings: [], debts: [], cash: {}, warnings: [] };
+    const uncalculated = evalTypedSums(wb);
+    const model = { months: [], lines: [], actuals: [], classes: {}, categories: [], owners: [], accounts: [], savings: [], debts: [], cash: {}, warnings: [], uncalculated };
 
     // ---- Setup: category -> class, owner and account lists
     const setup = grid(XLSX, sheet(wb, 'Setup'));
