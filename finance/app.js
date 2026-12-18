@@ -35,7 +35,8 @@
       });
       if (!useCode) q.set('redirect_uri', REDIRECT);
       const url = 'https://www.dropbox.com/oauth2/authorize?' + q;
-      if (useCode) window.open(url, '_blank'); else location.href = url;
+      if (!useCode) location.href = url;
+      return url;
     },
     async exchange(code, withRedirect) {
       const body = { code: code.trim(), grant_type: 'authorization_code', client_id: DBX.appKey(), code_verifier: LS.get('pkce', '') };
@@ -593,8 +594,14 @@
     LS.set('appKey', $('#sKey').value.trim());
     const useCode = DBX.standalone() || $('#useCode').checked;
     try {
-      await DBX.authorize(useCode);
-      if (useCode) { $('#codeBox').hidden = false; $('#connState').textContent = 'Approve in Dropbox, copy the code it shows, then come back here and paste it below.'; }
+      const url = await DBX.authorize(useCode);
+      if (useCode) {
+        // iPhone blocks a page opened after a delay, so show a real link to tap instead.
+        const a = $('#openDbx'); a.href = url; a.hidden = false;
+        $('#codeBox').hidden = false;
+        $('#connState').textContent = 'Tap "Open Dropbox to approve", tap Allow, copy the code it shows, then come back and paste it below.';
+        a.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
     } catch (e) { $('#connState').textContent = e.message; }
   };
   $('#codeBtn').onclick = async () => {
