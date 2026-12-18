@@ -1,0 +1,468 @@
+/* Finance app: reads and writes the finance workbook stored in Dropbox. */
+(function () {
+  'use strict';
+  const FM = window.FinanceModel, XW = window.XlsxWrite;
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const nf = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+  const fmt = n => (Math.round(n) === 0 ? '–' : nf.format(Math.round(n)));
+  const pct = (a, b) => (b ? Math.round((a / b) * 100) + '%' : '–');
+
+  // ---------- storage ----------
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem('fin.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { localStorage.setItem('fin.' + k, JSON.stringify(v)); },
+    del(k) { localStorage.removeItem('fin.' + k); },
+  };
+  const REDIRECT = location.origin + location.pathname;
+
+  // ---------- Dropbox (OAuth 2 PKCE, no server needed) ----------
+  const DBX = {
+    appKey: () => LS.get('appKey', ''),
+    connected: () => !!LS.get('tokens', null),
+    async authorize() {
+      const key = DBX.appKey();
+      if (!key) throw new Error('Enter your Dropbox app key first');
+      const bytes = crypto.getRandomValues(new Uint8Array(48));
+      const verifier = b64url(bytes);
+      const challenge = b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
+      sessionStorage.setItem('fin.pkce', verifier);
+      const q = new URLSearchParams({
+        client_id: key, response_type: 'code', code_challenge: challenge, code_challenge_method: 'S256',
+        redirect_uri: REDIRECT, token_access_type: 'offline',
+        scope: 'files.metadata.read files.content.read files.content.write',
+      });
+      location.href = 'https://www.dropbox.com/oauth2/authorize?' + q;
+    },
+    async handleRedirect() {
+      const p = new URLSearchParams(location.search);
+      if (!p.has('code') && !p.has('error')) return false;
+      history.replaceState(null, '', REDIRECT);
+      if (p.has('error')) throw new Error('Dropbox sign-in cancelled: ' + (p.get('error_description') || p.get('error')));
+      const verifier = sessionStorage.getItem('fin.pkce');
+      const res = await fetch('https://api.dropboxapi.com/oauth2/token', {
+        method: 'POST',
+        body: new URLSearchParams({ code: p.get('code'), grant_type: 'authorization_code', client_id: DBX.appKey(), code_verifier: verifier, redirect_uri: REDIRECT }),
+      });
+      const j = await res.json();
+      if (!res.ok) throw new Error('Dropbox sign-in failed: ' + (j.error_description || j.error || res.status));
+      LS.set('tokens', { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in - 60) * 1000 });
+      return true;
+    },
+    async token(force) {
+      const t = LS.get('tokens', null);
+      if (!t) throw new Error('Not connected to Dropbox');
+      if (!force && t.exp > Date.now()) return t.access;
+      const res = await fetch('https://api.dropboxapi.com/oauth2/token', {
+        method: 'POST', body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: t.refresh, client_id: DBX.appKey() }),
+      });
+      const j = await res.json();
+      if (!res.ok) { if (j.error === 'invalid_grant') LS.del('tokens'); throw new Error('Dropbox session expired – reconnect in Settings'); }
+      t.access = j.access_token; t.exp = Date.now() + (j.expires_in - 60) * 1000;
+      LS.set('tokens', t);
+      return t.access;
+    },
+    async call(url, init, retried) {
+      init.headers = Object.assign({}, init.headers, { Authorization: 'Bearer ' + (await DBX.token(retried)) });
+      const res = await fetch(url, init);
+      if (res.status === 401 && !retried) return DBX.call(url, init, true);
+      if (!res.ok) {
+        const text = await res.text();
+        let summary = text;
+        try { summary = JSON.parse(text).error_summary || text; } catch (e) { /* plain text */ }
+        const err = new Error('Dropbox: ' + summary);
+        err.status = res.status; err.summary = summary;
+        throw err;
+      }
+      return res;
+    },
+    async rpc(endpoint, body) {
+      const res = await DBX.call('https://api.dropboxapi.com/2/' + endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      return res.json();
+    },
+    async download(path) {
+      const res = await DBX.call('https://content.dropboxapi.com/2/files/download', { method: 'POST', headers: { 'Dropbox-API-Arg': apiArg({ path }) } });
+      return new Uint8Array(await res.arrayBuffer());
+    },
+    async upload(path, data, rev) {
+      try {
+        const res = await DBX.call('https://content.dropboxapi.com/2/files/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/octet-stream', 'Dropbox-API-Arg': apiArg({ path, mode: { '.tag': 'update', update: rev }, autorename: false, mute: false, strict_conflict: true }) },
+          body: data,
+        });
+        return res.json();
+      } catch (e) {
+        if (e.status === 409 && /conflict/.test(e.summary || '')) e.conflict = true;
+        throw e;
+      }
+    },
+  };
+  function b64url(bytes) { let s = ''; bytes.forEach(b => { s += String.fromCharCode(b); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function apiArg(o) { return JSON.stringify(o).replace(/[\u007f-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); }
+
+  // ---------- state ----------
+  const state = {
+    model: LS.get('model', null),
+    meta: LS.get('meta', null),
+    pending: LS.get('pending', []),
+    month: null,
+    view: 'dash',
+    busy: false,
+    error: null,
+  };
+  const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+  /** Model with not-yet-synced entries included, so totals update immediately. */
+  function effective() {
+    const m = state.model;
+    if (!m) return null;
+    const extra = state.pending.map(p => ({ date: p.date, category: p.category, line: p.line, amount: p.amount, account: p.account, desc: p.desc, month: p.override || p.date.slice(0, 7), pending: true }));
+    return Object.assign({}, m, { actuals: m.actuals.concat(extra) });
+  }
+  function defaultMonth(m) {
+    const cur = todayISO().slice(0, 7);
+    if (m.months.includes(cur)) return cur;
+    return cur < m.months[0] ? m.months[0] : m.months[m.months.length - 1];
+  }
+  function elapsedShare(month) {
+    const cur = todayISO().slice(0, 7);
+    if (month < cur) return 1;
+    if (month > cur) return 0;
+    const d = new Date(); const days = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    return d.getDate() / days;
+  }
+
+  // ---------- loading & syncing ----------
+  function setStatus(text) { $('#status').innerHTML = text; }
+  function statusIdle() {
+    if (!DBX.connected()) return setStatus('Not connected – open Settings');
+    if (!LS.get('path', '')) return setStatus('Choose your workbook in Settings');
+    const t = LS.get('loadedAt', null);
+    const p = state.pending.length ? ' · ' + state.pending.length + ' waiting to sync' : '';
+    setStatus(t ? 'Synced ' + new Date(t).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + p : 'Connected' + p);
+  }
+
+  async function fetchWorkbook() {
+    const path = LS.get('path', '');
+    const meta = await DBX.rpc('files/get_metadata', { path });
+    const data = await DBX.download('rev:' + meta.rev);
+    const wb = XLSX.read(data, { type: 'array', cellDates: true });
+    return { meta, data, model: FM.parse(XLSX, wb) };
+  }
+
+  function buildRow(model, p, rowNum) {
+    const c = model.actualsSheet.cols;
+    const [y, mo, d] = p.date.split('-').map(Number);
+    const cells = {};
+    cells[c.date] = XW.toSerial(y, mo, d);
+    cells[c.category] = p.category;
+    cells[c.line] = p.line;
+    cells[c.amount] = p.amount;
+    if (c.account) cells[c.account] = p.account;
+    if (c.desc) cells[c.desc] = p.desc || '';
+    if (p.override && c.override) { const [oy, om] = p.override.split('-').map(Number); cells[c.override] = XW.toSerial(oy, om, 1); }
+    // Written only where the workbook has no formula in that cell:
+    const bm = (p.override || p.date.slice(0, 7)).split('-').map(Number);
+    if (c.month) cells[c.month] = XW.toSerial(bm[0], bm[1], 1);
+    if (c.owner) { const line = model.lines.find(l => l.category === p.category && l.line === p.line); cells[c.owner] = line ? String(line.owner || '') : ''; }
+    return { row: rowNum, cells };
+  }
+
+  async function sync(opts) {
+    opts = opts || {};
+    if (state.busy) return;
+    if (!DBX.connected() || !LS.get('path', '')) { statusIdle(); return; }
+    state.busy = true; state.error = null;
+    setStatus('<span class="spin"></span> ' + (state.pending.length ? 'Saving to Excel…' : 'Loading workbook…'));
+    try {
+      for (let attempt = 0; ; attempt++) {
+        const { meta, data, model } = await fetchWorkbook();
+        const batch = state.pending.slice();
+        if (!batch.length) { commitModel(model, meta); break; }
+        const sheet = model.actualsSheet;
+        const rows = batch.map((p, i) => buildRow(model, p, sheet.nextRow + i));
+        const softCols = [sheet.cols.month, sheet.cols.owner].filter(Boolean);
+        const res = await XW.writeRows(JSZip, data, sheet.name, rows, { softCols });
+        let up;
+        try { up = await DBX.upload(meta.path_display || LS.get('path'), res.data, meta.rev); }
+        catch (e) { if (e.conflict && attempt < 2) continue; throw e; }
+        const ids = new Set(batch.map(p => p.id));
+        state.pending = state.pending.filter(p => !ids.has(p.id));
+        LS.set('pending', state.pending);
+        const after = FM.parse(XLSX, XLSX.read(res.data, { type: 'array', cellDates: true }));
+        commitModel(after, up);
+        toast(batch.length === 1 ? 'Saved to Excel – Actuals Log row ' + sheet.nextRow : batch.length + ' entries saved to Excel (rows ' + sheet.nextRow + '–' + (sheet.nextRow + batch.length - 1) + ')');
+        break;
+      }
+    } catch (e) {
+      console.error(e);
+      $('#toast').classList.remove('show');
+      const offline = navigator.onLine === false || e instanceof TypeError;
+      state.error = offline
+        ? "Can't reach Dropbox right now." + (state.pending.length ? ' Your entries are kept on this device and will be saved to Excel automatically when you are back online.' : '')
+        : e.message + (state.pending.length ? ' – entries are kept on this device; tap Sync now to retry.' : '');
+    } finally {
+      state.busy = false;
+      render();
+    }
+  }
+  function commitModel(model, meta) {
+    state.model = model; state.meta = { rev: meta.rev, name: meta.name };
+    LS.set('model', model); LS.set('meta', state.meta); LS.set('loadedAt', Date.now());
+    if (!state.month || !model.months.includes(state.month)) state.month = defaultMonth(model);
+  }
+
+  // ---------- rendering ----------
+  function monthChips(el) {
+    const m = state.model;
+    el.innerHTML = m.months.map(k => '<button class="chip' + (k === state.month ? ' on' : '') + '" role="tab" aria-selected="' + (k === state.month) + '" data-m="' + k + '">' + FM.monthLabel(k) + '</button>').join('');
+    const on = el.querySelector('.on');
+    if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+  function meter(actual, plan, pace, paceWarn) {
+    if (!plan) return '';
+    const r = actual / plan;
+    // Warning colour only for whole-month totals (opts.paceWarn); single lines are often paid in one go.
+    const cls = r > 1 ? 'crit' : (paceWarn && pace != null && pace < 1 && r < 1 && r > pace + 0.15 ? 'warn' : '');
+    const marker = pace != null && pace > 0 && pace < 1 ? '<b style="left:' + (pace * 100).toFixed(1) + '%" title="Share of month elapsed"></b>' : '';
+    return '<div class="meter" role="img" aria-label="' + pct(actual, plan) + ' of plan used"><i class="' + cls + '" style="width:' + Math.min(r * 100, 100).toFixed(1) + '%"></i>' + marker + '</div>';
+  }
+  function statusTag(actual, plan, pace) {
+    if (!plan && actual) return '<span class="tag over">&#9650; No plan</span>';
+    if (actual > plan) return '<span class="tag over">&#9650; Over ' + fmt(actual - plan) + '</span>';
+    if (plan && actual === plan) return '<span class="tag ok">&#10003; Fully used</span>';
+    return '';
+  }
+
+  function renderDash() {
+    const m = effective(), mon = state.month, s = FM.summarise(m, mon), pace = elapsedShare(mon);
+    monthChips($('#dashMonths'));
+    const avail = m.cash.available && m.cash.available[mon];
+    const closing = m.cash.closingPlan && m.cash.closingPlan[mon];
+    const remaining = s.plan - s.actual;
+    const tiles = [
+      ['Funds available', fmt(avail || 0), 'from Income & Cash Flow'],
+      ['Planned spend', fmt(s.plan), FM.monthLabel(mon) + ' budget'],
+      ['Actual spend', fmt(s.actual), pct(s.actual, s.plan) + ' of plan used'],
+      ['Remaining budget', '<span class="' + (remaining < 0 ? 'neg' : '') + '">' + (remaining < 0 ? '−' + fmt(-remaining) : fmt(remaining)) + '</span>', remaining < 0 ? 'over budget' : 'left to spend'],
+      ['Closing balance (plan)', fmt(closing || 0), 'cash at month end'],
+      ['Month elapsed', Math.round(pace * 100) + '%', pace >= 1 ? 'month closed' : pace === 0 ? 'not started' : 'of ' + FM.monthLabel(mon)],
+    ];
+    let h = '<div class="tiles" style="margin-top:12px">' + tiles.map(t => '<div class="tile"><div class="k">' + t[0] + '</div><div class="v">' + t[1] + '</div><div class="d">' + t[2] + '</div></div>').join('') + '</div>';
+    h += '<div class="card"><h2>Plan used</h2><div class="row"><span>' + fmt(s.actual) + ' of ' + fmt(s.plan) + '</span><span class="n">' + pct(s.actual, s.plan) + '</span></div>' + meter(s.actual, s.plan, pace, true) + '<div class="muted">Bar = spend vs plan · tick = share of month elapsed</div></div>';
+
+    h += '<div class="card"><h2>Spend by category</h2>';
+    h += s.categories.map(c => '<div class="item"><div class="row"><span>' + esc(c.category) + ' <span class="muted">' + esc(c.cls) + '</span></span><span class="n">' + fmt(c.actual) + ' <span class="muted">/ ' + fmt(c.plan) + '</span></span></div>' + meter(c.actual, c.plan, pace) + statusTag(c.actual, c.plan, pace) + '</div>').join('') || '<div class="muted">No plan for this month.</div>';
+    h += '</div>';
+
+    h += '<div class="card"><h2>Plan by class</h2><table><thead><tr><th>Class</th><th>Plan</th><th>Actual</th><th>Left</th></tr></thead><tbody>';
+    h += s.classes.map(c => '<tr><td>' + esc(c.cls) + ' <span class="muted">' + pct(c.actual, c.plan) + '</span></td><td>' + fmt(c.plan) + '</td><td>' + fmt(c.actual) + '</td><td class="' + (c.plan - c.actual < 0 ? 'neg' : '') + '">' + (c.plan - c.actual < 0 ? '−' + fmt(c.actual - c.plan) : fmt(c.plan - c.actual)) + '</td></tr>').join('');
+    h += '</tbody></table></div>';
+
+    const over = [];
+    s.categories.forEach(c => c.lines.forEach(l => { if (l.actual > l.plan) over.push(l); }));
+    over.sort((a, b) => (b.actual - b.plan) - (a.actual - a.plan));
+    if (over.length) {
+      h += '<div class="card"><h2>Lines over plan</h2>' + over.map(l => '<div class="item"><div class="row"><span>' + esc(l.line) + ' <span class="muted">' + esc(l.category) + '</span></span><span class="n neg">+' + fmt(l.actual - l.plan) + '</span></div><div class="muted">' + fmt(l.actual) + ' vs ' + (l.plan ? fmt(l.plan) : 'no plan') + '</div></div>').join('') + '</div>';
+    }
+    h += '<p class="muted">Plan and actual are computed live from Budget Plan and Actuals Log. Funds and closing balance are read from the workbook as last calculated in Excel.</p>';
+    $('#dashBody').innerHTML = h;
+  }
+
+  function renderBudget() {
+    const m = effective(), mon = state.month, s = FM.summarise(m, mon), pace = elapsedShare(mon);
+    monthChips($('#budgetMonths'));
+    let h = '<div class="card"><div class="row"><strong>Total ' + FM.monthLabel(mon) + '</strong><span class="n">' + fmt(s.actual) + ' <span class="muted">/ ' + fmt(s.plan) + '</span></span></div>' + meter(s.actual, s.plan, pace, true) + '<div class="row muted"><span>Remaining</span><span class="n ' + (s.plan - s.actual < 0 ? 'neg' : '') + '">' + fmt(s.plan - s.actual) + '</span></div></div>';
+    h += s.categories.map(c => {
+      const lines = c.lines.map(l => '<div class="item"><div class="row"><span>' + esc(l.line) + '</span><span class="n">' + fmt(l.actual) + ' <span class="muted">/ ' + fmt(l.plan) + '</span></span></div>' + meter(l.actual, l.plan, pace) + '<div class="row"><span>' + statusTag(l.actual, l.plan, pace) + '</span><span class="muted n">' + (l.plan - l.actual < 0 ? 'over by ' + fmt(l.actual - l.plan) : fmt(l.plan - l.actual) + ' left') + '</span></div></div>').join('');
+      return '<details class="card"><summary><div class="row"><span><strong>' + esc(c.category) + '</strong> <span class="muted">' + esc(c.cls) + ' · ' + c.lines.length + (c.lines.length === 1 ? ' line' : ' lines') + '</span></span><span class="n">' + fmt(c.actual) + ' <span class="muted">/ ' + fmt(c.plan) + '</span></span></div>' + meter(c.actual, c.plan, pace) + statusTag(c.actual, c.plan, pace) + '</summary><div class="lines">' + lines + '</div></details>';
+    }).join('');
+    $('#budgetBody').innerHTML = h;
+  }
+
+  function renderSavings() {
+    const m = state.model, mon = state.month;
+    monthChips($('#savingsMonths'));
+    const tot = m.savingsTotal || {};
+    const idx = m.months.indexOf(mon), prev = idx > 0 ? m.months[idx - 1] : null;
+    const delta = prev != null && tot[prev] != null ? (tot[mon] || 0) - tot[prev] : null;
+    let h = '<div class="tiles" style="margin-top:12px"><div class="tile" style="grid-column:1/-1"><div class="k">Total savings · ' + FM.monthLabel(mon) + '</div><div class="v">' + fmt(tot[mon] || 0) + '</div><div class="d">' + (delta == null ? 'month-end balance' : '<span class="' + (delta < 0 ? 'neg' : 'pos') + '">' + (delta < 0 ? '▼ ' : '▲ ') + fmt(Math.abs(delta)) + '</span> vs ' + FM.monthLabel(prev)) + '</div></div></div>';
+    const vals = m.months.map(k => tot[k] || 0), max = Math.max.apply(null, vals.concat([1]));
+    h += '<div class="card"><h2>Total savings by month</h2><div class="bars" role="img" aria-label="Total savings by month">' + m.months.map((k, i) => '<div class="' + (k === mon ? 'cur' : '') + '" style="height:' + (vals[i] / max * 100).toFixed(1) + '%" title="' + FM.monthLabel(k) + ': ' + fmt(vals[i]) + '"></div>').join('') + '</div><div class="axis">' + m.months.map(k => '<span>' + FM.monthLabel(k).slice(0, 3) + '</span>').join('') + '</div></div>';
+    h += '<div class="card"><h2>Savings pots</h2>' + (m.savings.map(p => {
+      const v = p.values[mon] || 0, pv = prev ? p.values[prev] || 0 : null;
+      return '<div class="item"><div class="row"><span>' + esc(p.name) + '</span><span class="n">' + fmt(v) + '</span></div><div class="row muted"><span>' + esc(p.held) + '</span><span>' + (pv == null ? '' : (v - pv >= 0 ? '+' : '−') + fmt(Math.abs(v - pv))) + '</span></div></div>';
+    }).join('') || '<div class="muted">No savings summary found.</div>') + '</div>';
+    if (m.debts.length) {
+      h += '<div class="card"><h2>Debts</h2>' + m.debts.map(d => '<div class="item"><div class="row"><span>' + esc(d.name) + ' <span class="muted">' + esc(d.lender) + '</span></span><span class="n">' + (d.remaining > 0 ? fmt(d.remaining) : '<span class="tag ok">&#10003; Cleared</span>') + '</span></div>' + (d.notes ? '<div class="muted">' + esc(d.notes) + '</div>' : '') + '</div>').join('') + '</div>';
+    }
+    h += '<p class="muted">Savings figures are the workbook\'s month-end balances (actual where entered, otherwise plan) as last calculated in Excel.</p>';
+    $('#savingsBody').innerHTML = h;
+  }
+
+  // ---------- add form ----------
+  function fillForm() {
+    const m = state.model;
+    const catSel = $('#fCategory'), cur = catSel.value;
+    const cats = m.categories.filter(c => m.lines.some(l => l.category === c));
+    catSel.innerHTML = '<option value="">Choose…</option>' + cats.map(c => '<option>' + esc(c) + '</option>').join('');
+    if (cats.includes(cur)) catSel.value = cur;
+    const acc = $('#fAccount'), curA = acc.value || LS.get('lastAccount', '');
+    acc.innerHTML = m.accounts.map(a => '<option>' + esc(a) + '</option>').join('');
+    if (m.accounts.includes(curA)) acc.value = curA;
+    if (!$('#fDate').value) $('#fDate').value = todayISO();
+    const ov = $('#fOverride'), curO = ov.value;
+    ov.innerHTML = '<option value="">Same as date</option>' + m.months.map(k => '<option value="' + k + '">' + FM.monthLabel(k) + '</option>').join('');
+    ov.value = curO;
+    fillLines();
+  }
+  function fillLines() {
+    const m = state.model, cat = $('#fCategory').value, sel = $('#fLine'), cur = sel.value;
+    const lines = [...new Set(m.lines.filter(l => l.category === cat).map(l => l.line))];
+    sel.innerHTML = '<option value="">' + (cat ? 'Choose…' : 'Pick a category first') + '</option>' + lines.map(l => '<option>' + esc(l) + '</option>').join('');
+    if (lines.includes(cur)) sel.value = cur;
+    lineHint();
+  }
+  function entryMonth() { return $('#fOverride').value || ($('#fDate').value || todayISO()).slice(0, 7); }
+  function lineHint() {
+    const cat = $('#fCategory').value, line = $('#fLine').value, el = $('#lineHint');
+    if (!cat || !line) { el.hidden = true; return; }
+    const mon = entryMonth(), s = FM.summarise(effective(), mon);
+    const c = s.categories.find(x => x.category === cat), l = c && c.lines.find(x => x.line === line);
+    const plan = l ? l.plan : 0, actual = l ? l.actual : 0, amt = parseAmount();
+    const after = plan - actual - amt;
+    el.hidden = false;
+    el.innerHTML = '<div class="row"><span>' + FM.monthLabel(mon) + ' plan</span><span class="n">' + fmt(plan) + '</span></div><div class="row"><span>Spent so far</span><span class="n">' + fmt(actual) + '</span></div><div class="row"><strong>Left after this</strong><strong class="n ' + (after < 0 ? 'neg' : '') + '">' + (after < 0 ? '−' + fmt(-after) : fmt(after)) + '</strong></div>';
+  }
+  function parseAmount() { return +String($('#fAmount').value).replace(/[^\d.]/g, '') || 0; }
+
+  function renderRecent() {
+    const m = state.model;
+    const pend = state.pending.slice().reverse();
+    $('#pendingCard').hidden = !pend.length;
+    $('#pendingList').innerHTML = pend.map(p => entryHtml(p, true)).join('');
+    const recent = m.actuals.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.excelRow - a.excelRow).slice(0, 15);
+    $('#recentList').innerHTML = recent.map(a => entryHtml(a, false)).join('') || '<div class="muted">No entries yet.</div>';
+  }
+  function entryHtml(a, pending) {
+    const d = a.date ? new Date(a.date + 'T00:00').toLocaleDateString([], { day: '2-digit', month: 'short' }) : '';
+    return '<div class="item entry"><div class="row"><span>' + esc(a.line) + '</span><span class="n">' + fmt(a.amount) + '</span></div><div class="row muted"><span>' + d + ' · ' + esc(a.category) + (a.desc ? ' · ' + esc(a.desc) : '') + '</span><span style="white-space:nowrap">' + (pending ? 'waiting' : (a.excelRow ? 'row ' + a.excelRow : '')) + '</span></div></div>';
+  }
+
+  // ---------- shell ----------
+  const TITLES = { dash: 'Dashboard', add: 'Add actual', budget: 'Budget', savings: 'Savings' };
+  function render() {
+    const b = [];
+    if (state.error) b.push('<div class="banner err">' + esc(state.error) + '</div>');
+    if (!DBX.connected() || !LS.get('path', '')) b.push('<div class="banner">Set up once: open <a href="#" data-open-settings>Settings</a>, connect Dropbox and choose your workbook.</div>');
+    $('#banners').innerHTML = b.join('');
+    statusIdle();
+    if (!state.model) {
+      ['#dashBody', '#budgetBody', '#savingsBody'].forEach(s => { $(s).innerHTML = '<div class="card muted">No workbook loaded yet.</div>'; });
+      ['#dashMonths', '#budgetMonths', '#savingsMonths'].forEach(s => { $(s).innerHTML = ''; });
+      $('#saveBtn').disabled = true;
+      return;
+    }
+    if (!state.month || !state.model.months.includes(state.month)) state.month = defaultMonth(state.model);
+    $('#saveBtn').disabled = false;
+    renderDash(); renderBudget(); renderSavings(); fillForm(); renderRecent();
+  }
+  function show(view) {
+    state.view = view;
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + view));
+    document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.view === view));
+    $('#title').textContent = TITLES[view];
+    window.scrollTo(0, 0);
+  }
+  let toastTimer;
+  function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3500); }
+
+  function openSettings() {
+    $('#sKey').value = DBX.appKey();
+    $('#sPath').value = LS.get('path', '');
+    $('#keyHelp').innerHTML = '<ol class="steps"><li>Open <strong>dropbox.com/developers/apps</strong> → <em>Create app</em> → <em>Scoped access</em> → <em>Full Dropbox</em>, any name.</li><li><em>Permissions</em> tab: tick <code>files.metadata.read</code>, <code>files.content.read</code>, <code>files.content.write</code> → Submit.</li><li><em>Settings</em> tab → <em>OAuth 2 Redirect URIs</em>: add <code>' + esc(REDIRECT) + '</code></li><li>Copy the <em>App key</em> (not the secret) into the box below.</li></ol>';
+    $('#connState').textContent = DBX.connected() ? 'Connected to Dropbox on this device.' : 'Not connected.';
+    $('#settings').classList.add('on');
+  }
+
+  // ---------- events ----------
+  document.addEventListener('click', e => {
+    const chip = e.target.closest('.chip[data-m]');
+    if (chip) { state.month = chip.dataset.m; render(); return; }
+    const tab = e.target.closest('nav.tabs button');
+    if (tab) { show(tab.dataset.view); return; }
+    if (e.target.closest('[data-open-settings]')) { e.preventDefault(); openSettings(); return; }
+    const res = e.target.closest('[data-path]');
+    if (res) { $('#sPath').value = res.dataset.path; $('#searchResults').innerHTML = ''; }
+  });
+  $('#settingsBtn').onclick = openSettings;
+  $('#closeSettings').onclick = () => $('#settings').classList.remove('on');
+  $('#refreshBtn').onclick = () => sync();
+  $('#syncBtn').onclick = () => sync();
+  $('#connectBtn').onclick = async () => {
+    LS.set('appKey', $('#sKey').value.trim());
+    try { await DBX.authorize(); } catch (e) { $('#connState').textContent = e.message; }
+  };
+  $('#signOutBtn').onclick = async () => {
+    try { await DBX.rpc('auth/token/revoke', null); } catch (e) { /* ignore */ }
+    LS.del('tokens'); $('#connState').textContent = 'Signed out.'; render();
+  };
+  $('#searchBtn').onclick = async () => {
+    const out = $('#searchResults');
+    out.innerHTML = '<div class="muted"><span class="spin"></span> Searching…</div>';
+    try {
+      const r = await DBX.rpc('files/search_v2', { query: $('#sSearch').value.trim() || 'xlsx', options: { file_extensions: ['xlsx'], max_results: 20, file_status: 'active' } });
+      const items = (r.matches || []).map(x => x.metadata && x.metadata.metadata).filter(x => x && x['.tag'] === 'file');
+      out.innerHTML = items.map(f => '<div class="item" style="cursor:pointer" data-path="' + esc(f.path_display) + '"><div>' + esc(f.name) + '</div><div class="muted">' + esc(f.path_display) + '</div></div>').join('') || '<div class="muted">Nothing found.</div>';
+    } catch (e) { out.innerHTML = '<div class="muted">' + esc(e.message) + '</div>'; }
+  };
+  $('#savePathBtn').onclick = () => {
+    const p = $('#sPath').value.trim();
+    if (!p) return;
+    if (p !== LS.get('path', '')) { LS.set('path', p); state.model = null; LS.del('model'); }
+    $('#settings').classList.remove('on');
+    sync();
+  };
+
+  $('#fCategory').onchange = fillLines;
+  $('#fLine').onchange = lineHint;
+  $('#fDate').onchange = lineHint;
+  $('#fOverride').onchange = lineHint;
+  $('#fAmount').addEventListener('input', e => {
+    const n = parseAmount();
+    e.target.value = n ? nf.format(n) : '';
+    lineHint();
+  });
+  $('#addForm').onsubmit = e => {
+    e.preventDefault();
+    const amount = parseAmount();
+    const entry = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      date: $('#fDate').value, category: $('#fCategory').value, line: $('#fLine').value,
+      amount, account: $('#fAccount').value, desc: $('#fDesc').value.trim(), override: $('#fOverride').value || null,
+    };
+    if (!entry.date || !entry.category || !entry.line || !(amount > 0)) { toast('Fill in amount, date, category and budget line'); return; }
+    state.pending.push(entry);
+    LS.set('pending', state.pending);
+    LS.set('lastAccount', entry.account);
+    $('#fAmount').value = ''; $('#fDesc').value = ''; $('#fOverride').value = '';
+    render();
+    toast('Saving…');
+    sync();
+  };
+  window.addEventListener('online', () => { if (state.pending.length) sync(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - LS.get('loadedAt', 0) > 5 * 60 * 1000) sync(); });
+
+  // ---------- start ----------
+  (async () => {
+    render();
+    try {
+      if (await DBX.handleRedirect()) { openSettings(); $('#connState').textContent = 'Connected. Now choose your workbook below.'; }
+    } catch (e) { state.error = e.message; render(); }
+    sync();
+  })();
+
+  // Exposed for automated tests.
+  window.__finance = { state, sync, DBX };
+})();

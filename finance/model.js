@@ -1,0 +1,254 @@
+/*
+ * Reads the finance workbook (via SheetJS) into a plain model the app renders.
+ * Sheets are located by name and columns by their header text, so moving
+ * columns or rows in Excel does not break the app.
+ */
+(function (root) {
+  'use strict';
+
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const norm = s => String(s == null ? '' : s).trim().toLowerCase().replace(/\s+/g, ' ');
+
+  /** Any month-ish cell value -> 'YYYY-MM' (or null). */
+  function monthKey(v) {
+    if (v == null || v === '') return null;
+    if (v instanceof Date) return v.getFullYear() + '-' + String(v.getMonth() + 1).padStart(2, '0');
+    if (typeof v === 'number' && v > 20000 && v < 80000) {
+      const d = new Date(Math.round((v - 25569) * 86400000));
+      return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0');
+    }
+    const m = String(v).trim().match(/^([A-Za-z]{3})[a-z]*[-\s']+(\d{2}|\d{4})$/);
+    if (m) {
+      const mi = MONTHS.findIndex(x => x.toLowerCase() === m[1].toLowerCase());
+      if (mi < 0) return null;
+      const y = m[2].length === 2 ? 2000 + +m[2] : +m[2];
+      return y + '-' + String(mi + 1).padStart(2, '0');
+    }
+    return null;
+  }
+  function monthLabel(key) {
+    const [y, m] = key.split('-');
+    return MONTHS[+m - 1] + '-' + y.slice(2);
+  }
+  /** Any date-ish cell value -> 'YYYY-MM-DD' (or null). */
+  function dayKey(v) {
+    if (v instanceof Date) return v.getFullYear() + '-' + String(v.getMonth() + 1).padStart(2, '0') + '-' + String(v.getDate()).padStart(2, '0');
+    if (typeof v === 'number' && v > 20000 && v < 80000) {
+      const d = new Date(Math.round((v - 25569) * 86400000));
+      return d.toISOString().slice(0, 10);
+    }
+    const m = String(v || '').trim().match(/^(\d{1,2})[-\s/]([A-Za-z]{3})[a-z]*[-\s/](\d{2,4})$/);
+    if (m) {
+      const mi = MONTHS.findIndex(x => x.toLowerCase() === m[2].toLowerCase());
+      const y = m[3].length === 2 ? 2000 + +m[3] : +m[3];
+      return y + '-' + String(mi + 1).padStart(2, '0') + '-' + m[1].padStart(2, '0');
+    }
+    return null;
+  }
+  const num = v => (typeof v === 'number' ? v : (v == null || v === '' || v === '-') ? 0 : (+String(v).replace(/[, ]/g, '') || 0));
+
+  function grid(XLSX, ws) {
+    if (!ws || !ws['!ref']) return [];
+    return XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: true });
+  }
+  /** Find the first row containing all of the given header labels. */
+  function findHeader(rows, labels, maxRow) {
+    const want = labels.map(norm);
+    for (let r = 0; r < Math.min(rows.length, maxRow || 60); r++) {
+      const cells = (rows[r] || []).map(norm);
+      const idx = want.map(w => cells.indexOf(w));
+      if (idx.every(i => i >= 0)) {
+        const map = {};
+        (rows[r] || []).forEach((h, c) => { if (h != null && h !== '') { const k = norm(h); if (!(k in map)) map[k] = c; } });
+        return { row: r, col: map };
+      }
+    }
+    return null;
+  }
+  function sheet(wb, name) {
+    const key = Object.keys(wb.Sheets).find(n => norm(n) === norm(name));
+    return key ? wb.Sheets[key] : null;
+  }
+
+  function parse(XLSX, wb) {
+    const model = { months: [], lines: [], actuals: [], classes: {}, categories: [], owners: [], accounts: [], savings: [], debts: [], cash: {}, warnings: [] };
+
+    // ---- Setup: category -> class, owner and account lists
+    const setup = grid(XLSX, sheet(wb, 'Setup'));
+    const sh = findHeader(setup, ['Category', 'Class']);
+    if (sh) {
+      const colList = (label) => {
+        const c = sh.col[norm(label)];
+        if (c == null) return [];
+        const out = [];
+        for (let r = sh.row + 1; r < setup.length; r++) {
+          const v = setup[r] && setup[r][c];
+          if (v != null && String(v).trim()) out.push(String(v).trim()); else if (out.length) break;
+        }
+        return out;
+      };
+      const cats = colList('Category'), cls = sh.col['class'];
+      cats.forEach((cat, i) => { model.classes[cat] = String(setup[sh.row + 1 + i][cls] || '').trim(); });
+      model.categories = cats;
+      model.owners = colList('Owners');
+      model.accounts = colList('Channels');
+    } else model.warnings.push('Setup tab not recognised');
+
+    // ---- Budget Plan
+    const bp = grid(XLSX, sheet(wb, 'Budget Plan'));
+    const bh = findHeader(bp, ['Category', 'Budget Line']);
+    if (!bh) throw new Error('Could not find the Budget Plan header (Category / Budget Line)');
+    const monthCols = [];
+    (bp[bh.row] || []).forEach((h, c) => { const k = monthKey(h); if (k) monthCols.push({ key: k, c }); });
+    model.months = monthCols.map(m => m.key);
+    for (let r = bh.row + 1; r < bp.length; r++) {
+      const row = bp[r] || [];
+      const cat = row[bh.col['category']], line = row[bh.col['budget line']];
+      if (!cat || !line) continue;
+      const plan = {};
+      monthCols.forEach(m => { plan[m.key] = num(row[m.c]); });
+      model.lines.push({
+        category: String(cat).trim(), line: String(line).trim(),
+        owner: bh.col['owner'] != null ? (row[bh.col['owner']] || '') : '',
+        channel: bh.col['channel'] != null ? (row[bh.col['channel']] || '') : '',
+        plan,
+      });
+    }
+    model.lines.forEach(l => { if (!model.categories.includes(l.category)) model.categories.push(l.category); });
+
+    // ---- Actuals Log
+    const alWs = sheet(wb, 'Actuals Log');
+    const al = grid(XLSX, alWs);
+    const ah = findHeader(al, ['Date', 'Category', 'Budget Line']);
+    if (!ah) throw new Error('Could not find the Actuals Log header (Date / Category / Budget Line)');
+    const range = XLSX.utils.decode_range(alWs['!ref']);
+    const col = label => {
+      const c = Object.keys(ah.col).find(k => k === norm(label) || k.startsWith(norm(label)));
+      return c != null ? ah.col[c] : null;
+    };
+    const C = {
+      date: col('Date'), category: col('Category'), line: col('Budget Line'), amount: col('Amount'),
+      account: col('Account'), desc: col('Description'), month: col('Budget month'), owner: col('Owner'),
+      check: col('Check'), override: col('Budget month override'),
+    };
+    let lastRow = ah.row;
+    for (let r = ah.row + 1; r < al.length; r++) {
+      const row = al[r] || [];
+      const d = dayKey(row[C.date]);
+      if (!d && !row[C.amount]) continue;
+      lastRow = r;
+      const override = C.override != null ? monthKey(row[C.override]) : null;
+      const cached = C.month != null ? monthKey(row[C.month]) : null;
+      model.actuals.push({
+        excelRow: r + range.s.r + 1,
+        date: d, category: String(row[C.category] || '').trim(), line: String(row[C.line] || '').trim(),
+        amount: num(row[C.amount]), account: row[C.account] || '', desc: row[C.desc] || '',
+        owner: C.owner != null ? (row[C.owner] || '') : '', check: C.check != null ? (row[C.check] || '') : '',
+        override, month: override || cached || (d ? d.slice(0, 7) : null),
+      });
+    }
+    // Excel row/col letters for writing
+    const L = c => (c == null ? null : XLSX.utils.encode_col(c + range.s.c));
+    model.actualsSheet = {
+      name: Object.keys(wb.Sheets).find(n => norm(n) === 'actuals log'),
+      nextRow: lastRow + range.s.r + 2,
+      cols: { date: L(C.date), category: L(C.category), line: L(C.line), amount: L(C.amount), account: L(C.account), desc: L(C.desc), month: L(C.month), owner: L(C.owner), override: L(C.override) },
+    };
+    const used = {};
+    model.actuals.forEach(a => { if (a.account) used[a.account] = (used[a.account] || 0) + 1; });
+    const accts = Object.keys(used).sort((a, b) => used[b] - used[a]);
+    model.accounts.forEach(a => { if (!accts.includes(a)) accts.push(a); });
+    model.accounts = accts;
+
+    // ---- Month-by-row tables (Savings, Income & Cash Flow): label in col 0..2, months in header row
+    function monthTable(name) {
+      const g = grid(XLSX, sheet(wb, name));
+      let hr = -1, cols = [];
+      for (let r = 0; r < Math.min(g.length, 30) && hr < 0; r++) {
+        const ks = (g[r] || []).map((v, c) => ({ k: monthKey(v), c })).filter(x => x.k);
+        if (ks.length >= 3) { hr = r; cols = ks; }
+      }
+      return { g, hr, cols };
+    }
+    function rowValues(t, r) {
+      const out = {};
+      t.cols.forEach(m => { out[m.k] = num((t.g[r] || [])[m.c]); });
+      return out;
+    }
+    function labelOf(row) {
+      for (let c = 0; c < 4; c++) if (row && typeof row[c] === 'string' && row[c].trim()) return row[c].trim();
+      return '';
+    }
+
+    const sv = monthTable('Savings');
+    if (sv.hr >= 0) {
+      let inSummary = false;
+      for (let r = sv.hr + 1; r < sv.g.length; r++) {
+        const label = labelOf(sv.g[r]);
+        if (/^savings summary/i.test(label)) { inSummary = true; continue; }
+        if (!inSummary) continue;
+        if (/^\d+\.\s+/.test(label)) model.savings.push({ name: label.replace(/^\d+\.\s+/, ''), held: (sv.g[r] || [])[sv.cols[0].c - 1] || '', values: rowValues(sv, r) });
+        else if (/^total savings/i.test(label)) { model.savingsTotal = rowValues(sv, r); break; }
+      }
+    }
+
+    const inc = monthTable('Income & Cash Flow');
+    if (inc.hr >= 0) {
+      for (let r = inc.hr + 1; r < inc.g.length; r++) {
+        const label = norm(labelOf(inc.g[r]));
+        if (label === 'total funds available' && !model.cash.available) model.cash.available = rowValues(inc, r);
+        else if (label === 'closing balance (plan)' && !model.cash.closingPlan) model.cash.closingPlan = rowValues(inc, r);
+        else if (label === 'closing balance (actual)' && !model.cash.closingActual) model.cash.closingActual = rowValues(inc, r);
+      }
+    }
+
+    // ---- Debt Tracker
+    const dt = grid(XLSX, sheet(wb, 'Debt Tracker'));
+    const dh = findHeader(dt, ['Lender', 'Balance owed']);
+    if (dh) {
+      const first = Object.keys(dh.col).find(k => k.startsWith('budget line'));
+      for (let r = dh.row + 1; r < dt.length; r++) {
+        const row = dt[r] || [];
+        const name = row[dh.col[first]];
+        if (!name || /^gap after|^ksa bank/i.test(String(name))) break;
+        model.debts.push({ name: String(name), lender: row[dh.col['lender']] || '', owed: num(row[dh.col['balance owed']]), remaining: num(row[dh.col['remaining']]), notes: dh.col['notes'] != null ? (row[dh.col['notes']] || '') : '' });
+      }
+    }
+    return model;
+  }
+
+  /** Plan vs actual for one month: totals, by category, by line. */
+  function summarise(model, month) {
+    const cats = {};
+    const lineKey = (c, l) => c + '\u0000' + l;
+    const lines = {};
+    for (const l of model.lines) {
+      const p = l.plan[month] || 0;
+      const k = lineKey(l.category, l.line);
+      lines[k] = lines[k] || { category: l.category, line: l.line, plan: 0, actual: 0 };
+      lines[k].plan += p;
+    }
+    for (const a of model.actuals) {
+      if (a.month !== month) continue;
+      const k = lineKey(a.category, a.line);
+      lines[k] = lines[k] || { category: a.category, line: a.line, plan: 0, actual: 0, unplanned: true };
+      lines[k].actual += a.amount;
+    }
+    for (const k in lines) {
+      const l = lines[k];
+      if (!l.plan && !l.actual) continue;
+      const c = cats[l.category] = cats[l.category] || { category: l.category, cls: model.classes[l.category] || '', plan: 0, actual: 0, lines: [] };
+      c.plan += l.plan; c.actual += l.actual; c.lines.push(l);
+    }
+    const list = Object.values(cats).sort((a, b) => b.plan - a.plan || b.actual - a.actual);
+    list.forEach(c => c.lines.sort((a, b) => b.plan - a.plan || b.actual - a.actual));
+    const classes = {};
+    list.forEach(c => { const k = c.cls || 'Other'; classes[k] = classes[k] || { cls: k, plan: 0, actual: 0 }; classes[k].plan += c.plan; classes[k].actual += c.actual; });
+    const plan = list.reduce((s, c) => s + c.plan, 0), actual = list.reduce((s, c) => s + c.actual, 0);
+    return { month, plan, actual, categories: list, classes: Object.values(classes).sort((a, b) => b.plan - a.plan) };
+  }
+
+  const api = { parse, summarise, monthKey, monthLabel, dayKey };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.FinanceModel = api;
+})(typeof self !== 'undefined' ? self : this);
