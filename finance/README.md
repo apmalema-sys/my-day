@@ -14,6 +14,11 @@ An installable web app for logging daily actuals into the finance workbook in Dr
 - **Quick add.** The Add tab shows your most-used budget lines of the last 90 days; one tap fills category, line and account.
 - **Budget periods.** The Budget tab switches between a single month and the workbook's report periods (stub, Q1–Q4, H1, H2, FY).
 - **Reminder.** The Dashboard shows a note when nothing has been logged since before yesterday. *Nothing spent* hides it for the day.
+- **Month-end forecast.** For the current month: projected spend if every line ends at its plan (or what is already spent, if more), projected closing balance, planned items still to pay and the day-to-day budget left per day.
+- **Plan or real.** Month chips with a green dot have logged spending. The Dashboard shows whether spending, income and balances are entered, or says the month is still a plan.
+- **Category trends.** Open a category on the Budget tab to see plan vs actual for every month.
+- **Home Construction project.** Spent vs the whole plan, by line, against what was planned by now, plus the next stage payments.
+- **Search and filters.** Search entries by line, payee, account, date or amount; filter by this month, last month, spending or income. Shows the total of the matches.
 - **Safe saves.** Each save uploads only if the file is unchanged since it was read. If it changed, the app re-reads it and tries again, so it never overwrites your edits.
 - **Offline.** If Dropbox can't be reached, entries wait on the device and sync automatically when you're back online.
 - **Live figures.** Dashboard and Budget figures are computed live from *Budget Plan* and *Actuals Log*. Funds available, closing balance and savings balances are read from the workbook as Excel last calculated them.

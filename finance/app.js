@@ -318,7 +318,8 @@
   // ---------- rendering ----------
   function monthChips(el) {
     const m = state.model;
-    el.innerHTML = m.months.map(k => '<button class="chip' + (k === state.month ? ' on' : '') + '" role="tab" aria-selected="' + (k === state.month) + '" data-m="' + k + '">' + FM.monthLabel(k) + '</button>').join('');
+    const has = new Set(effective().actuals.map(a => a.month));
+    el.innerHTML = m.months.map(k => '<button class="chip' + (k === state.month ? ' on' : '') + (has.has(k) ? ' has' : '') + '" title="' + (has.has(k) ? 'Has logged spending' : 'Planned figures only') + '" role="tab" aria-selected="' + (k === state.month) + '" data-m="' + k + '">' + FM.monthLabel(k) + '</button>').join('');
     const on = el.querySelector('.on');
     if (on) requestAnimationFrame(() => { // centre the chosen month sideways only; never scroll the page
       const r = on.getBoundingClientRect(), b = el.getBoundingClientRect();
@@ -354,10 +355,12 @@
       ['Closing balance (plan)', fmt(closing || 0), 'cash at month end'],
       cashTile(m, mon),
     ];
-    let h = reminderHtml(m);
+    let h = (mon === todayISO().slice(0, 7) ? reminderHtml(m) : '') + statusHtml(m, mon);
     h += '<div class="tiles" style="margin-top:12px">' + tiles.map(t => '<div class="tile"><div class="k">' + t[0] + '</div><div class="v">' + t[1] + '</div><div class="d">' + t[2] + '</div></div>').join('') + '</div>';
     h += '<div class="card"><h2>Plan used</h2><div class="row"><span>' + fmt(s.actual) + ' of ' + fmt(s.plan) + '</span><span class="n">' + pct(s.actual, s.plan) + '</span></div>' + meter(s.actual, s.plan, pace, true) + '<div class="muted">Bar = spend vs plan · tick = share of month elapsed</div></div>';
 
+    h += forecastHtml(m, mon, s, closing);
+    h += homeHtml(m, mon);
     h += '<div class="card"><h2>Spend by category</h2>';
     h += s.categories.map(c => '<div class="item"><div class="row"><span class="lbl">' + esc(c.category) + '<small>' + esc(c.cls) + '</small></span><span class="n">' + fmt(c.actual) + ' <span class="muted">/ ' + fmt(c.plan) + '</span></span></div>' + meter(c.actual, c.plan, pace) + statusTag(c.actual, c.plan, pace) + '</div>').join('') || '<div class="muted">No plan for this month.</div>';
     h += '</div>';
@@ -374,6 +377,92 @@
     }
     h += '<p class="muted">Plan and actual are computed live from Budget Plan and Actuals Log. Funds and closing balance are read from the workbook as last calculated in Excel.</p>';
     $('#dashBody').innerHTML = h;
+  }
+
+  /** Is this month real or still a plan? Spending, income and balances each have their own status. */
+  function monthStatus(m, mon) {
+    const spend = m.actuals.filter(a => a.month === mon);
+    const inc = (m.incomeLog ? m.incomeLog.entries.filter(e => e.month === mon).length : 0);
+    const incInput = (m.inputs || []).find(i => i.key === 'inc:actual');
+    const incomeOk = inc > 0 || !!(incInput && incInput.values[mon]);
+    const balOk = (m.inputs || []).some(i => i.group === 'balances' && i.values[mon]);
+    return { spend: spend.length, incomeOk, inc, balOk };
+  }
+  function statusHtml(m, mon) {
+    const st = monthStatus(m, mon), cur = todayISO().slice(0, 7);
+    if (!st.spend && !st.incomeOk && !st.balOk) {
+      return '<div class="banner plan"><strong>' + FM.monthLabel(mon) + ' is a plan.</strong> ' + (mon > cur ? 'Nothing has happened yet, so every figure below is the planned one.' : 'Nothing is logged for this month, so every figure below is the planned one.') + '</div>';
+    }
+    const pill = (ok, yes, no) => '<span class="pill ' + (ok ? 'ok' : 'no') + '">' + (ok ? '&#10003; ' + yes : '&#9675; ' + no) + '</span>';
+    return '<div class="pills">' + pill(st.spend, st.spend + ' spending entries', 'no spending logged') + pill(st.incomeOk, 'income logged', 'income still planned') + pill(st.balOk, 'balances entered', 'no balances') + '</div>';
+  }
+
+  /** Where the current month will end if every planned item is still paid. */
+  function forecastHtml(m, mon, s, closingPlan) {
+    const pace = elapsedShare(mon);
+    if (!(pace > 0 && pace < 1) || !s.plan) return '';
+    const d = new Date(), daysIn = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(), daysLeft = daysIn - d.getDate() + 1;
+    let projected = 0, flexLeft = 0; const unpaid = [];
+    s.categories.forEach(c => c.lines.forEach(l => {
+      projected += Math.max(l.actual, l.plan);
+      if (l.plan > 0 && !l.actual) unpaid.push(l);
+      else if (l.actual < l.plan) flexLeft += l.plan - l.actual;
+    }));
+    unpaid.sort((a, b) => b.plan - a.plan);
+    const unpaidSum = unpaid.reduce((t, l) => t + l.plan, 0), over = projected - s.plan;
+    let h = '<div class="card"><h2>Month-end forecast</h2>';
+    h += '<div class="row"><span>Projected spend</span><strong class="n">' + fmt(projected) + '</strong></div>';
+    h += '<div class="row muted"><span>vs plan ' + fmt(s.plan) + '</span><span class="n ' + (over > 0 ? 'neg' : 'pos') + '">' + (over > 0 ? 'over by ' + fmt(over) : 'on plan') + '</span></div>';
+    if (closingPlan != null && closingPlan !== 0) {
+      const proj = closingPlan - Math.max(0, over);
+      h += '<div class="item" style="margin-top:8px"><div class="row"><span>Projected closing balance</span><strong class="n ' + (proj < 0 ? 'neg' : '') + '">' + fmt(proj) + '</strong></div><div class="row muted"><span>plan ' + fmt(closingPlan) + '</span><span>' + (over > 0 ? 'less the overspend' : '') + '</span></div></div>';
+    }
+    h += '<div class="item"><div class="row"><span>Still to pay <span class="muted">(' + unpaid.length + ' planned items)</span></span><span class="n">' + fmt(unpaidSum) + '</span></div>' +
+      unpaid.slice(0, 5).map(l => '<div class="row muted"><span>' + esc(l.line) + '</span><span class="n">' + fmt(l.plan) + '</span></div>').join('') + (unpaid.length > 5 ? '<div class="muted">+ ' + (unpaid.length - 5) + ' more</div>' : '') + '</div>';
+    h += '<div class="item"><div class="row"><span>Day-to-day budget left</span><span class="n">' + fmt(flexLeft) + '</span></div><div class="row muted"><span>' + daysLeft + ' days left</span><span class="n">≈ ' + fmt(Math.floor(flexLeft / daysLeft)) + ' a day</span></div></div>';
+    h += '<div class="muted" style="margin-top:6px">Assumes each line ends at its plan, or at what you have already spent if that is more.</div></div>';
+    return h;
+  }
+
+  /** Progress of the house build: spent vs the whole plan, by line, with the next planned payments. */
+  function homeHtml(m, mon) {
+    const cat = m.categories.find(c => /construct/i.test(c));
+    if (!cat) return '';
+    const lines = m.lines.filter(l => l.category === cat);
+    const total = lines.reduce((t, l) => t + m.months.reduce((u, k) => u + (l.plan[k] || 0), 0), 0);
+    if (!total) return '';
+    const cur = todayISO().slice(0, 7);
+    const toDate = lines.reduce((t, l) => t + m.months.filter(k => k <= cur).reduce((u, k) => u + (l.plan[k] || 0), 0), 0);
+    const acts = m.actuals.filter(a => a.category === cat);
+    const spent = acts.reduce((t, a) => t + a.amount, 0);
+    const byLine = lines.map(l => ({ line: l.line, plan: m.months.reduce((u, k) => u + (l.plan[k] || 0), 0), spent: acts.filter(a => a.line === l.line).reduce((t, a) => t + a.amount, 0) }));
+    const next = [];
+    m.months.filter(k => k > cur).forEach(k => lines.forEach(l => { if ((l.plan[k] || 0) >= 1000000) next.push({ k, line: l.line, v: l.plan[k] }); }));
+    const gap = spent - toDate;
+    let h = '<div class="card"><h2>' + esc(cat) + ' project</h2>';
+    h += '<div class="row"><span>' + fmt(spent) + ' <span class="muted">of ' + fmt(total) + '</span></span><span class="n">' + pct(spent, total) + '</span></div>' + meter(spent, total, toDate / total);
+    h += '<div class="row muted"><span>Planned by now ' + fmt(toDate) + '</span><span class="n ' + (gap > 0 ? 'neg' : '') + '">' + (gap === 0 ? 'on plan' : gap > 0 ? fmt(gap) + ' ahead of plan' : fmt(-gap) + ' behind plan') + '</span></div>';
+    h += byLine.map(l => '<div class="item"><div class="row"><span>' + esc(l.line) + '</span><span class="n">' + fmt(l.spent) + ' <span class="muted">/ ' + fmt(l.plan) + '</span></span></div>' + meter(l.spent, l.plan) + '</div>').join('');
+    if (next.length) h += '<div class="item"><div class="muted" style="margin-bottom:4px">Next stage payments</div>' + next.slice(0, 4).map(n => '<div class="row"><span>' + FM.monthLabel(n.k) + ' · ' + esc(n.line) + '</span><span class="n">' + fmt(n.v) + '</span></div>').join('') + '</div>';
+    h += '<div class="muted" style="margin-top:6px">Whole plan ' + FM.monthLabel(m.months[0]) + '–' + FM.monthLabel(m.months[m.months.length - 1]) + '. Tick = share planned to be spent by now.</div></div>';
+    return h;
+  }
+
+  /** Small plan-vs-actual chart for one category across every month in the workbook. */
+  function trendHtml(m, cat, sel) {
+    const selSet = new Set(Array.isArray(sel) ? sel : [sel]), cur = todayISO().slice(0, 7);
+    const rows = m.months.map(k => ({
+      k, plan: m.lines.filter(l => l.category === cat).reduce((t, l) => t + (l.plan[k] || 0), 0),
+      act: m.actuals.filter(a => a.category === cat && a.month === k).reduce((t, a) => t + a.amount, 0),
+      real: k <= cur,
+    }));
+    const max = Math.max(1, ...rows.map(r => Math.max(r.plan, r.act)));
+    const done = rows.filter(r => r.real && (r.act || r.plan));
+    const avgA = done.length ? done.reduce((t, r) => t + r.act, 0) / done.length : 0, avgP = done.length ? done.reduce((t, r) => t + r.plan, 0) / done.length : 0;
+    const bars = rows.map(r => '<div class="tcol' + (selSet.has(r.k) ? ' sel' : '') + '" title="' + FM.monthLabel(r.k) + ': plan ' + fmt(r.plan) + (r.real ? ', actual ' + fmt(r.act) : '') + '"><i class="p" style="height:' + (r.plan / max * 100).toFixed(1) + '%"></i>' + (r.real ? '<i class="a' + (r.act > r.plan ? ' over' : '') + '" style="height:' + (r.act / max * 100).toFixed(1) + '%"></i>' : '') + '</div>').join('');
+    const axis = rows.map(r => '<span' + (selSet.has(r.k) ? ' class="sel"' : '') + '>' + FM.monthLabel(r.k).slice(0, 1) + '</span>').join('');
+    return '<div class="trend"><div class="tbars">' + bars + '</div><div class="taxis">' + axis + '</div>' +
+      '<div class="row muted" style="font-size:12px"><span><i class="lg p"></i>plan <i class="lg a"></i>actual</span><span>' + (done.length ? 'avg ' + fmt(Math.round(avgA)) + ' vs plan ' + fmt(Math.round(avgP)) + ' a month' : 'no months yet') + '</span></div></div>';
   }
 
   /** "Nothing logged" nudge: shown when no spending was entered yesterday or today. */
@@ -434,7 +523,7 @@
     let h = '<div class="card"><div class="row"><strong>Total ' + label + '</strong><span class="n">' + fmt(s.actual) + ' <span class="muted">/ ' + fmt(s.plan) + '</span></span></div>' + meter(s.actual, s.plan, pace, true) + '<div class="row muted"><span>Remaining</span><span class="n ' + (s.plan - s.actual < 0 ? 'neg' : '') + '">' + fmt(s.plan - s.actual) + '</span></div></div>';
     h += s.categories.map(c => {
       const lines = c.lines.map(l => '<div class="item"><div class="row"><span>' + esc(l.line) + '</span><span class="n">' + fmt(l.actual) + ' <span class="muted">/ ' + fmt(l.plan) + '</span></span></div>' + meter(l.actual, l.plan, pace) + '<div class="row"><span>' + statusTag(l.actual, l.plan, pace) + '</span><span class="muted n">' + (l.plan - l.actual < 0 ? 'over by ' + fmt(l.actual - l.plan) : fmt(l.plan - l.actual) + ' left') + '</span></div></div>').join('');
-      return '<details class="card"><summary><div class="row"><span class="lbl"><strong>' + esc(c.category) + '</strong><small>' + esc(c.cls) + ' · ' + c.lines.length + (c.lines.length === 1 ? ' line' : ' lines') + '</small></span><span class="n">' + fmt(c.actual) + ' <span class="muted">/ ' + fmt(c.plan) + '</span></span></div>' + meter(c.actual, c.plan, pace) + statusTag(c.actual, c.plan, pace) + '</summary><div class="lines">' + lines + '</div></details>';
+      return '<details class="card"><summary><div class="row"><span class="lbl"><strong>' + esc(c.category) + '</strong><small>' + esc(c.cls) + ' · ' + c.lines.length + (c.lines.length === 1 ? ' line' : ' lines') + '</small></span><span class="n">' + fmt(c.actual) + ' <span class="muted">/ ' + fmt(c.plan) + '</span></span></div>' + meter(c.actual, c.plan, pace) + statusTag(c.actual, c.plan, pace) + '</summary>' + trendHtml(m, c.category, mon) + '<div class="lines">' + lines + '</div></details>';
     }).join('');
     $('#budgetBody').innerHTML = h;
   }
@@ -646,8 +735,28 @@
     const pend = state.pending.slice().reverse();
     $('#pendingCard').hidden = !pend.length;
     $('#pendingList').innerHTML = pend.map(p => entryHtml(p, true)).join('');
-    const recent = effective().actuals.filter(a => !a.pending).sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.excelRow - a.excelRow).slice(0, 15);
-    $('#recentList').innerHTML = recent.map(a => entryHtml(a, false)).join('') || '<div class="muted">No entries yet.</div>';
+    const e = effective(), q = (state.rq || '').trim().toLowerCase(), f = state.rf || 'all';
+    $('#recentFilters').querySelectorAll('[data-rf]').forEach(b => b.classList.toggle('on', b.dataset.rf === f));
+    let list = [];
+    if (f !== 'income') list = list.concat(e.actuals.filter(a => !a.pending));
+    if (f === 'income' || ((f === 'all' || f === 'month' || f === 'last') && (q || f !== 'all'))) list = list.concat(e.incomeLog ? e.incomeLog.entries.filter(x => !x.pending) : []);
+    const cur = todayISO().slice(0, 7), dt = new Date(); dt.setDate(1); dt.setMonth(dt.getMonth() - 1);
+    const last = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0');
+    if (f === 'month') list = list.filter(a => a.month === cur);
+    if (f === 'last') list = list.filter(a => a.month === last);
+    if (q) {
+      const words = q.split(/\s+/);
+      list = list.filter(a => {
+        const hay = [a.line, a.category, a.desc, a.account, a.type, a.source, a.date, a.date && new Date(a.date + 'T00:00').toLocaleDateString([], { day: 'numeric', month: 'short' }), String(a.amount), fmt(a.amount)].join(' ').toLowerCase();
+        return words.every(w => hay.includes(w));
+      });
+    }
+    list.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.excelRow || 0) - (a.excelRow || 0));
+    const filtered = q || f !== 'all', shown = list.slice(0, filtered ? 100 : 15);
+    const spendSum = list.filter(a => a.line !== undefined).reduce((t, a) => t + a.amount, 0), incSum = list.filter(a => a.line === undefined).reduce((t, a) => t + a.amount, 0);
+    $('#recentTitle').textContent = filtered ? 'Entries' : 'Recent entries';
+    $('#recentSum').innerHTML = filtered ? list.length + (list.length === 1 ? ' match' : ' matches') + (spendSum ? ' · spent <strong>' + fmt(spendSum) + '</strong>' : '') + (incSum ? ' · income <strong class="pos">' + fmt(incSum) + '</strong>' : '') + (list.length > shown.length ? ' · showing ' + shown.length : '') : 'Tap an entry to change or delete it.';
+    $('#recentList').innerHTML = shown.map(a => entryHtml(a, false)).join('') || '<div class="muted" style="padding:10px 0">' + (filtered ? 'Nothing matches.' : 'No entries yet.') + '</div>';
   }
   function editAttr(a, pending) {
     if (pending) return a.id ? ' data-edit="p:' + a.id + '" role="button" tabindex="0"' : '';
@@ -804,6 +913,8 @@
     const go = e.target.closest('[data-goto]');
     if (go) { show(go.dataset.goto); return; }
     if (e.target.closest('[data-remind-ack]')) { LS.set('remindAck', todayISO()); render(); return; }
+    const rf = e.target.closest('[data-rf]');
+    if (rf) { state.rf = rf.dataset.rf; renderRecent(); return; }
     const tab = e.target.closest('nav.tabs button');
     if (tab) { show(tab.dataset.view); return; }
     if (e.target.closest('[data-open-settings]')) { e.preventDefault(); openSettings(); return; }
@@ -814,6 +925,7 @@
   $('#closeSettings').onclick = () => $('#settings').classList.remove('on');
   $('#refreshBtn').onclick = () => sync();
   $('#syncBtn').onclick = () => sync();
+  $('#recentSearch').addEventListener('input', e => { state.rq = e.target.value; renderRecent(); });
   $('#connectBtn').onclick = async () => {
     LS.set('appKey', $('#sKey').value.trim());
     const useCode = DBX.standalone() || $('#useCode').checked;

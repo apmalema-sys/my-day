@@ -121,6 +121,26 @@
   .sheet .panel { background: var(--bg); width: 100%; max-width: 760px; max-height: 92vh; max-height: 92dvh; overflow: auto; overscroll-behavior: contain; border-radius: 16px 16px 0 0; padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); }
   .sheet .panel > .row:first-child { position: sticky; top: -16px; z-index: 2; background: var(--bg); margin: -16px -16px 0; padding: 14px 16px 10px; align-items: center; }
   .btnrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; } .btnrow > button { margin: 0; width: 100%; }
+  .chip.has:not(.on)::after { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 3px; background: var(--good); margin-left: 6px; vertical-align: 2px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+  .pill { font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: 10px; }
+  .pill.ok { color: var(--goodText); background: color-mix(in srgb, var(--good) 13%, var(--card)); }
+  .pill.no { color: var(--ink2); background: var(--card); border: 1px dashed var(--line); }
+  .banner.plan { background: var(--card); border: 1px dashed var(--ink3); }
+  .trend { margin: 10px 0 4px; padding: 10px 0 4px; border-top: 1px solid var(--line); }
+  .tbars { display: flex; align-items: flex-end; gap: 3px; height: 56px; }
+  .tcol { flex: 1; height: 100%; position: relative; border-radius: 3px; }
+  .tcol.sel { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+  .tcol i { position: absolute; bottom: 0; border-radius: 3px 3px 0 0; min-height: 1px; }
+  .tcol i.p { left: 0; right: 0; background: var(--track); }
+  .tcol i.a { left: 22%; right: 22%; background: var(--accent); }
+  .tcol i.a.over { background: var(--crit); }
+  .taxis { display: flex; gap: 3px; font-size: 10px; color: var(--ink3); margin: 3px 0 4px; }
+  .taxis span { flex: 1; text-align: center; } .taxis span.sel { color: var(--accent); font-weight: 700; }
+  i.lg { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin: 0 3px 0 6px; vertical-align: -1px; } i.lg.p { background: var(--track); margin-left: 0; } i.lg.a { background: var(--accent); }
+  .search { position: relative; margin: 2px 0 0; }
+  .search svg { position: absolute; left: 11px; top: 50%; width: 17px; height: 17px; transform: translateY(-50%); color: var(--ink3); pointer-events: none; }
+  .search input { padding-left: 36px; font-size: 16px; border-radius: 12px; }
   ol.steps { padding-left: 20px; font-size: 14px; } ol.steps li { margin: 6px 0; }
   code { background: var(--chip); padding: 1px 5px; border-radius: 5px; font-size: 13px; word-break: break-all; }
   .bars { display: flex; align-items: flex-end; gap: 4px; height: 90px; margin-top: 8px; }
@@ -188,7 +208,9 @@
     </div>
     <div class="card">
       <h2 id="recentTitle">Recent entries</h2>
-      <div class="muted" style="margin:-4px 0 4px">Tap an entry to change or delete it.</div>
+      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="recentSearch" type="search" placeholder="Search line, payee, account, amount…" autocomplete="off" enterkeyhint="search"></div>
+      <div class="chips" id="recentFilters"><button type="button" class="chip on" data-rf="all">All</button><button type="button" class="chip" data-rf="month">This month</button><button type="button" class="chip" data-rf="last">Last month</button><button type="button" class="chip" data-rf="spend">Spending</button><button type="button" class="chip" data-rf="income">Income</button></div>
+      <div class="muted" id="recentSum" style="margin:6px 0 2px">Tap an entry to change or delete it.</div>
       <div id="recentList"></div>
     </div>
   </section>
@@ -281,10 +303,10 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="vendor/xlsx.full.min.js?v=10"></script>
-<script src="vendor/jszip.min.js?v=10"></script>
-<script src="model.js?v=10"></script>
-<script src="xlsx-write.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="vendor/xlsx.full.min.js?v=11"></script>
+<script src="vendor/jszip.min.js?v=11"></script>
+<script src="model.js?v=11"></script>
+<script src="xlsx-write.js?v=11"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
