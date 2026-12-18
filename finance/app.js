@@ -343,7 +343,15 @@
     const ph = inp.add ? '+ amount' : 'new value';
     return '<div class="item"><div class="row"><label for="in-' + esc(inp.key) + '" style="margin:0;color:var(--ink);font-size:15px">' + esc(inp.label) + '</label><span class="n">' + fmt(cur) + (pend ? ' <span class="muted">(waiting)</span>' : '') + '</span></div>' +
       (locked ? '<div class="muted">Calculated by a formula in Excel for ' + FM.monthLabel(mon) + '.</div>'
-        : '<input id="in-' + esc(inp.key) + '" class="num" data-key="' + esc(inp.key) + '" inputmode="decimal" placeholder="' + ph + '" style="margin-top:6px">') + '</div>';
+        : '<input id="in-' + esc(inp.key) + '" class="num" data-key="' + esc(inp.key) + '" inputmode="decimal" placeholder="' + ph + '" style="margin-top:6px">') + inflowHint(inp, mon) + '</div>';
+  }
+  /** The workbook uses actual inflows INSTEAD of the plan once anything is entered, so explain that and offer the plan figure. */
+  function inflowHint(inp, mon) {
+    if (inp.key !== 'inc:actual' || inp.locked[mon]) return '';
+    const plan = state.model.cash.inflowsPlan && state.model.cash.inflowsPlan[mon];
+    if (!plan) return '';
+    return '<div class="hint">Enter the month\'s <strong>total</strong> received (salary + loan + other). Once this has a value, Excel uses it instead of the planned inflows of <strong>' + fmt(plan) + '</strong>.' +
+      (inp.values[mon] ? '' : '<div style="margin-top:6px"><button type="button" class="secondary" data-fill="' + plan + '" data-for="in-inc:actual">Fill with plan (' + fmt(plan) + ')</button></div>') + '</div>';
   }
   function renderCash() {
     const m = effective(), mon = state.month, inputs = m.inputs || [];
@@ -389,13 +397,22 @@
     const mon = state.month, inputs = state.model.inputs || [];
     const replace = form.querySelector('[data-replace]') && form.querySelector('[data-replace]').checked;
     const items = [];
+    let cancelled = false;
     form.querySelectorAll('input.num').forEach(el => {
       const v = parseNum(el.value);
       if (v == null) return;
       const inp = inputs.find(i => i.key === el.dataset.key);
       if (!inp) return;
-      items.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: 'input', key: inp.key, label: inp.label, month: mon, value: v, mode: inp.add && !replace ? 'add' : 'set' });
+      const mode = el.dataset.mode === 'set' ? 'set' : (inp.add && !replace ? 'add' : 'set');
+      if (inp.key === 'inc:actual') {
+        const plan = state.model.cash.inflowsPlan && state.model.cash.inflowsPlan[mon];
+        const cur = effective().inputs.find(i => i.key === inp.key).values[mon] || 0;
+        const total = mode === 'add' ? cur + v : v;
+        if (plan && !cur && total < plan * 0.9 && !confirm('This is the first income recorded for ' + FM.monthLabel(mon) + '.\n\nExcel will treat ' + nf.format(total) + ' as the month\'s TOTAL inflows (salary + loan + other) instead of the planned ' + nf.format(plan) + ', so the actual closing balance will drop.\n\nSave anyway?')) { cancelled = true; return; }
+      }
+      items.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: 'input', key: inp.key, label: inp.label, month: mon, value: v, mode });
     });
+    if (cancelled) return;
     if (!items.length) { toast('Type at least one amount'); return; }
     state.pending.push(...items);
     LS.set('pending', state.pending);
@@ -529,9 +546,16 @@
     sync();
   };
 
+  $('#cashBody').addEventListener('click', e => {
+    const b = e.target.closest('[data-fill]');
+    if (!b) return;
+    const el = document.getElementById(b.dataset.for);
+    el.value = nf.format(+b.dataset.fill); el.dataset.mode = 'set'; el.focus();
+  });
   $('#cashBody').addEventListener('submit', e => { e.preventDefault(); submitCash(e.target); });
   $('#cashBody').addEventListener('input', e => {
     if (!e.target.classList.contains('num')) return;
+    if (e.inputType) delete e.target.dataset.mode;
     const raw = e.target.value, neg = raw.trim().startsWith('-'), n = parseNum(raw.replace('-', ''));
     e.target.value = n == null ? (neg ? '-' : '') : (neg ? '-' : '') + nf.format(Math.floor(n)) + (/\.\d*$/.test(raw) ? raw.slice(raw.indexOf('.')) : '');
   });

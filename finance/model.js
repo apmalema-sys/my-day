@@ -201,6 +201,7 @@
         else if (label.startsWith('actual new inflows received')) addInput(incT, 'Income & Cash Flow', r, { key: 'inc:actual', group: 'income', label: 'Income received (actual)', add: true });
         else if (label.startsWith('other income')) addInput(incT, 'Income & Cash Flow', r, { key: 'inc:other', group: 'income', label: 'Other income (plan)' });
         else if (label.startsWith('loan inflow')) addInput(incT, 'Income & Cash Flow', r, { key: 'inc:loan', group: 'income', label: 'Loan inflow (plan)' });
+        else if (label === 'new inflows' && !model.cash.inflowsPlan) model.cash.inflowsPlan = rowValues(incT, r);
         else if (label.startsWith('cash at month end')) model.cash.monthEnd = rowValues(incT, r);
         else if (label === 'unexplained difference') model.cash.diff = rowValues(incT, r);
       }
