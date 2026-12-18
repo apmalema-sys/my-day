@@ -1,16 +1,15 @@
 {
-  "date": "2026-12-17",
-  "topic": "Frontline Supervision Training Pack",
-  "title": "Frontline Supervision Training Pack",
-  "body": "When a supervisor changes a dig, dump or machine location without calling Dispatch, the variance never reaches the Dispatch Diary or the 0800 meeting record. Management sees an unexplained loss, and the shift gets blamed for hours nobody can account for.",
+  "date": "2026-12-18",
+  "topic": "Geotechnical Risk Register",
+  "title": "Geotechnical Risk Register",
+  "body": "Almost every hazard on the ADW register is a rockfall or slope failure, and the cost shows up in production as well as safety. On 23-24 Nov the Stage 4D access closure for a geotechnical hazard parked EX-247 and EX-263 for about 12,456 BCM / 33,631 t of estimated loss.",
   "keyPoints": [
-    "Don't dispatch from the pit. Call Dispatch before changing dig or dump locations, relocating a shovel or pulling a machine.",
-    "Operator non-compliance runs in order: detect, escalate, act now, record in the MER for the 0800 meeting, then escalate to the Pit Superintendent.",
-    "Operators code every delay in the fleet system in real time. Missed arrivals and first-bucket exceptions push time into the wrong cycle segment and under-report spot time.",
-    "Pack targets (M&M examples, not ADW standards): payload 92 t minimum, load time 2.2 min, spot 30 s, shift change 30 min, windrows 2 m on ramps and 1.5 m in pit and at dumps.",
-    "On the SIC sheets, 10 is good, 6-8 is fair (fix this shift) and 0-4 is poor (act and report). Scores of 5 and 9 have no band. Shift target is 90% or better.",
-    "The pack contradicts itself on truck spotting angle (45° vs 60°) and in-pit windrow height. Confirm which one the ADW traffic standard uses before quoting either."
+    "The no-go exclusion zone is the main control on nearly every high-ranked hazard. Keep a standoff from the wall, and never park or stop a vehicle along the ramp or under a wall.",
+    "Stage 5 above Stage 4 is the live rule (HZ-ADW-039). Mine out the edge fully before Stage 4 works, never run both at once, and inspect after every blast.",
+    "The register is behind the field. The weekly hazard maps carry IDs (032 to 040) that were never scored in the register, so read the current map first and the spreadsheet second.",
+    "HZ009 to HZ012 are process gaps, not wall problems: not enough geotech input into daily mining, no post-scaling assessment, no final-wall sign-off, and blast design that ignores geotech.",
+    "Berms and scaling are operations jobs. Catchment berms and overspill mine-out need equipment allocated against the plan, or the hazard stays open."
   ],
-  "apply": "Watch loader standby and the shift-change gap at the loading face. If a machine moves or sits idle, check that Dispatch has it logged with a reason, because that is where unreported losses start.",
-  "generatedAt": "2026-12-17T05:28:37"
+  "apply": "Check the Stage 5 crest above the Stage 4 loading faces and the overspill at the Switchback 1 and 3 walls: if the edge isn't mined out, nobody works below it.",
+  "generatedAt": "2026-12-18T06:05:07"
 }
