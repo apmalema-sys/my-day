@@ -1,15 +1,16 @@
 {
-  "date": "2026-12-18",
-  "topic": "Geotechnical Risk Register",
-  "title": "Geotechnical Risk Register",
-  "body": "Almost every hazard on the ADW register is a rockfall or slope failure, and the cost shows up in production as well as safety. On 23-24 Nov the Stage 4D access closure for a geotechnical hazard parked EX-247 and EX-263 for about 12,456 BCM / 33,631 t of estimated loss.",
+  "date": "2026-12-19",
+  "topic": "Grade Control (Block-by-Block Plan vs Actual)",
+  "title": "Grade Control (Block-by-Block Plan vs Actual)",
+  "body": "When nobody watches the block balances, the fleet burns through waste faces while the ore faces sit unopened. At ADW that meant five straight zero-ore days in June because 735-178-1 (8,485 t SHG target) was never drilled, blasted or opened, and the crusher blend leaned on stockpile.",
   "keyPoints": [
-    "The no-go exclusion zone is the main control on nearly every high-ranked hazard. Keep a standoff from the wall, and never park or stop a vehicle along the ramp or under a wall.",
-    "Stage 5 above Stage 4 is the live rule (HZ-ADW-039). Mine out the edge fully before Stage 4 works, never run both at once, and inspect after every blast.",
-    "The register is behind the field. The weekly hazard maps carry IDs (032 to 040) that were never scored in the register, so read the current map first and the spreadsheet second.",
-    "HZ009 to HZ012 are process gaps, not wall problems: not enough geotech input into daily mining, no post-scaling assessment, no final-wall sign-off, and blast design that ignores geotech.",
-    "Berms and scaling are operations jobs. Catchment berms and overspill mine-out need equipment allocated against the plan, or the hazard stays open."
+    "Read the Balance row first, not Total Mined. It tells you what is left against the block model in one number.",
+    "A closed block with a positive ore balance means gold left behind. 770-160-177-1 closed 1,138 t short on SHG, and SHG is the most expensive miss on the sheet.",
+    "Repeated negative waste balances (890-625-1 over by 7,647 t, 890-625-2 by 14,361 t) point to a block model under-calling waste. One is noise, a run of them is a model problem.",
+    "Closed versus open blocks show the mining sequence. If no ore block is open and loadable, the excavators can only dig waste, whatever the plan says.",
+    "Cut-off grade is now 0.35 g/t, not 0.5. Any template or dispatch instruction still on 0.5 misclassifies material.",
+    "Dig plans quote tons, not BCM. The 870-B501 \"9,945\" is tons."
   ],
-  "apply": "Check the Stage 5 crest above the Stage 4 loading faces and the overspill at the Switchback 1 and 3 walls: if the edge isn't mined out, nobody works below it.",
-  "generatedAt": "2026-12-18T06:30:42"
+  "apply": "Check which ore block is open for each excavator at the start of shift, and how many shifts of SHG or HG balance remain on it. If the next ore block has not been blasted and opened, raise it before the face runs dry.",
+  "generatedAt": "2026-12-19T05:35:56"
 }
