@@ -10,8 +10,14 @@
   const norm = s => String(s == null ? '' : s).trim().toLowerCase().replace(/\s+/g, ' ');
 
   /** Any month-ish cell value -> 'YYYY-MM' (or null). */
+  /** SheetJS builds dates in local time with a historical-offset error of up to a few minutes (e.g. 1 Dec
+   *  00:00 becomes 30 Nov 23:59:08 in UTC+3). Workbook dates have no time part, so snap to the nearest midnight. */
+  function snap(v) {
+    return new Date(v.getFullYear(), v.getMonth(), v.getDate() + (v.getHours() >= 12 ? 1 : 0));
+  }
   function monthKey(v) {
     if (v == null || v === '') return null;
+    if (v instanceof Date) v = snap(v);
     if (v instanceof Date) return v.getFullYear() + '-' + String(v.getMonth() + 1).padStart(2, '0');
     if (typeof v === 'number' && v > 20000 && v < 80000) {
       const d = new Date(Math.round((v - 25569) * 86400000));
@@ -32,6 +38,7 @@
   }
   /** Any date-ish cell value -> 'YYYY-MM-DD' (or null). */
   function dayKey(v) {
+    if (v instanceof Date) v = snap(v);
     if (v instanceof Date) return v.getFullYear() + '-' + String(v.getMonth() + 1).padStart(2, '0') + '-' + String(v.getDate()).padStart(2, '0');
     if (typeof v === 'number' && v > 20000 && v < 80000) {
       const d = new Date(Math.round((v - 25569) * 86400000));
