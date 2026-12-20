@@ -1,16 +1,15 @@
 {
-  "date": "2026-12-19",
-  "topic": "Grade Control (Block-by-Block Plan vs Actual)",
-  "title": "Grade Control (Block-by-Block Plan vs Actual)",
-  "body": "When nobody watches the block balances, the fleet burns through waste faces while the ore faces sit unopened. At ADW that meant five straight zero-ore days in June because 735-178-1 (8,485 t SHG target) was never drilled, blasted or opened, and the crusher blend leaned on stockpile.",
+  "date": "2026-12-20",
+  "topic": "Internal Audit and Corrective-Action Closeout",
+  "title": "Internal Audit and Corrective-Action Closeout",
+  "body": "A finding marked closed without proof can still be live on site. In the Phase 1 audit, the closure memo said all nine were closed while the working action report still showed three open: the diesel-area electrical fix, the emergency stop switch and pedestrian signage. You had to confirm them on 14 July.",
   "keyPoints": [
-    "Read the Balance row first, not Total Mined. It tells you what is left against the block model in one number.",
-    "A closed block with a positive ore balance means gold left behind. 770-160-177-1 closed 1,138 t short on SHG, and SHG is the most expensive miss on the sheet.",
-    "Repeated negative waste balances (890-625-1 over by 7,647 t, 890-625-2 by 14,361 t) point to a block model under-calling waste. One is noise, a run of them is a model problem.",
-    "Closed versus open blocks show the mining sequence. If no ore block is open and loadable, the excavators can only dig waste, whatever the plan says.",
-    "Cut-off grade is now 0.35 g/t, not 0.5. Any template or dispatch instruction still on 0.5 misclassifies material.",
-    "Dig plans quote tons, not BCM. The 870-B501 \"9,945\" is tons."
+    "Run every finding through four stages: checklist, corrective action report, step-by-step action guide, signed closure report.",
+    "Give each finding one named owner and a due date. All nine Phase 1 deviations sat with you as HOD.",
+    "Close on evidence only: before and after photos, signed inspection logs, toolbox talk attendance sheets.",
+    "Update the working action report the same day the job is done, so it matches the closure report.",
+    "Closing a finding fixes that instance. Delineation, berm height and signage keep coming back in monthly inspections, so keep checking them."
   ],
-  "apply": "Check which ore block is open for each excavator at the start of shift, and how many shifts of SHG or HG balance remain on it. If the next ore block has not been blasted and opened, raise it before the face runs dry.",
-  "generatedAt": "2026-12-19T05:35:56"
+  "apply": "On your first ramp and tipping area drive, check that delineators stand no more than 50 m apart on the safety berms, and log any gap with a photo, an owner from the accountability matrix and a date.",
+  "generatedAt": "2026-12-20T05:27:28"
 }
