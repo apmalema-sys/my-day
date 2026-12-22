@@ -1,15 +1,16 @@
 {
-  "date": "2026-12-21",
-  "topic": "July 2026 mining forecast",
-  "title": "July 2026 mining forecast",
-  "body": "A monthly forecast can show a fleet as available while part of it has no dig assignment. In the July 2026 plan, EX-247 was forecast at 84.2% availability and given no production work for the first 14 days.",
+  "date": "2026-12-22",
+  "topic": "High Walls",
+  "title": "High Walls",
+  "body": "A wall that fails over a working bench kills whoever is under it, and at ADW the exposure is constant: Stage 4 has already shown a 200 mm crack opening on an active bench, and block 511's wall closed off access mid-shift. Skip an inspection after a blast and you find the problem with a truck or a person in it.",
   "keyPoints": [
-    "Check availability and utilization unit by unit. EX-263 was planned at 83.1% availability but only 19.4% utilization (swing only).",
-    "Price every idle machine in volume. The KB estimate for EX-247 was 300-400 BCM (810-1,080 t) per shift not dug.",
-    "Know your named diggers for week one. July opened with EX-262 out for undercarriage replacement, leaving EX-123, EX-340, EX-253 and the rental EX-1200 to carry production.",
-    "Look for stacked services. EX-340's service and DR-303's 3-day service fell in the same early-July window.",
-    "Test the plan against day 1. DT-345, DT-71 and DT-72 each lost 24 hours to breakdown on June 25, none of it forecast. The source gives no truck rate, so that loss is not converted to BCM."
+    "10 m exclusion zone from the edge of every high and low wall. Nobody enters without the Foreman's or Supervisor's authorization.",
+    "The Foreman or Supervisor inspects and declares the wall safe before work starts, after every blast, and after every weather event. Look from inside the pit and from the crest. A wall that looks fine from one angle can still carry a slip.",
+    "Clear all loose material within 5 m of any bench edge. If the excavator can't reach it from above or below, declare the area below hazardous and barricade it.",
+    "Machines work at 90 degrees to the face so they can retreat fast. Operators stay in the cab near a designated danger area.",
+    "If an operator is unsure about the wall, they don't enter and they tell the shift official. Suspend or restrict to daylight under full supervision when you see slips, dykes, frozen material on the pre-split lines, or a previous collapse area.",
+    "Supervisors record any scaling done in the shift report. No record means no proof it happened."
   ],
-  "apply": "Before the shift starts, check today's plan for any available excavator with no face, and decide whether it digs, swings or goes to the workshop.",
-  "generatedAt": "2026-12-21T05:27:44"
+  "apply": "Check the walls above any bench that blasted overnight: ask for the post-blast inspection sign-off before you let a machine in, and look for machines parked square-on to the face.",
+  "generatedAt": "2026-12-22T05:27:45"
 }
