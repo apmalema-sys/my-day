@@ -39,6 +39,9 @@ function vibe(p){if(navigator.vibrate)navigator.vibrate(p);}
 function currentShift(){const h=new Date().getHours();return h>=6&&h<18?"Day":"Night";}
 
 const ICONS={
+  timer:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 2.5h5M12 2.5V6"/>',
+  focus:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+  shovel:'<path d="M3 19h18M5 19v-4h7v4M8 15V9l8-4 3 5-4 2M16 5l-1 7"/>',
   today:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   dash:'<path d="M3 20h18M7 20v-9M12 20V4M17 20v-7"/>',
   inspect:'<path d="m9 11 3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>',
@@ -177,7 +180,9 @@ const ROUTES={
   today:{title:"Today",tab:"today"},
   dash:{title:"Dashboard",tab:"dash",subs:["production","fleet","planning","safety"]},
   inspect:{title:"Inspection",tab:"inspect",subs:["ops","lsr"]},
-  log:{title:"Field log",tab:"log",subs:["events","cycles"]},
+  log:{title:"Field log",tab:"log",subs:["events","cycles","loading"]},
+  timer:{title:"Cycle stopwatch",tab:"log",back:"log",subs:["haul","load"]},
+  focus:{title:"Focus timer",tab:"more",back:"more"},
   more:{title:"More",tab:"more"},
   handover:{title:"Shift handover",tab:"more",back:"more"},
   lesson:{title:"Daily lesson",tab:"more",back:"more"},
@@ -210,9 +215,10 @@ function route(){
   $$(".view").forEach(s=>s.classList.toggle("active",s.id==="view-"+cur.view));
   $$(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===r.tab));
   const back=$("#back-btn");back.hidden=!r.back;$("#sync-chip").hidden=!["today","dash","more"].includes(cur.view);
+  if(!["timer","focus"].includes(cur.view))wakeOff();
   if(r.back){
     const deep=(cur.view==="knowledge"||cur.view==="lesson")&&cur.sub;
-    back.onclick=()=>go(deep?cur.view:r.back);
+    back.onclick=()=>go(deep?cur.view:cur.view==="timer"?(cur.sub==="load"?"log/loading":"log/cycles"):r.back);
   }
   renderView();
   if(changed)window.scrollTo(0,0);
@@ -278,13 +284,21 @@ RENDER.today=function(){
   if(live.length){
     h+=`<div class="sect"><h2>Live now</h2><a href="#log/events">Events log</a></div>`+live.map(ev=>eventCardHTML(ev)).join("");
   }
+  /* timers still running */
+  const run=[];
+  if(sw)run.push(["#timer/haul","timer","Haul cycle running",(sw.holdAt?"On hold · ":"Timing · ")+PHASES[sw.phase][1]+([studyCfg.exc,studyCfg.dt].filter(Boolean).length?" · "+esc([studyCfg.exc,studyCfg.dt].filter(Boolean).join(" → ")):"")]);
+  if(ld)run.push(["#timer/load","shovel","Loading study running",ld.trucks.length+" truck"+(ld.trucks.length===1?"":"s")+" timed"+(studyCfg.exc?" · "+esc(studyCfg.exc):"")]);
+  if(fr)run.push(["#focus","focus",(fr.kind==="break"?"Break":"Focus")+(fr.endAt?"":" · paused")+" — <span data-focus-left>"+mmss(frLeft(Date.now())+999)+"</span>",esc(fr.label||"Focus session")]);
+  if(run.length)h+=`<div class="sect"><h2>Running</h2></div><div class="list">`+run.map(r=>`<a class="row" href="${r[0]}"><span class="ic">${icon(r[1])}</span><div class="bd"><div class="t">${r[2]}</div><div class="d">${r[3]}</div></div><span class="chev">${icon("right")}</span></a>`).join("")+`</div>`;
   /* quick actions */
   const ip=inspProgress(INSPECT_SECTIONS);
   h+=`<div class="sect"><h2>Quick actions</h2></div><div class="quick">
     <button class="qa" data-qa="event"><span class="ic">${icon("bolt")}</span>Log event</button>
-    <button class="qa" data-qa="cycle"><span class="ic">${icon("cycle")}</span>Time a cycle</button>
+    <a class="qa" href="#timer/haul"><span class="ic">${icon("timer")}</span>Time a cycle</a>
+    <a class="qa" href="#timer/load"><span class="ic">${icon("shovel")}</span>Loading study</a>
     <a class="qa" href="#inspect/ops"><span class="ic">${icon("inspect")}</span>Inspect<small>${ip.answered}/${ip.total}</small></a>
     <a class="qa" href="#handover"><span class="ic">${icon("swap")}</span>Handover</a>
+    <a class="qa" href="#focus"><span class="ic">${icon("focus")}</span>Focus</a>
   </div>`;
   /* follow-ups from the daily compile */
   const fups=(ins&&ins.followUps)||[];
@@ -307,7 +321,7 @@ RENDER.today=function(){
   </div>`;
   if(ins&&ins.date&&ins.date<addDays(todayStr(),-1))h+=`<p class="note c">Dashboard data is from ${esc(fmtDay(ins.date))} — the daily compile hasn't published since.</p>`;
   el.innerHTML=h;
-  $$("[data-qa]",el).forEach(b=>b.addEventListener("click",()=>{if(b.dataset.qa==="event")openLogSheet();else openCycleSheet();}));
+  $$("[data-qa]",el).forEach(b=>b.addEventListener("click",()=>{openLogSheet();}));
 };
 
 /* ---------- LESSON ---------- */
@@ -391,6 +405,8 @@ RENDER.more=function(){
   const feed=(n,d)=>`<div class="kv"><span class="k">${n}</span><span class="v" style="font-weight:600">${d?esc(String(d).slice(0,16).replace("T"," ")):"not loaded"}</span></div>`;
   el.innerHTML=`<div class="list">
       ${link("#handover","swap","Shift handover","Write and send the "+esc(ho.shift.toLowerCase())+" shift handover")}
+      ${link("#focus","focus","Focus timer",fr?"Session running":"Pomodoro and deep-work sessions")}
+      ${link("#timer/haul","timer","Cycle stopwatch","Haul cycle and excavator loading study")}
       ${link("#lesson","book","Daily lesson",esc(l.topic||l.title||""))}
       ${link("#knowledge","library","Knowledge",nk?nk+" MSHEM and training articles":"MSHEM and training articles")}
       ${link("#history","history","Inspection history",hist.length?hist.length+" filed inspection"+(hist.length===1?"":"s"):"Filed inspections appear here")}
@@ -405,7 +421,7 @@ RENDER.more=function(){
     <div class="sect"><h2>Data on this device</h2></div>
     <div class="card"><div class="btn-row"><button class="btn alt" id="bk-export">Export backup</button><button class="btn alt" id="bk-import">Restore backup</button></div>
       <input type="file" id="bk-file" accept="application/json,.json" hidden />
-      <p class="note">Inspections, events, cycles and handovers live only in this browser. Export a backup before changing phones or clearing Safari data.</p></div>
+      <p class="note">Inspections, events, cycles, loading studies, focus sessions and handovers live only in this browser. Export a backup before changing phones or clearing Safari data.</p></div>
     <div class="sect"><h2>Data feeds</h2><a href="#" id="feeds-refresh">Refresh now</a></div>
     <div class="card">${feed("Daily insights",DATA.insights&&DATA.insights.generatedAt)}${feed("Weekly planning",DATA.planning&&DATA.planning.generatedAt)}${feed("Daily lesson",DATA.lesson&&DATA.lesson.generatedAt)}${feed("Knowledge base",DATA.knowledge&&DATA.knowledge.generatedAt)}
       <div class="kv"><span class="k">Last checked</span><span class="v" style="font-weight:600">${lastSync?esc(new Date(lastSync).toLocaleString("en-AU",{dateStyle:"medium",timeStyle:"short"})):"never"}</span></div></div>
