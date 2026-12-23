@@ -1,16 +1,15 @@
 {
-  "date": "2026-12-22",
-  "topic": "High Walls",
-  "title": "High Walls",
-  "body": "A wall that fails over a working bench kills whoever is under it, and at ADW the exposure is constant: Stage 4 has already shown a 200 mm crack opening on an active bench, and block 511's wall closed off access mid-shift. Skip an inspection after a blast and you find the problem with a truck or a person in it.",
+  "date": "2026-12-23",
+  "topic": "Hot-Season Hydraulic Fault Pattern",
+  "title": "Hot-Season Hydraulic Fault Pattern",
+  "body": "Between 6 and 21 June, five excavators and a borrowed grader logged hydraulic faults, and EX-263 alone ran through seven different fault descriptions in fourteen days. Each repair fixed the symptom in front of the mechanic, so the machine kept coming back down and the face lost its loading unit.",
   "keyPoints": [
-    "10 m exclusion zone from the edge of every high and low wall. Nobody enters without the Foreman's or Supervisor's authorization.",
-    "The Foreman or Supervisor inspects and declares the wall safe before work starts, after every blast, and after every weather event. Look from inside the pit and from the crest. A wall that looks fine from one angle can still carry a slip.",
-    "Clear all loose material within 5 m of any bench edge. If the excavator can't reach it from above or below, declare the area below hazardous and barricade it.",
-    "Machines work at 90 degrees to the face so they can retreat fast. Operators stay in the cab near a designated danger area.",
-    "If an operator is unsure about the wall, they don't enter and they tell the shift official. Suspend or restrict to daylight under full supervision when you see slips, dykes, frozen material on the pre-split lines, or a previous collapse area.",
-    "Supervisors record any scaling done in the shift report. No record means no proof it happened."
+    "A run of different hydraulic faults on one machine (temperature, leak, slow stick, relief valve) points to a system problem, not seven separate defects. EX-263 never held a repair for more than one clean production day.",
+    "Heat is the working hypothesis, not a confirmed cause. There is no hot-season baseline from earlier years, and nobody has logged a fleet-wide check of hydraulic oil temperature or cooler condition.",
+    "Do not lump faults together. EX-123's root fault was a slew ring failure, which is mechanical. Its hydraulic leak entries may be secondary, so check the diagnosis before calling it part of the pattern.",
+    "Dust-blocked cooler fins make the heat problem worse. Blow coolers out with air, not water, because water clogs the fins with dust.",
+    "A repeat fault inside 24 hours of a recovery should trigger a strip-down of the pump, cooler and circuit. Another symptom repair will not fix it."
   ],
-  "apply": "Check the walls above any bench that blasted overnight: ask for the post-blast inspection sign-off before you let a machine in, and look for machines parked square-on to the face.",
-  "generatedAt": "2026-12-22T05:27:45"
+  "apply": "Ask the workshop which excavators have logged a second hydraulic fault within a day or two of a return to service. Winter or not, that unit needs a circuit check rather than another patch.",
+  "generatedAt": "2026-12-23T05:27:49"
 }
