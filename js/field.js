@@ -309,7 +309,7 @@ function cycleCardHTML(c){
   const route=[c.block?"Block "+esc(c.block):"",c.dump?"Dump "+esc(c.dump):""].filter(Boolean).join(" → ");
   return `<div class="ev"><div class="ev-top"><span class="unit">${[c.exc,c.dt].filter(Boolean).map(esc).join(" → ")||"—"}</span><button class="icon-btn" style="width:32px;height:32px;margin:-6px -8px -6px 0" data-cyc-del="${c.id}" aria-label="Delete cycle">✕</button></div>
     ${route?`<div class="ev-meta" style="margin-top:-2px">${route}</div>`:""}
-    <div class="cyc-metrics"><div><b>${r.total.toFixed(1)}</b><span>min cycle</span></div><div><b>${r.loadT>0?r.trucks:"—"}</b><span>trucks</span></div>${c.passes?`<div><b>${c.passes}</b><span>passes</span></div>`:""}${c.dist?`<div><b>${fmtInt(c.dist)}</b><span>m haul</span></div>`:""}</div>
+    <div class="cyc-metrics"><div><b>${r.total.toFixed(1)}</b><span>min cycle</span></div><div><b>${r.loadT>0?r.trucks:"—"}</b><span>trucks</span></div>${c.passes?`<div><b>${c.passes}</b><span>passes</span></div>`:""}${c.dist?`<div><b>${fmtInt(c.dist)}</b><span>m haul</span></div>`:""}${c.wait?`<div><b>${c.wait}</b><span>min held</span></div>`:""}</div>
     ${parts.length?`<div class="split">${parts.map(p=>`<i class="p${p[2]}" style="flex:${p[1]}"></i>`).join("")}</div><div class="split-key">${parts.map(p=>`<span><i class="p${p[2]}"></i>${p[0]} ${+p[1].toFixed(2)}</span>`).join("")}</div>`:""}
   </div>`;
 }
@@ -323,38 +323,15 @@ function cycleReport(day){
     md+=`## ${i+1}. ${c.exc||"—"}${c.dt?" → "+c.dt:""}\n`;
     md+=`**Block:** ${c.block||"—"}  **Dump:** ${c.dump||"—"}${c.dist?`  **Haul:** ${c.dist} m`:""}${c.passes?`  **Passes:** ${c.passes}`:""}\n`;
     md+=`**Cycle components (min):** Spot ${c.spot||0} · Load ${c.load||0} · Haul ${c.haul||0} · Tip ${c.tip||0} · Return ${c.ret||0}\n`;
+    if(c.wait)md+=`**Held (queue / delay, excluded from cycle):** ${c.wait} min\n`;
     md+=`**Total cycle:** ${r.total.toFixed(1)} min  ·  **Loading time:** ${r.loadT.toFixed(1)} min  ·  **Trucks needed:** ${r.loadT>0?r.trucks:"—"}\n\n`;
   });
   md+=`---\n## Summary\n- Cycles logged: ${list.length}\n- Average cycle time: ${(sumTotal/list.length).toFixed(1)} min\n- Average trucks needed: ${nT?Math.round(sumTrucks/nT):"—"}\n\n_Trucks needed = ceil(total cycle ÷ loading time), loading time = spot + load._\n\n_Sign-off: ${SUPER_NAME} — ${SUPER_ROLE}_\n`;
   return md;
 }
 
-/* ---- stopwatch: tap through Spot → Load → Haul → Tip → Return instead of typing minutes ---- */
-let sw=load(LS_SW,null); // {t0, phase, laps:[min…]} — timestamps, so it survives the app being backgrounded
-function saveSw(){if(sw)save(LS_SW,sw);else localStorage.removeItem(LS_SW);}
-function swClock(ms){ms=Math.max(0,ms);const s=Math.floor(ms/1000);return pad2(Math.floor(s/60))+":"+pad2(s%60)+"."+Math.floor(ms%1000/100);}
-function renderSw(){
-  const el=$("#sw"),steps=i=>`<div class="sw-steps">${PHASES.map((p,j)=>`<span class="${sw&&j<sw.phase?"done":sw&&j===sw.phase?"cur":""}">${p[1]}</span>`).join("")}</div>`;
-  if(!sw){el.innerHTML=`<div class="sw-phase">Stopwatch</div><div class="sw-clock" id="sw-clock">00:00.0</div>${steps()}<button class="btn" id="sw-start">Start — truck arrives to spot</button>`;
-    $("#sw-start").onclick=()=>{sw={t0:Date.now(),phase:0,laps:[]};saveSw();PHASES.forEach(p=>{$("#cy-"+p[0]).value="";});updateCyclePreview();renderSw();vibe(15);};return;}
-  const last=sw.phase===PHASES.length-1;
-  el.innerHTML=`<div class="sw-phase">Timing · ${PHASES[sw.phase][1]}</div><div class="sw-clock" id="sw-clock">${swClock(Date.now()-sw.t0)}</div>${steps()}
-    <div class="btn-row">${sw.phase===1?`<button class="btn alt" id="sw-bucket" style="flex:0 0 auto">＋ Bucket${cyNum("cy-passes")?" ("+cyNum("cy-passes")+")":""}</button>`:""}<button class="btn" id="sw-next">${last?"Finish cycle":"Next · "+PHASES[sw.phase+1][1]}</button></div>
-    <button class="linkbtn" id="sw-reset" style="margin-top:8px">Reset stopwatch</button>`;
-  $("#sw-next").onclick=()=>{
-    const now=Date.now(),min=Math.round((now-sw.t0)/600)/100;
-    $("#cy-"+PHASES[sw.phase][0]).value=min;sw.laps.push(min);sw.phase++;sw.t0=now;
-    if(sw.phase>=PHASES.length){sw=null;toast("Cycle timed — check the details and save");vibe([10,30,10]);}else vibe(12);
-    saveSw();updateCyclePreview();renderSw();
-  };
-  const bk=$("#sw-bucket");if(bk)bk.onclick=()=>{$("#cy-passes").value=cyNum("cy-passes")+1;vibe(8);renderSw();};
-  $("#sw-reset").onclick=()=>{sw=null;saveSw();renderSw();};
-}
 const CY_FIELDS=["cy-exc","cy-dt","cy-block","cy-dump","cy-dist","cy-passes","cy-spot","cy-load","cy-haul","cy-tip","cy-ret"];
-function openCycleSheet(){
-  if(sw)sw.laps.forEach((m,i)=>{$("#cy-"+PHASES[i][0]).value=m;}); // a cycle is mid-timing: keep what's captured
-  updateCyclePreview();renderSw();openSheet("sheet-cyc");
-}
+function openCycleSheet(){updateCyclePreview();openSheet("sheet-cyc");}
 function updateCyclePreview(){
   const r=cycleCalc({spot:cyNum("cy-spot"),load:cyNum("cy-load"),haul:cyNum("cy-haul"),tip:cyNum("cy-tip"),ret:cyNum("cy-ret")});
   $("#cy-preview").textContent=r.total>0?`Total cycle: ${r.total.toFixed(1)} min · Trucks needed: ${r.loadT>0?r.trucks:"—"}`:"Total cycle: — · Trucks needed: —";
@@ -364,23 +341,30 @@ $("#cy-save").addEventListener("click",()=>{
   const c={id:Date.now(),date:todayStr(),exc:$("#cy-exc").value.trim(),dt:$("#cy-dt").value.trim(),block:$("#cy-block").value.trim(),dump:$("#cy-dump").value.trim(),
     dist:cyNum("cy-dist"),passes:cyNum("cy-passes"),spot:cyNum("cy-spot"),load:cyNum("cy-load"),haul:cyNum("cy-haul"),tip:cyNum("cy-tip"),ret:cyNum("cy-ret")};
   if(cycleCalc(c).total<=0){toast("Enter at least one cycle time");return;}
-  cycles.push(c);saveCycles();sw=null;saveSw();
+  cycles.push(c);saveCycles();
   ["cy-dt","cy-dist","cy-passes","cy-spot","cy-load","cy-haul","cy-tip","cy-ret"].forEach(id=>{$("#"+id).value="";}); // keep excavator, block and dump for the next truck
   closeSheets();logDay=todayStr();renderView();vibe(15);toast("Cycle logged");
 });
 
 /* ---- log view ---- */
-EYEBROW.log=()=>cur.sub==="cycles"?"Cycle times · trucks needed":"Breakdowns & delays";
+EYEBROW.log=()=>cur.sub==="cycles"?"Cycle times · trucks needed":cur.sub==="loading"?"Excavator loading studies":"Breakdowns & delays";
 RENDER.log=function(){
-  const isCyc=cur.sub==="cycles",today=todayStr();
-  $("#log-seg").innerHTML=segHTML([["events","Events","#log/events"],["cycles","Cycles","#log/cycles"]],cur.sub);
+  const isCyc=cur.sub==="cycles",isLd=cur.sub==="loading",today=todayStr();
+  $("#log-seg").innerHTML=segHTML([["events","Events","#log/events"],["cycles","Cycles","#log/cycles"],["loading","Loading","#log/loading"]],cur.sub);
   $("#log-daynav").innerHTML=`<button class="icon-btn" id="dn-prev" aria-label="Previous day">${icon("left")}</button><div class="dn-l" style="text-align:center">${logDay===today?"Today":logDay===addDays(today,-1)?"Yesterday":esc(fmtDay(logDay,{weekday:"long"}))}<small>${esc(fmtDay(logDay,{day:"numeric",month:"long",year:"numeric"}))}</small></div><button class="icon-btn" id="dn-next" aria-label="Next day"${logDay>=today?" disabled":""}>${icon("right")}</button>`;
   $("#dn-prev").onclick=()=>{logDay=addDays(logDay,-1);RENDER.log();};
   $("#dn-next").onclick=()=>{if(logDay<today){logDay=addDays(logDay,1);RENDER.log();}};
   const el=$("#log-content"),fab=$("#fab");
   let h="";
-  if(isCyc){
+  if(isLd){
+    const list=loadStudies.filter(x=>x.date===logDay),all=list.reduce((a,x)=>a.concat(x.trucks),[]);
+    const st=loadStats({trucks:all});
+    h+=`<div class="tiles three"><div class="tile"><div class="l">Trucks</div><div class="v">${all.length}</div></div><div class="tile"><div class="l">Avg load</div><div class="v">${secFmt(st.load)}</div></div><div class="tile"><div class="l">Exchange</div><div class="v">${secFmt(st.exch)}</div></div></div>`;
+    if(ld&&logDay===today)h+=`<a class="card" href="#timer/load" style="display:block"><div class="rowline"><span><b>Study in progress</b> — ${ld.trucks.length} truck${ld.trucks.length===1?"":"s"} timed</span><b style="color:var(--accent)">Resume</b></div></a>`;
+    h+=list.length?list.slice().reverse().map(loadStudyCardHTML).join(""):emptyHTML("cycle","No loading studies",logDay===today?"Tap <b style=\"display:inline\">Time loading</b> and stand where you can see the bucket.":"Nothing was logged on this day.");
+  }else if(isCyc){
     const list=cycles.filter(c=>c.date===logDay);
+    if(sw&&logDay===today)h+=`<a class="card" href="#timer/haul" style="display:block"><div class="rowline"><span><b>Cycle in progress</b> — ${PHASES[sw.phase][1]}</span><b style="color:var(--accent)">Resume</b></div></a>`;
     let sumT=0,sumK=0,nK=0;list.forEach(c=>{const r=cycleCalc(c);sumT+=r.total;if(r.loadT>0){sumK+=r.trucks;nK++;}});
     h+=`<div class="tiles three"><div class="tile"><div class="l">Cycles</div><div class="v">${list.length}</div></div><div class="tile"><div class="l">Avg min</div><div class="v">${list.length?(sumT/list.length).toFixed(1):"—"}</div></div><div class="tile"><div class="l">Avg trucks</div><div class="v">${nK?Math.round(sumK/nK):"—"}</div></div></div>`;
     h+=list.length?list.slice().reverse().map(cycleCardHTML).join(""):emptyHTML("cycle","No cycles logged",logDay===today?"Tap <b style=\"display:inline\">Time a cycle</b> and follow a truck round.":"Nothing was logged on this day.");
@@ -390,12 +374,19 @@ RENDER.log=function(){
     h+=`<div class="tiles three" id="ev-totals">${evTotalsHTML(list)}</div>`;
     h+=list.length?list.slice().sort((a,b)=>(!a.stopIso)===(!b.stopIso)?new Date(b.startIso)-new Date(a.startIso):a.stopIso?1:-1).map(eventCardHTML).join(""):emptyHTML("bolt","No events logged",logDay===today?"Log a breakdown or delay and the timer starts.":"Nothing was logged on this day.");
   }
-  h+=`<div class="actions"><button class="btn" id="log-share">${isCyc?"Send cycle log to CoWork":"Send report to CoWork"}</button><button class="btn alt" id="log-copy">${isCyc?"Copy cycle log":"Copy report"}</button></div>`;
+  h+=`<div class="actions"><button class="btn" id="log-share">${isLd?"Send loading study to CoWork":isCyc?"Send cycle log to CoWork":"Send report to CoWork"}</button><button class="btn alt" id="log-copy">${isLd?"Copy loading study":isCyc?"Copy cycle log":"Copy report"}</button>${isCyc?`<button class="btn ghost" id="log-manual">Enter a cycle by hand</button>`:""}</div>`;
   el.innerHTML=h;
-  fab.hidden=false;fab.innerHTML=icon("plus")+(isCyc?"Time a cycle":"Log event");
-  fab.onclick=()=>{if(isCyc)openCycleSheet();else openLogSheet();};
-  $("#log-copy").onclick=()=>copyText(isCyc?cycleReport(logDay):evlogReport(logDay),isCyc?"Cycle log copied":"Report copied");
-  $("#log-share").onclick=()=>shareReport((isCyc?"[Cycle Log] ":"[Events Log] ")+logDay,isCyc?cycleReport(logDay):evlogReport(logDay));
+  fab.hidden=false;fab.innerHTML=icon(isLd||isCyc?"timer":"plus")+(isLd?"Time loading":isCyc?"Time a cycle":"Log event");
+  fab.onclick=()=>{if(isLd)go("timer/load");else if(isCyc)go("timer/haul");else openLogSheet();};
+  const rep=()=>isLd?loadReport(logDay):isCyc?cycleReport(logDay):evlogReport(logDay);
+  $("#log-copy").onclick=()=>copyText(rep(),isLd?"Loading study copied":isCyc?"Cycle log copied":"Report copied");
+  $("#log-share").onclick=()=>shareReport((isLd?"[Loading Study] ":isCyc?"[Cycle Log] ":"[Events Log] ")+logDay,rep());
+  const mb=$("#log-manual");if(mb)mb.onclick=openCycleSheet;
+  $$("[data-ld-del]",el).forEach(b=>b.addEventListener("click",()=>{
+    const i=loadStudies.findIndex(x=>x.id===Number(b.dataset.ldDel));if(i<0)return;
+    const gone=loadStudies.splice(i,1)[0];saveLoadStudies();RENDER.log();vibe(10);
+    toast("Loading study removed","Undo",()=>{loadStudies.splice(i,0,gone);saveLoadStudies();renderView();});
+  }));
   $$("[data-cyc-del]",el).forEach(b=>b.addEventListener("click",()=>{
     const i=cycles.findIndex(x=>x.id===Number(b.dataset.cycDel));if(i<0)return;
     const gone=cycles.splice(i,1)[0];saveCycles();RENDER.log();vibe(10);
@@ -476,7 +467,7 @@ $("#ho-clear").addEventListener("click",()=>{
 function tick(){
   const now=Date.now();
   $$("[data-live]").forEach(el=>{el.textContent=clock(now-Number(el.dataset.live));});
-  const sc=$("#sw-clock");if(sc&&sw)sc.textContent=swClock(now-sw.t0);
+  timerTick(now);
   if(Math.floor(now/1000)%30===0){const t=$("#ev-totals");if(t&&cur.view==="log"&&cur.sub==="events")t.innerHTML=evTotalsHTML(eventsFor(logDay));}
 }
 applyTheme();loadCachedFeeds();buildTabbar();fillUnitLists();updateSyncChip();

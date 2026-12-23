@@ -19,7 +19,7 @@ var d=p==="dark"||(p==="auto"&&window.matchMedia&&matchMedia("(prefers-color-sch
 document.documentElement.setAttribute("data-theme",d?"dark":"light");
 document.getElementById("meta-theme").setAttribute("content",d?"#0D0F12":"#F3F2EE");})();
 </script>
-<link rel="stylesheet" href="app.css?v=3" />
+<link rel="stylesheet" href="app.css?v=4" />
 </head>
 <body>
 <div id="app">
@@ -110,6 +110,8 @@ document.getElementById("meta-theme").setAttribute("content",d?"#0D0F12":"#F3F2E
     <section class="view" id="view-knowledge"></section>
     <section class="view" id="view-history"></section>
     <section class="view" id="view-more"></section>
+    <section class="view" id="view-timer"></section>
+    <section class="view" id="view-focus"></section>
   </main>
 
   <button class="fab" id="fab" hidden></button>
@@ -145,7 +147,6 @@ document.getElementById("meta-theme").setAttribute("content",d?"#0D0F12":"#F3F2E
 <div class="sheet" id="sheet-cyc" role="dialog" aria-modal="true">
   <div class="grab"></div>
   <h3>Log a cycle</h3>
-  <div class="sw" id="sw"></div>
   <div class="row2">
     <div class="field"><label for="cy-exc">Excavator</label><input type="text" id="cy-exc" list="dl-ex" placeholder="EX-263" autocomplete="off" autocapitalize="characters" /></div>
     <div class="field"><label for="cy-dt">DT id</label><input type="text" id="cy-dt" list="dl-dt" placeholder="DT-128" autocomplete="off" autocapitalize="characters" /></div>
@@ -205,9 +206,10 @@ document.getElementById("meta-theme").setAttribute("content",d?"#0D0F12":"#F3F2E
 <datalist id="dl-units"></datalist><datalist id="dl-ex"></datalist><datalist id="dl-dt"></datalist>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="js/content.js?v=3"></script>
-<script src="js/app.js?v=3"></script>
-<script src="js/dash.js?v=3"></script>
-<script src="js/field.js?v=3"></script>
+<script src="js/content.js?v=4"></script>
+<script src="js/app.js?v=4"></script>
+<script src="js/dash.js?v=4"></script>
+<script src="js/timers.js?v=4"></script>
+<script src="js/field.js?v=4"></script>
 </body>
 </html>
