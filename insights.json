@@ -1,18 +1,18 @@
 {
-  "generatedAt": "2026-12-22T11:32:16",
-  "date": "2026-12-22",
-  "runNumber": 275,
-  "summary": "1. Dec 21 moved 24,211 BCM against 22,706 (107%), and MTD is now 152 BCM ahead of plan (567,796 vs 567,644), the first day ahead this month. 2. 2. Ore was 7,843 BCM / 21,176 t against 13,416 t, cutting the MTD ore gap from -47,269 t to -39,508 t. 3. 3. Excavators stood 55 h with no job, about 13,635 BCM / 36,813 t, while Final Report excavator availability fell to 78.87% (EX-123 down, EX-263 leaking… 4. Stage 6 moved only 124 BCM on the day it had to be cleared before the 22-Dec blast. 5. 215,553 BCM left in 10 days, 22,690 BCM and 17,574 t of ore… 5. Follow-up: check whether the 22-Dec north shot locks in Stage 6 south.",
+  "generatedAt": "2026-12-23T11:32:52",
+  "date": "2026-12-23",
+  "runNumber": 277,
+  "summary": "1. Dec 22 moved 24,025 BCM against 22,706 (106%), and MTD is now 1,471 BCM ahead of plan (591,821 vs 590,350), the second day ahead. 2. 2. Ore was 5,766 BCM / 15,568 t against 13,416 t, cutting the MTD ore gap from -39,508 t to -37,356 t. 3. 3. The crusher was down 12 h 20 min for maintenance and fed only 1,668 BCM (4,504 t), about 1,763 BCM / 4,761 t short at its running rate. 4. 4. Excavators stood 51.5 h, about 14,781 BCM / 39,909 t, while Final Report excavator availability was 79.17% (EX-123 still down); EX-263 loaded nothing… 5. Follow-up: find out why EX-263 stood 22.5 h on Dec 22 while 93.75% available.",
   "kpis": [
     {
       "label": "MTD BCM",
-      "value": "567,796",
-      "delta": "+0.0% vs target",
+      "value": "591,821",
+      "delta": "+0.2% vs target",
       "good": true
     },
     {
       "label": "Survey Gap",
-      "value": "-0.2%",
+      "value": "+1.5%",
       "delta": "survey vs trucks MTD",
       "good": true
     },
@@ -24,8 +24,8 @@
     },
     {
       "label": "Days Remain",
-      "value": "10",
-      "delta": "after 21 Dec",
+      "value": "9",
+      "delta": "after 22 Dec",
       "good": null
     }
   ],
@@ -218,19 +218,26 @@
       "actual": 24211,
       "target": 22706,
       "half": false
+    },
+    {
+      "date": "2026-12-22",
+      "label": "22 Dec",
+      "actual": 24025,
+      "target": 22706,
+      "half": false
     }
   ],
   "fleet": {
-    "availDaily": "87.88%",
-    "availMtd": "87.22%",
-    "exAvail": "90.4%",
+    "availDaily": "84.77%",
+    "availMtd": "87.11%",
+    "exAvail": "90.8%",
     "exUnits": 6,
-    "dtAvail": "95.4%",
+    "dtAvail": "98.5%",
     "dtUnits": 26,
     "excavators": [
       {
         "unit": "EX-340",
-        "avail": "95.8%"
+        "avail": "93.8%"
       },
       {
         "unit": "EX-262",
@@ -238,15 +245,15 @@
       },
       {
         "unit": "EX-253",
-        "avail": "97.9%"
+        "avail": "87.5%"
       },
       {
         "unit": "EX-263",
-        "avail": "77.1%"
+        "avail": "93.8%"
       },
       {
         "unit": "EX-247",
-        "avail": "85.4%"
+        "avail": "83.3%"
       },
       {
         "unit": "EX-398",
@@ -254,7 +261,7 @@
       }
     ],
     "exBasis": "5/6",
-    "pdfDate": "21-12",
+    "pdfDate": "22-12",
     "dtBasis": "26 active ≥8h"
   },
   "equipment": [
@@ -289,6 +296,16 @@
       "comment": "COOLANT LEAKING FROM CRACK  CYLINDER HEAD L.H"
     },
     {
+      "unit": "DT-130",
+      "type": "Haul Truck",
+      "status": "down",
+      "avail": "0.0%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Some Sound Coming"
+    },
+    {
       "unit": "DZ-279",
       "type": "Track Dozer",
       "status": "down",
@@ -297,6 +314,16 @@
       "bd_hrs": "",
       "note": "",
       "comment": "Coolant Cor Leak"
+    },
+    {
+      "unit": "EX-102",
+      "type": "Excavator",
+      "status": "down",
+      "avail": "0.0%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Chisel Broken"
     },
     {
       "unit": "LT-121",
@@ -342,31 +369,61 @@
       "unit": "EX-398",
       "type": "Excavator",
       "status": "down",
-      "avail": "23%",
+      "avail": "50%",
       "util": "",
       "bd_hrs": "",
-      "note": "worked 23% of the day",
+      "note": "50%",
       "comment": ""
     },
     {
-      "unit": "EX-263",
+      "unit": "EX-327",
       "type": "Excavator",
       "status": "down",
-      "avail": "77.1%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "leaked hydraulic oil for a second day after the Dec 20 hose and clamp repair. Volume lost is in [[daily-produc",
-      "comment": "Hydraulic Oil Leaking"
-    },
-    {
-      "unit": "WT-300",
-      "type": "Water Truck",
-      "status": "down",
-      "avail": "81.2%",
+      "avail": "64.6%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": "Water Pump not starting"
+      "comment": "Hammer Chisel Rubber Out"
+    },
+    {
+      "unit": "EX-247",
+      "type": "Excavator",
+      "status": "down",
+      "avail": "83.3%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "4 h (seat, down from 01:30 on 23-Dec, still open at report close)",
+      "comment": "Seat Problem"
+    },
+    {
+      "unit": "EX-253",
+      "type": "Excavator",
+      "status": "down",
+      "avail": "87.5%",
+      "util": "",
+      "bd_hrs": "",
+      "note": ". The transcript may have swapped the two units.",
+      "comment": "Welding Job"
+    },
+    {
+      "unit": "DR-297",
+      "type": "Drill",
+      "status": "down",
+      "avail": "89.6%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Electrical Problem"
+    },
+    {
+      "unit": "DT-242",
+      "type": "Haul Truck",
+      "status": "down",
+      "avail": "89.6%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Tyre Air Pressure Low  - P-5 & 6"
     },
     {
       "unit": "DT-109",
@@ -389,74 +446,124 @@
       "comment": ""
     },
     {
-      "unit": "DT-106",
+      "unit": "DT-243",
       "type": "Haul Truck",
       "status": "warning",
       "avail": "39.6%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": "Brake Air Pressure Low (  Troubleshooting Brake air System  issue )"
-    },
-    {
-      "unit": "DT-243",
-      "type": "Haul Truck",
-      "status": "warning",
-      "avail": "50.0%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "",
       "comment": ""
     },
     {
-      "unit": "DT-131",
-      "type": "Haul Truck",
+      "unit": "DR-139",
+      "type": "Drill",
       "status": "warning",
-      "avail": "81.2%",
+      "avail": "83.3%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": "Parking Brake Not Releasing and air  system leak"
+      "comment": "Faulty Rod Changer"
     },
     {
-      "unit": "DT-367",
+      "unit": "DT-128",
+      "type": "Haul Truck",
+      "status": "warning",
+      "avail": "91.7%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Seat Problem"
+    },
+    {
+      "unit": "DT-283",
+      "type": "Haul Truck",
+      "status": "warning",
+      "avail": "91.7%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Engine Coolant Warning ( Repair  harness for sensor coolant pressure  low )"
+    },
+    {
+      "unit": "EX-340",
+      "type": "Excavator",
+      "status": "warning",
+      "avail": "93.8%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "1.5 h (new bucket tips, daily check, hydraulic gauge)",
+      "comment": "Engine Cannot Start"
+    },
+    {
+      "unit": "EX-263",
+      "type": "Excavator",
+      "status": "warning",
+      "avail": "93.8%",
+      "util": "",
+      "bd_hrs": "",
+      "note": ": the HOD had it down for welding on 22-Dec. The Final Report gives it only the 1.5 h engine stop on the night",
+      "comment": ""
+    },
+    {
+      "unit": "DT-106",
       "type": "Haul Truck",
       "status": "warning",
       "avail": "93.8%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": "Tyre Air Pressure Inspection"
+      "comment": "Tire Air Pressure Low - P-03 & 04"
     },
     {
-      "unit": "EX-340",
-      "type": "Excavator",
-      "status": "warning",
-      "avail": "95.8%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "1 h (daily checks)",
-      "comment": ""
-    },
-    {
-      "unit": "EX-262",
-      "type": "Excavator",
-      "status": "warning",
-      "avail": "95.8%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "1 h and",
-      "comment": ""
-    },
-    {
-      "unit": "DR-343",
-      "type": "Drill",
+      "unit": "DT-367",
+      "type": "Haul Truck",
       "status": "warning",
       "avail": "95.8%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": "Engine Temperature High"
+      "comment": "Transmission Oil Tank Cap Missing (  Replace New Cap )"
+    },
+    {
+      "unit": "LV-048",
+      "type": "",
+      "status": "warning",
+      "avail": "95.8%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Front Tyre Puncher"
+    },
+    {
+      "unit": "LV-052",
+      "type": "",
+      "status": "warning",
+      "avail": "95.8%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Replace Front  Tire - P-01"
+    },
+    {
+      "unit": "DT-110",
+      "type": "Haul Truck",
+      "status": "warning",
+      "avail": "97.9%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Parking Brake Not Releasing"
+    },
+    {
+      "unit": "DT-131",
+      "type": "Haul Truck",
+      "status": "warning",
+      "avail": "100.0%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "",
+      "comment": "Engine Warning"
     },
     {
       "unit": "LV-049",
@@ -475,7 +582,7 @@
       "avail": "",
       "util": "",
       "bd_hrs": "",
-      "note": "2 h (engine temperature high). All six AGC trucks available all day. - Ancillary:",
+      "note": "1 h (daily check). All six AGC trucks available all day. - Ancillary:",
       "comment": ""
     },
     {
@@ -489,24 +596,14 @@
       "comment": "Fuel Pump Faulty"
     },
     {
-      "unit": "EX-247",
+      "unit": "EX-262",
       "type": "Excavator",
       "status": "scheduled",
-      "avail": "85.4%",
+      "avail": "95.8%",
       "util": "",
       "bd_hrs": "",
-      "note": "3.5 h (1,750 h service, 11:00 to 14:30)",
-      "comment": ""
-    },
-    {
-      "unit": "EX-253",
-      "type": "Excavator",
-      "status": "scheduled",
-      "avail": "97.9%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "0.5 h (750 h service at 23:30).",
-      "comment": ""
+      "note": "1 h (air conditioner dust; 250 h service 23:30 to 00:30). No service is logged for",
+      "comment": "A/C Side Dust Coming"
     },
     {
       "unit": "DT-79",
@@ -525,47 +622,47 @@
     "monthlyTarget": 783349,
     "normalTarget": 22706,
     "fridayTarget": 11353,
-    "lastReported": "2026-12-21",
-    "lastLabel": "21 Dec",
-    "mtd": 567796.0,
-    "targetToDate": 567644,
-    "trendSum": 567796,
-    "daysRemain": 10,
-    "normalRemain": 9,
+    "lastReported": "2026-12-22",
+    "lastLabel": "22 Dec",
+    "mtd": 591821.0,
+    "targetToDate": 590350,
+    "trendSum": 591821,
+    "daysRemain": 9,
+    "normalRemain": 8,
     "fridaysRemain": 1,
-    "remainingBcm": 215553,
-    "requiredNormal": 22690,
-    "requiredFriday": 11345
+    "remainingBcm": 191528,
+    "requiredNormal": 22533,
+    "requiredFriday": 11266
   },
   "followUps": [
     {
-      "priority": "HIGH",
-      "title": "Follow-up: find the cause of the repeat EX-263 hydraulic leak",
-      "body": "It lost 5.5 h (about 1,577 BCM / 4,259 t) the day after the hose and clamp repair, then stood 18.5 h.",
-      "action": ""
-    },
-    {
       "priority": "MONITOR",
-      "title": "Follow-up: check whether the 22-Dec north shot locks in Stage 6 south",
-      "body": "About 6,400 BCM (17,280 t) was left there, and EX-247 stood 19 h after its 1,750 h service.",
+      "title": "Follow-up: find out why EX-263 stood 22.5 h on Dec 22 while 93.75% available",
+      "body": "It loaded nothing, about 6,453 BCM / 17,423 t at its Dec 20 rate.",
       "action": ""
     },
     {
       "priority": "MONITOR",
       "title": "Follow-up: take DT-110 out until its parking brake is fixed and tested",
-      "body": "It failed to release on Dec 21, its third time this month after Dec 14 and 16.",
+      "body": "It failed to release on Dec 22, the fourth time this month and the second day running.",
       "action": ""
     },
     {
       "priority": "MONITOR",
-      "title": "Follow-up: confirm the DT-128 parking brake repair",
-      "body": "It ran 20 h on Dec 21 with no repair or test entry since it stuck on Dec 19.",
+      "title": "Follow-up: confirm when EX-253's service is done",
+      "body": "The planned 8 h service did not appear on Dec 22; the Final Report shows only a 3 h welding and air conditioner stop.",
       "action": ""
     },
     {
       "priority": "MONITOR",
-      "title": "Follow-up: confirm the Dec 21 crusher feed with the plant",
-      "body": "The CMR repeats Dec 20's 3,616 BCM / 9,763 t exactly.",
+      "title": "Follow-up: get a diagnosis on DT-130",
+      "body": "It went down all day from 05:30 on 22-Dec with noise from the work tools, and it has no row in the DPR truck table.",
+      "action": ""
+    },
+    {
+      "priority": "MONITOR",
+      "title": "Follow-up: reset the CMR broken stock to survey",
+      "body": "It sits 35,285 BCM (95,270 t) above the 261222 survey less Dec 22 trucks, unchanged from Dec 21.",
       "action": ""
     }
   ]
