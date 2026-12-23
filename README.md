@@ -12,6 +12,7 @@ Everything you enter (inspections, events, cycles, handovers, settings) is store
 | **Dashboard** | *Production* (daily actual vs target, cumulative burn-up, run-rate to month end, follow-ups, compile summary), *Fleet* (availability, status, fault patterns, searchable unit list), *Planning* (weekly bridge, mining/drilling/blasting, ore/waste, equipment vs plan, meetings, action tracker) and *Safety* (days since last recordable, toolbox talks, Life Saving Rules, SOPs). |
 | **Inspect** | Operation inspection and LSR & SOP checks with Yes / No / N/A, comments, hazards and a live compliance score. Filed inspections are kept under *Filed inspections*. |
 | **Log** | Breakdown and delay timers, a haul cycle log and excavator loading studies. **Time a cycle** opens a full-screen stopwatch (Spot → Load → Haul → Tip → Return, with hold for queuing) that saves each cycle and works out trucks needed. **Time loading** records load time, passes, swing cycle and truck exchange at the face. Browse earlier days with the arrows. |
+| **More** | Pre-start attendance (added to the handover), weekly summary, reminders (while the app is open), shift handover, lessons, knowledge, backup. Today also shows a shift target with the BCM per hour needed. Photos can be attached to inspection "No" answers and to events; they are stored on the device. |
 | **Focus** (under More) | Countdown focus sessions (25 / 50 / 15 min or custom) with breaks and a seven-day tally. |
 | **More** | Shift handover (with one-tap pulls from the dashboard, events, inspection and action tracker), daily lesson and lesson library, knowledge articles, light/dark appearance, sync email, and backup/restore. |
 
@@ -40,6 +41,7 @@ Published into the repo root by the sync tasks; the app only reads them.
 - `js/app.js` — storage, feeds, routing, Today, More, lesson, knowledge
 - `js/dash.js` — dashboard tabs and charts (the fallback monthly plan `PLAN_MONTHLY_BCM` lives here)
 - `js/timers.js` — cycle stopwatch, loading study, focus timer
+- `js/extras.js` — photos, cycle targets, truck match, shift target, reminders, pre-start attendance, weekly summary
 - `js/field.js` — inspection, logs, handover, start-up
 - `sw.js` — offline cache. Bump `CACHE` and the `?v=` numbers in `index.html` when shipping changes.
 - `finance/` — a separate finance app with its own README

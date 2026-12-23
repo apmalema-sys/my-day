@@ -60,7 +60,7 @@ function haulTimerHTML(){
   }else{
     const last=sw.phase===PHASES.length-1,holding=!!sw.holdAt;
     h+=`<div class="tm${holding?" holding":""}"><div class="sw-phase">${holding?"On hold · ":"Timing · "}${PHASES[sw.phase][1]}</div><div class="tm-clock" id="tm-clock">${mmssT(swPhaseMs(now))}</div>${steps}
-      <div class="rowline" style="justify-content:center;gap:18px;margin-top:10px"><span>Cycle <b id="tm-total">${mmss(now-sw.startedAt-swHoldMs(now))}</b></span><span>Hold <b id="tm-hold">${mmss(swHoldMs(now))}</b></span>${sw.passes?`<span>Buckets <b>${sw.passes}</b></span>`:""}</div></div>
+      <div class="rowline" style="justify-content:center;gap:18px;margin-top:10px"><span>Cycle <b id="tm-total">${mmss(now-sw.startedAt-swHoldMs(now))}</b></span><span>Hold <b id="tm-hold">${mmss(swHoldMs(now))}</b></span>${sw.passes?`<span>Buckets <b>${sw.passes}</b></span>`:""}${cycleTarget(studyCfg)!=null?`<span>Target <b>${cycleTarget(studyCfg)} min</b></span>`:""}</div></div>
       ${last?`<button class="bigbtn" id="tm-next" data-again="1">Truck back — save &amp; time next<small>ends Return, starts the next Spot</small></button><button class="btn alt" id="tm-finish" style="margin-bottom:10px">Finish &amp; save this cycle</button>`
         :`<button class="bigbtn" id="tm-next">${["Truck spotted","Loaded — hauling","At dump — tipping","Tipped — returning"][sw.phase]}<small>ends ${PHASES[sw.phase][1]}, starts ${PHASES[sw.phase+1][1]}</small></button>`}
       <div class="btn-row">${sw.phase===1?`<button class="btn alt" id="tm-bucket">＋ Bucket${sw.passes?" ("+sw.passes+")":""}</button>`:""}<button class="btn ${holding?"stop":"alt"}" id="tm-hold-btn">${holding?"Resume":"Hold · queue / delay"}</button></div>
@@ -172,6 +172,7 @@ function loadReport(day){
     if(st.perHr)md+=`**Trucks per hour:** ${st.perHr.toFixed(1)}${st.tph?`  \n**Estimated rate:** ${fmtInt(st.tph)} t/h at ${s.payload} t per truck`:""}\n`;
     md+=`\n| Truck | Load (s) | Passes | Swing (s) | First bucket (s) | Exchange (s) |\n|---|---|---|---|---|---|\n`+s.trucks.map((t,j)=>`| ${j+1} | ${t.load} | ${t.passes} | ${t.swing==null?"—":t.swing} | ${t.first==null?"—":t.first} | ${t.exch==null?"—":t.exch} |`).join("\n")+`\n\n`;
   });
+  md+=truckMatchMD(day);
   return md+`---\n_Load = truck spotted to truck away. Swing = average time between bucket dumps. Exchange = truck away to next truck spotted._\n\n_Sign-off: ${SUPER_NAME} — ${SUPER_ROLE}_\n`;
 }
 

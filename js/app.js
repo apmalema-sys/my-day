@@ -110,7 +110,7 @@ $("#scrim").addEventListener("click",closeSheets);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheets();});
 $$("[data-close]").forEach(b=>b.addEventListener("click",closeSheets));
 let viewerText="";
-function openViewer(title,text){viewerText=text;$("#text-title").textContent=title;$("#text-body").textContent=text;openSheet("sheet-text");}
+function openViewer(title,text){$("#text-photos").innerHTML="";viewerText=text;$("#text-title").textContent=title;$("#text-body").textContent=text;openSheet("sheet-text");}
 $("#text-copy").addEventListener("click",()=>copyText(viewerText,"Report copied"));
 
 /* ---------- theme ---------- */
@@ -183,6 +183,9 @@ const ROUTES={
   log:{title:"Field log",tab:"log",subs:["events","cycles","loading"]},
   timer:{title:"Cycle stopwatch",tab:"log",back:"log",subs:["haul","load"]},
   focus:{title:"Focus timer",tab:"more",back:"more"},
+  crew:{title:"Pre-start",tab:"more",back:"more"},
+  week:{title:"Weekly summary",tab:"more",back:"more"},
+  reminders:{title:"Reminders",tab:"more",back:"more"},
   more:{title:"More",tab:"more"},
   handover:{title:"Shift handover",tab:"more",back:"more"},
   lesson:{title:"Daily lesson",tab:"more",back:"more"},
@@ -284,6 +287,7 @@ RENDER.today=function(){
   if(live.length){
     h+=`<div class="sect"><h2>Live now</h2><a href="#log/events">Events log</a></div>`+live.map(ev=>eventCardHTML(ev)).join("");
   }
+  h+=remindersHTML()+shiftCardHTML();
   /* timers still running */
   const run=[];
   if(sw)run.push(["#timer/haul","timer","Haul cycle running",(sw.holdAt?"On hold · ":"Timing · ")+PHASES[sw.phase][1]+([studyCfg.exc,studyCfg.dt].filter(Boolean).length?" · "+esc([studyCfg.exc,studyCfg.dt].filter(Boolean).join(" → ")):"")]);
@@ -381,9 +385,9 @@ RENDER.knowledge=function(){
 
 /* ---------- MORE (navigation + settings + backup) ---------- */
 EYEBROW.more=()=>"Tools & settings";
-function exportBackup(){
+async function exportBackup(){
   const out={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("myday.")&&!k.startsWith(LS_CACHE))out[k]=localStorage.getItem(k);}
-  const blob=new Blob([JSON.stringify({app:"my-day",exported:new Date().toISOString(),data:out},null,1)],{type:"application/json"});
+  const blob=new Blob([JSON.stringify({app:"my-day",exported:new Date().toISOString(),data:out,photos:await phAll()},null,1)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="my-day-backup-"+todayStr()+".json";document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Backup downloaded");
 }
@@ -394,7 +398,8 @@ function importBackup(file){
       const j=JSON.parse(fr.result);if(!j||j.app!=="my-day"||!j.data)throw 0;
       const keys=Object.keys(j.data).filter(k=>k.startsWith("myday."));
       if(!confirm("Restore "+keys.length+" saved items from "+(j.exported||"").slice(0,10)+"? This replaces the logs and drafts on this device."))return;
-      keys.forEach(k=>localStorage.setItem(k,j.data[k]));location.reload();
+      keys.forEach(k=>localStorage.setItem(k,j.data[k]));
+      Promise.all((j.photos||[]).map(p=>phPut(p.id,p.data).catch(()=>{}))).then(()=>location.reload());
     }catch(e){toast("That file isn't a My Day backup");}
   };
   fr.readAsText(file);
@@ -407,6 +412,9 @@ RENDER.more=function(){
       ${link("#handover","swap","Shift handover","Write and send the "+esc(ho.shift.toLowerCase())+" shift handover")}
       ${link("#focus","focus","Focus timer",fr?"Session running":"Pomodoro and deep-work sessions")}
       ${link("#timer/haul","timer","Cycle stopwatch","Haul cycle and excavator loading study")}
+      ${link("#crew","crew","Pre-start attendance",crew.length?crew.length+" on the crew":"Tick off the crew at the toolbox talk")}
+      ${link("#week","week","Weekly summary","Events, downtime, cycles and inspections for the week")}
+      ${link("#reminders","bell","Reminders",remind.items.filter(r=>r.on).length+" switched on")}
       ${link("#lesson","book","Daily lesson",esc(l.topic||l.title||""))}
       ${link("#knowledge","library","Knowledge",nk?nk+" MSHEM and training articles":"MSHEM and training articles")}
       ${link("#history","history","Inspection history",hist.length?hist.length+" filed inspection"+(hist.length===1?"":"s"):"Filed inspections appear here")}
@@ -421,7 +429,7 @@ RENDER.more=function(){
     <div class="sect"><h2>Data on this device</h2></div>
     <div class="card"><div class="btn-row"><button class="btn alt" id="bk-export">Export backup</button><button class="btn alt" id="bk-import">Restore backup</button></div>
       <input type="file" id="bk-file" accept="application/json,.json" hidden />
-      <p class="note">Inspections, events, cycles, loading studies, focus sessions and handovers live only in this browser. Export a backup before changing phones or clearing Safari data.</p></div>
+      <p class="note">Inspections, events, cycles, loading studies, photos, crew, focus sessions and handovers live only in this browser. Export a backup before changing phones or clearing Safari data.</p></div>
     <div class="sect"><h2>Data feeds</h2><a href="#" id="feeds-refresh">Refresh now</a></div>
     <div class="card">${feed("Daily insights",DATA.insights&&DATA.insights.generatedAt)}${feed("Weekly planning",DATA.planning&&DATA.planning.generatedAt)}${feed("Daily lesson",DATA.lesson&&DATA.lesson.generatedAt)}${feed("Knowledge base",DATA.knowledge&&DATA.knowledge.generatedAt)}
       <div class="kv"><span class="k">Last checked</span><span class="v" style="font-weight:600">${lastSync?esc(new Date(lastSync).toLocaleString("en-AU",{dateStyle:"medium",timeStyle:"short"})):"never"}</span></div></div>
@@ -443,5 +451,5 @@ RENDER.history=function(){
     const m=/\*\*Compliance: ([^*]+)\*\*/.exec(h.report||""),pc=m?m[1]:"—",n=parseNum(pc);
     return `<button class="row" data-h="${i}"><div class="bd"><div class="t">${esc(fmtDay(h.date,{weekday:"short",day:"numeric",month:"short",year:"numeric"}))} · ${esc(h.shift||"")} shift</div><div class="d">Filed ${esc(new Date(h.closedAt).toLocaleString("en-AU",{dateStyle:"medium",timeStyle:"short"}))}${h.lsrReport?" · includes LSR & SOPs":""}</div></div><span class="chip ${n==null?"":n>=90?"good":n>=75?"warn":"bad"}">${esc(pc)}</span></button>`;
   }).join("")}</div><p class="note c">The last 60 inspections are kept on this device.</p>`;
-  $$("[data-h]",el).forEach(b=>b.addEventListener("click",()=>{const h=hist[+b.dataset.h];openViewer("Inspection — "+h.date,h.report+(h.lsrReport?"\n\n"+h.lsrReport:""));}));
+  $$("[data-h]",el).forEach(b=>b.addEventListener("click",()=>{const h=hist[+b.dataset.h];openViewer("Inspection — "+h.date,h.report+(h.lsrReport?"\n\n"+h.lsrReport:""));if(h.photos&&h.photos.length)$("#text-photos").innerHTML=photoStripHTML("hist:"+b.dataset.h,h.photos,false);}));
 };

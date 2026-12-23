@@ -37,6 +37,7 @@ function rowHTML(k,label){
       <button type="button" class="yn yn-note${c?" has":""}" data-note aria-label="Add a comment">${icon("note")}</button>
     </div>
     <input class="inp icomment" type="text" data-ck="${k}" value="${esc(c)}" placeholder="${yn==="no"?"Action required…":"Comment…"}" autocomplete="off"${show?"":" hidden"} />
+    ${photoStripHTML("insp:"+k,(insp.photos||{})[k],true,!(yn==="no"||((insp.photos||{})[k]||[]).length))}
   </div>`;
 }
 function checklistHTML(sections){
@@ -102,6 +103,7 @@ function setYN(row,val,kind){
   row.classList.toggle("is-no",v==="no");
   inp.placeholder=v==="no"?"Action required…":"Comment…";
   inp.hidden=!(v==="no"||inp.value||noteOpen.has(k));
+  const ps=$(".pstrip",row);if(ps)ps.hidden=!(v==="no"||((insp.photos||{})[k]||[]).length);
   if(v==="no")inp.focus({preventScroll:false});
   vibe(8);saveInsp();updateInspMeta(kind);
 }
@@ -142,7 +144,7 @@ function ynLines(sec,sub,idxRef,tot){
   sub.items.forEach(item=>{
     const k=sec.key+"."+idxRef.i,yn=insp.yn[k],comment=(insp.comments[k]||"").trim();
     tot.items++;if(yn==="yes")tot.yes++;else if(yn==="no")tot.no++;else if(yn==="na")tot.na++;
-    md+=`**${item}:** ${yn==="yes"?"YES":yn==="no"?"NO":yn==="na"?"N/A":"—"}`+(comment?` — ${comment}`:"")+`\n`;
+    md+=`**${item}:** ${yn==="yes"?"YES":yn==="no"?"NO":yn==="na"?"N/A":"—"}`+(comment?` — ${comment}`:"")+photoCountNote((insp.photos||{})[k])+`\n`;
     idxRef.i++;
   });
   return md+`\n`;
@@ -201,6 +203,7 @@ $("#insp-finish").addEventListener("click",()=>{
   if(!inspHasContent(insp)){toast("Nothing to file yet");return;}
   const prevInsp=JSON.stringify(insp),prevHist=localStorage.getItem(LS_INSPH);
   const entry={date:insp.date,shift:insp.shift,closedAt:Date.now(),report:inspReport()};
+  const allPh=[].concat(...Object.values(insp.photos||{}));if(allPh.length)entry.photos=allPh;
   if(inspProgress(LSR_SOP_SECTIONS).answered||(insp.lsrNotes||"").trim())entry.lsrReport=lsrReport();
   const hist=load(LS_INSPH,[]);hist.unshift(entry);save(LS_INSPH,hist.slice(0,60));
   insp=blankInsp();saveInsp();noteOpen.clear();collapsed.clear();renderView();window.scrollTo(0,0);
@@ -227,6 +230,7 @@ function eventCardHTML(ev){
     ${run?`<div class="ev-clock" data-live="${new Date(ev.startIso).getTime()}">${clock(evDur(ev))}</div>`:""}
     <div class="ev-desc">${esc(ev.description)}</div>
     <div class="ev-meta">${run?"Started "+isoToHM(ev.startIso):isoToHM(ev.startIso)+" → "+isoToHM(ev.stopIso)}${ev.startDate!==todayStr()?" · "+esc(fmtDay(ev.startDate)):""}${ev.notes?` · <i>${esc(ev.notes)}</i>`:""}</div>
+    ${(ev.photos||[]).length?photoStripHTML("ev:"+ev.id,ev.photos,false):""}
     <div class="btn-row">${run?`<button class="btn stop" data-ev-stop="${ev.id}">${icon("stop")}Stop timer</button>`:""}<button class="btn alt sm" data-ev-edit="${ev.id}"${run?' style="flex:0 0 auto;min-height:50px"':""}>Edit</button></div>
   </div>`;
 }
@@ -254,6 +258,7 @@ function openLogSheet(id){
   $("#in-evstart").value=ev?isoToHM(ev.startIso):nowHM();$("#in-evdate").value=ev?ev.startDate:todayStr();
   $("#in-evstop-wrap").hidden=!(ev&&ev.stopIso);$("#in-evstop").value=ev&&ev.stopIso?isoToHM(ev.stopIso):"";
   $("#btn-save-log").textContent=ev?"Save changes":"Start event timer";$("#btn-del-log").hidden=!ev;
+  if(!ev)pendingEvPhotos=[];$("#ev-photos").innerHTML=photoStripHTML(ev?"ev:"+ev.id:"ev:new",ev?ev.photos:pendingEvPhotos,true);
   openSheet("sheet-log",ev?null:"in-equip");
 }
 function hmToIso(date,hm){const [hh,mm]=hm?hm.split(":").map(Number):[new Date().getHours(),new Date().getMinutes()];return new Date(date+"T"+pad2(hh)+":"+pad2(mm)+":00");}
@@ -270,7 +275,7 @@ $("#btn-save-log").addEventListener("click",()=>{
     saveEvlog();closeSheets();renderView();toast("Event updated");
   }else{
     if(start>new Date(Date.now()+60000)){toast("Start time is in the future");return;}
-    evlog.push(Object.assign({id:Date.now(),stopIso:null},fields));
+    evlog.push(Object.assign({id:Date.now(),stopIso:null,photos:pendingEvPhotos.splice(0)},fields));
     saveEvlog();closeSheets();if(cur.view==="log")logDay=todayStr();renderView();vibe(15);toast("Event started — tap Stop when done");
   }
 });
@@ -291,6 +296,7 @@ function evlogReport(day){
     md+=`**Start:** ${isoToHM(ev.startIso)}  \n`;
     md+=ev.stopIso?`**Stop:** ${isoToHM(ev.stopIso)}  \n**Duration:** ${fmtDur(dur)}\n`:`**Status:** In progress\n`;
     if(ev.notes)md+=`**Notes:** ${ev.notes}\n`;
+    if((ev.photos||[]).length)md+=`**Photos:** ${ev.photos.length} on device\n`;
     md+=`\n`;
   });
   md+=`---\n## Summary\n- Total events: ${list.length}\n- Total breakdown time: ${fmtDur(b)}\n- Total delay time: ${fmtDur(d)}\n\n_Sign-off: ${SUPER_NAME} — ${SUPER_ROLE}_\n`;
@@ -309,7 +315,7 @@ function cycleCardHTML(c){
   const route=[c.block?"Block "+esc(c.block):"",c.dump?"Dump "+esc(c.dump):""].filter(Boolean).join(" → ");
   return `<div class="ev"><div class="ev-top"><span class="unit">${[c.exc,c.dt].filter(Boolean).map(esc).join(" → ")||"—"}</span><button class="icon-btn" style="width:32px;height:32px;margin:-6px -8px -6px 0" data-cyc-del="${c.id}" aria-label="Delete cycle">✕</button></div>
     ${route?`<div class="ev-meta" style="margin-top:-2px">${route}</div>`:""}
-    <div class="cyc-metrics"><div><b>${r.total.toFixed(1)}</b><span>min cycle</span></div><div><b>${r.loadT>0?r.trucks:"—"}</b><span>trucks</span></div>${c.passes?`<div><b>${c.passes}</b><span>passes</span></div>`:""}${c.dist?`<div><b>${fmtInt(c.dist)}</b><span>m haul</span></div>`:""}${c.wait?`<div><b>${c.wait}</b><span>min held</span></div>`:""}</div>
+    <div class="cyc-metrics"><div><b>${r.total.toFixed(1)}</b><span>min cycle</span></div><div><b>${r.loadT>0?r.trucks:"—"}</b><span>trucks</span></div>${c.passes?`<div><b>${c.passes}</b><span>passes</span></div>`:""}${c.dist?`<div><b>${fmtInt(c.dist)}</b><span>m haul</span></div>`:""}${c.wait?`<div><b>${c.wait}</b><span>min held</span></div>`:""}</div>${cycleTargetHTML(c)}
     ${parts.length?`<div class="split">${parts.map(p=>`<i class="p${p[2]}" style="flex:${p[1]}"></i>`).join("")}</div><div class="split-key">${parts.map(p=>`<span><i class="p${p[2]}"></i>${p[0]} ${+p[1].toFixed(2)}</span>`).join("")}</div>`:""}
   </div>`;
 }
@@ -324,6 +330,7 @@ function cycleReport(day){
     md+=`**Block:** ${c.block||"—"}  **Dump:** ${c.dump||"—"}${c.dist?`  **Haul:** ${c.dist} m`:""}${c.passes?`  **Passes:** ${c.passes}`:""}\n`;
     md+=`**Cycle components (min):** Spot ${c.spot||0} · Load ${c.load||0} · Haul ${c.haul||0} · Tip ${c.tip||0} · Return ${c.ret||0}\n`;
     if(c.wait)md+=`**Held (queue / delay, excluded from cycle):** ${c.wait} min\n`;
+    md+=cycleTargetMD(c);
     md+=`**Total cycle:** ${r.total.toFixed(1)} min  ·  **Loading time:** ${r.loadT.toFixed(1)} min  ·  **Trucks needed:** ${r.loadT>0?r.trucks:"—"}\n\n`;
   });
   md+=`---\n## Summary\n- Cycles logged: ${list.length}\n- Average cycle time: ${(sumTotal/list.length).toFixed(1)} min\n- Average trucks needed: ${nT?Math.round(sumTrucks/nT):"—"}\n\n_Trucks needed = ceil(total cycle ÷ loading time), loading time = spot + load._\n\n_Sign-off: ${SUPER_NAME} — ${SUPER_ROLE}_\n`;
@@ -362,6 +369,7 @@ RENDER.log=function(){
     h+=`<div class="tiles three"><div class="tile"><div class="l">Trucks</div><div class="v">${all.length}</div></div><div class="tile"><div class="l">Avg load</div><div class="v">${secFmt(st.load)}</div></div><div class="tile"><div class="l">Exchange</div><div class="v">${secFmt(st.exch)}</div></div></div>`;
     if(ld&&logDay===today)h+=`<a class="card" href="#timer/load" style="display:block"><div class="rowline"><span><b>Study in progress</b> — ${ld.trucks.length} truck${ld.trucks.length===1?"":"s"} timed</span><b style="color:var(--accent)">Resume</b></div></a>`;
     h+=list.length?list.slice().reverse().map(loadStudyCardHTML).join(""):emptyHTML("cycle","No loading studies",logDay===today?"Tap <b style=\"display:inline\">Time loading</b> and stand where you can see the bucket.":"Nothing was logged on this day.");
+    h+=truckMatchHTML(logDay);
   }else if(isCyc){
     const list=cycles.filter(c=>c.date===logDay);
     if(sw&&logDay===today)h+=`<a class="card" href="#timer/haul" style="display:block"><div class="rowline"><span><b>Cycle in progress</b> — ${PHASES[sw.phase][1]}</span><b style="color:var(--accent)">Resume</b></div></a>`;
@@ -369,6 +377,7 @@ RENDER.log=function(){
     h+=`<div class="tiles three"><div class="tile"><div class="l">Cycles</div><div class="v">${list.length}</div></div><div class="tile"><div class="l">Avg min</div><div class="v">${list.length?(sumT/list.length).toFixed(1):"—"}</div></div><div class="tile"><div class="l">Avg trucks</div><div class="v">${nK?Math.round(sumK/nK):"—"}</div></div></div>`;
     h+=list.length?list.slice().reverse().map(cycleCardHTML).join(""):emptyHTML("cycle","No cycles logged",logDay===today?"Tap <b style=\"display:inline\">Time a cycle</b> and follow a truck round.":"Nothing was logged on this day.");
     if(list.length)h+=`<p class="note c">Trucks needed = total cycle ÷ loading time (spot + load), rounded up.</p>`;
+    h+=cycleTrendHTML();
   }else{
     const list=eventsFor(logDay);
     h+=`<div class="tiles three" id="ev-totals">${evTotalsHTML(list)}</div>`;
@@ -450,11 +459,12 @@ function handoverReport(){
   let md=`# Shift Handover — ${todayStr()} (${ho.shift} shift)\n\n**Superintendent:** ${SUPER_NAME}  \n**Prepared:** ${stampNow()}\n\n---\n\n`;
   const sec=(t,v)=>{md+=`## ${t}\n${v&&v.trim()?v.trim():"_—_"}\n\n`;};
   sec("Production summary",ho.prod);sec("Equipment down / at risk",ho.equip);sec("Safety / issues this shift",ho.issues);sec("Carry-over actions",ho.actions);sec("Plan for next shift",ho.plan);
+  md+=attendanceMD(todayStr(),ho.shift);
   md+=`---\n_Sign-off: ${SUPER_NAME} — ${SUPER_ROLE}_\n`;
   return md;
 }
-$("#ho-copy").addEventListener("click",()=>copyText(handoverReport(),"Handover copied"));
-$("#ho-share").addEventListener("click",()=>shareReport("[Shift Handover] "+todayStr()+" "+ho.shift,handoverReport()));
+$("#ho-copy").addEventListener("click",()=>{remindDone("ho");copyText(handoverReport(),"Handover copied");});
+$("#ho-share").addEventListener("click",()=>{remindDone("ho");shareReport("[Shift Handover] "+todayStr()+" "+ho.shift,handoverReport());});
 $("#ho-clear").addEventListener("click",()=>{
   if(!HO_FIELDS.some(f=>(ho[f]||"").trim())){toast("Handover is already empty");return;}
   const prev=JSON.stringify(ho);ho=blankHo(ho.shift);saveHo();renderView();
@@ -467,7 +477,7 @@ $("#ho-clear").addEventListener("click",()=>{
 function tick(){
   const now=Date.now();
   $$("[data-live]").forEach(el=>{el.textContent=clock(now-Number(el.dataset.live));});
-  timerTick(now);
+  timerTick(now);extrasTick(now);
   if(Math.floor(now/1000)%30===0){const t=$("#ev-totals");if(t&&cur.view==="log"&&cur.sub==="events")t.innerHTML=evTotalsHTML(eventsFor(logDay));}
 }
 applyTheme();loadCachedFeeds();buildTabbar();fillUnitLists();updateSyncChip();
@@ -483,3 +493,4 @@ document.addEventListener("visibilitychange",()=>{
   refreshFeeds();
 });
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+setTimeout(()=>{gcPhotos().catch(()=>{});remindCheck();},3000);
