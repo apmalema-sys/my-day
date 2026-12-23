@@ -1,15 +1,46 @@
 {
   "name": "My Day",
   "short_name": "My Day",
-  "description": "Cycle logging, daily dashboard, pit inspection and shift handover",
-  "start_url": "./index.html",
+  "description": "Daily production dashboard, pit inspection, breakdown and cycle logging, and shift handover",
+  "start_url": "./index.html#today",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F2F2F7",
-  "theme_color": "#F2F2F7",
+  "background_color": "#F3F2EE",
+  "theme_color": "#F3F2EE",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Log event",
+      "url": "./index.html#log/events"
+    },
+    {
+      "name": "Time a cycle",
+      "url": "./index.html#log/cycles"
+    },
+    {
+      "name": "Inspection",
+      "url": "./index.html#inspect/ops"
+    },
+    {
+      "name": "Shift handover",
+      "url": "./index.html#handover"
+    }
   ]
 }
