@@ -1,15 +1,15 @@
 {
-  "date": "2026-12-23",
-  "topic": "Hot-Season Hydraulic Fault Pattern",
-  "title": "Hot-Season Hydraulic Fault Pattern",
-  "body": "Between 6 and 21 June, five excavators and a borrowed grader logged hydraulic faults, and EX-263 alone ran through seven different fault descriptions in fourteen days. Each repair fixed the symptom in front of the mechanic, so the machine kept coming back down and the face lost its loading unit.",
+  "date": "2026-12-24",
+  "topic": "Hot Seating",
+  "title": "Hot Seating",
+  "body": "Every time a machine stops for a handover, ADW loses running hours. One truck hour is worth about 1,250 BCM / 3,375 t. At crusher shift start, a poor handover left the bin empty and cost 25–30 minutes a shift, roughly 146 BCM / 394 t a day (estimate at 159 BCM/h).",
   "keyPoints": [
-    "A run of different hydraulic faults on one machine (temperature, leak, slow stick, relief valve) points to a system problem, not seven separate defects. EX-263 never held a repair for more than one clean production day.",
-    "Heat is the working hypothesis, not a confirmed cause. There is no hot-season baseline from earlier years, and nobody has logged a fleet-wide check of hydraulic oil temperature or cooler condition.",
-    "Do not lump faults together. EX-123's root fault was a slew ring failure, which is mechanical. Its hydraulic leak entries may be secondary, so check the diagnosis before calling it part of the pattern.",
-    "Dust-blocked cooler fins make the heat problem worse. Blow coolers out with air, not water, because water clogs the fins with dust.",
-    "A repeat fault inside 24 hours of a recovery should trigger a strip-down of the pump, cooler and circuit. Another symptom repair will not fix it."
+    "Hot seating means the operator changes while the machine keeps running: at shift change, lunch and prayer breaks. No idle machine, no empty bin.",
+    "It has to be recorded on the tracking sheets. Maaden wants it as visible evidence, not just a verbal claim.",
+    "It clashes with pre-shift inspection. Hot-seated machines never stop for the mechanic, fuel and grease window. The lunchtime inspection compromise was floated but never confirmed as agreed.",
+    "Fatigue is the other conflict. Plans put added operators on 72 h a week, against 200–210 h a month today. A fatigue plan, a controlled lunch handover with a pre-start check, and lighting and supervision at night lunch relief are needed.",
+    "Training is the critical path. The 12-operator version never started: the first five failed the criteria and went to a month of training. The tracker still books +134 kt from Dec 4, which is a held tension."
   ],
-  "apply": "Ask the workshop which excavators have logged a second hydraulic fault within a day or two of a return to service. Winter or not, that unit needs a circuit check rather than another patch.",
-  "generatedAt": "2026-12-23T05:27:49"
+  "apply": "Check the lunchtime hot seat on the excavator and five trucks: is the handover really seamless, with a pre-start check done and the crusher bin not running low afterwards?",
+  "generatedAt": "2026-12-24T05:27:06"
 }
