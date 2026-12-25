@@ -1,15 +1,15 @@
 {
-  "date": "2026-12-24",
-  "topic": "Hot Seating",
-  "title": "Hot Seating",
-  "body": "Every time a machine stops for a handover, ADW loses running hours. One truck hour is worth about 1,250 BCM / 3,375 t. At crusher shift start, a poor handover left the bin empty and cost 25–30 minutes a shift, roughly 146 BCM / 394 t a day (estimate at 159 BCM/h).",
+  "date": "2026-12-25",
+  "topic": "In-Pit Groundwater Management",
+  "title": "In-Pit Groundwater Management",
+  "body": "Water in the pit is unmanaged at ADW. Stage 4 has a sump, no dewatering system, and a 2-inch Yanmar built for filling water trucks. Standing water on ramps and benches stops trucks and collapses drill holes. Ma'aden is now asking for pumping capacity we can't state.",
   "keyPoints": [
-    "Hot seating means the operator changes while the machine keeps running: at shift change, lunch and prayer breaks. No idle machine, no empty bin.",
-    "It has to be recorded on the tracking sheets. Maaden wants it as visible evidence, not just a verbal claim.",
-    "It clashes with pre-shift inspection. Hot-seated machines never stop for the mechanic, fuel and grease window. The lunchtime inspection compromise was floated but never confirmed as agreed.",
-    "Fatigue is the other conflict. Plans put added operators on 72 h a week, against 200–210 h a month today. A fatigue plan, a controlled lunch handover with a pre-start check, and lighting and supervision at night lunch relief are needed.",
-    "Training is the critical path. The 12-operator version never started: the first five failed the criteria and went to a month of training. The tracker still books +134 kt from Dec 4, which is a held tension."
+    "Pumping starts only after you check the discharge destination, pond capacity and freeboard. If the pond can't take it, you don't pump.",
+    "Standing water on a haul road: stop traffic, barricade, tell the Shift Supervisor, set an alternate route, pump to an approved location. Nobody drives through water of unknown depth.",
+    "Pump relocation needs a task risk assessment, depressurized lines and a post-move inspection. Any change to pumps or pipelines goes through MOC. Maintenance is under LOTO.",
+    "Nobody enters sumps, ponds or water-filled excavations without a separate approved rescue procedure.",
+    "Know the numbers. The spec sheet says 900 L/min at 28 m head. The morning meeting said 900 L/hour at 37 m. That is a factor of 60. Confirm the pump spec before anything goes to Ma'aden."
   ],
-  "apply": "Check the lunchtime hot seat on the excavator and five trucks: is the handover really seamless, with a pre-start check done and the crusher bin not running low afterwards?",
-  "generatedAt": "2026-12-24T05:27:06"
+  "apply": "Check the Stage 4 floor and sump level at handover. If water is gathering where trucks load, barricade it and call it in before the first truck gets there, and get the real Yanmar spec from Jack.",
+  "generatedAt": "2026-12-25T06:20:22"
 }
