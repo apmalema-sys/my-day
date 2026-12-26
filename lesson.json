@@ -1,15 +1,15 @@
 {
-  "date": "2026-12-25",
-  "topic": "In-Pit Groundwater Management",
-  "title": "In-Pit Groundwater Management",
-  "body": "Water in the pit is unmanaged at ADW. Stage 4 has a sump, no dewatering system, and a 2-inch Yanmar built for filling water trucks. Standing water on ramps and benches stops trucks and collapses drill holes. Ma'aden is now asking for pumping capacity we can't state.",
+  "date": "2026-12-26",
+  "topic": "Internal Audit and Corrective-Action Closeout",
+  "title": "Internal Audit and Corrective-Action Closeout",
+  "body": "At ADW, an audit finding that gets marked \"closed\" on paper but never fixed on the ground comes back in the next inspection. The June 2026 audit nearly did this: the closure memo said all nine findings were closed while the working CAR still showed three open.",
   "keyPoints": [
-    "Pumping starts only after you check the discharge destination, pond capacity and freeboard. If the pond can't take it, you don't pump.",
-    "Standing water on a haul road: stop traffic, barricade, tell the Shift Supervisor, set an alternate route, pump to an approved location. Nobody drives through water of unknown depth.",
-    "Pump relocation needs a task risk assessment, depressurized lines and a post-move inspection. Any change to pumps or pipelines goes through MOC. Maintenance is under LOTO.",
-    "Nobody enters sumps, ponds or water-filled excavations without a separate approved rescue procedure.",
-    "Know the numbers. The spec sheet says 900 L/min at 28 m head. The morning meeting said 900 L/hour at 37 m. That is a factor of 60. Confirm the pump spec before anything goes to Ma'aden."
+    "Closeout runs in four stages: checklist (the finding), CAR (the planned fix), action guide (the method and evidence), closure report (the verified close). Skip a stage and the trail breaks.",
+    "A finding is closed when the evidence exists: before and after photos, signed inspection logs, toolbox-talk registers. A memo saying \"closed\" is not evidence.",
+    "Five of the nine Phase 1 findings sat at the North Goline diesel area: housekeeping, self-closing nozzles, electrical condition, no fire bucket for diesel, no e-stop at the dispenser. That area is a repeat-finding zone.",
+    "Delineation (50 m spacing), berm height and pedestrian signage keep returning in monthly inspections. Closing the audit item does not close the habit.",
+    "The delineator and signage accountability matrix names the department that owns each fix. Use it to chase the owner, not the operator."
   ],
-  "apply": "Check the Stage 4 floor and sump level at handover. If water is gathering where trucks load, barricade it and call it in before the first truck gets there, and get the real Yanmar spec from Jack.",
-  "generatedAt": "2026-12-25T06:20:22"
+  "apply": "Check the North Goline fuel bay and the haul-road delineators on your pit walk: if a closed item has slipped back, log it against the owner in the matrix, with a photo.",
+  "generatedAt": "2026-12-26T05:27:54"
 }
