@@ -1,15 +1,15 @@
 {
-  "date": "2026-12-26",
-  "topic": "Internal Audit and Corrective-Action Closeout",
-  "title": "Internal Audit and Corrective-Action Closeout",
-  "body": "At ADW, an audit finding that gets marked \"closed\" on paper but never fixed on the ground comes back in the next inspection. The June 2026 audit nearly did this: the closure memo said all nine findings were closed while the working CAR still showed three open.",
+  "date": "2026-12-27",
+  "topic": "July 2026 Mining Forecast",
+  "title": "July 2026 Mining Forecast",
+  "body": "A forecast built on a full fleet fails the first time two or three machines go down together. The July plan was written around a constrained fleet, and the lesson carries to any month: plan on who is actually digging, not who is on the register.",
   "keyPoints": [
-    "Closeout runs in four stages: checklist (the finding), CAR (the planned fix), action guide (the method and evidence), closure report (the verified close). Skip a stage and the trail breaks.",
-    "A finding is closed when the evidence exists: before and after photos, signed inspection logs, toolbox-talk registers. A memo saying \"closed\" is not evidence.",
-    "Five of the nine Phase 1 findings sat at the North Goline diesel area: housekeeping, self-closing nozzles, electrical condition, no fire bucket for diesel, no e-stop at the dispenser. That area is a repeat-finding zone.",
-    "Delineation (50 m spacing), berm height and pedestrian signage keep returning in monthly inspections. Closing the audit item does not close the habit.",
-    "The delineator and signage accountability matrix names the department that owns each fix. Use it to chase the owner, not the operator."
+    "Count dig capacity by role, not by headcount. July started with EX-262 in undercarriage work, EX-104 at 0%, EX-247 on rehandle and EX-263 swing-only at 19.4% utilization. That left EX-123, EX-340 and EX-253 as the real diggers.",
+    "Available is not the same as producing. EX-263 sat at 83% availability but was planned at 19.4% utilization (4.2% in W28), so it adds almost no BCM.",
+    "Stacked services hurt more than single ones. The excavator 500H services and the drill outages (DR-341, DR-342, DR-139) bunch up mid-month, so schedule them apart.",
+    "Drill capacity is thinnest where outages overlap. The plan dips to 71% on 15-16 July when three rigs are out together. Tramming between Stage 6 ext and Stage 4D costs 2-3 hours of drilling.",
+    "The forecast assumes textbook conditions. It carries nothing for breakdowns, weather, water in Stage 4 ore blocks or dust-suppression water limits. Day 1 already showed three trucks down for 24 hours each that the plan never listed."
   ],
-  "apply": "Check the North Goline fuel bay and the haul-road delineators on your pit walk: if a closed item has slipped back, log it against the owner in the matrix, with a photo.",
-  "generatedAt": "2026-12-26T05:27:54"
+  "apply": "Check which excavators are really on a face and not just \"available\" on the board, then ask whether a service or repair window for a second machine lands in the same shift.",
+  "generatedAt": "2026-12-27T05:27:48"
 }
