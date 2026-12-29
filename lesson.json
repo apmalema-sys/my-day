@@ -1,16 +1,15 @@
 {
-  "date": "2026-12-28",
-  "topic": "LHD Cycle Evaluation",
-  "title": "LHD Cycle Evaluation",
-  "body": "At ADW we only see daily output and aggregate delay codes, so a slow cycle hides inside the totals. Loading, queuing and haul-road losses go unnoticed until the weekly plan is already behind.",
+  "date": "2026-12-29",
+  "topic": "LOTO: Control of Hazardous Energy",
+  "title": "LOTO: Control of Hazardous Energy",
+  "body": "A machine that looks stopped can still hold hydraulic pressure, air or electrical charge. If isolation is rushed on a truck or excavator in the workshop, someone gets hurt. It is also a defined LSR 3 violation.",
   "keyPoints": [
-    "A cycle has five stages: load, loaded haul, dump, empty return, idle. Measure each one. Our workbooks don't split them, so it takes someone with a watch at the face.",
-    "Bottlenecks show up as queues. Look at where trucks wait: the loader, the ramp or the dump. Fix that one point first.",
-    "Operator variability was the main root cause in the ADW Kaizen event. Find the operators with long cycles and work out whether it's technique, experience or equipment.",
-    "Recurring delay codes on one unit (hydraulic hoses, final drives) show up before the breakdown does. Check them against maintenance logs.",
-    "Oversize rock from blasting slows loading and risks equipment damage. Poor fragmentation is a loading problem as well as a blasting one.",
-    "Oct 6 EX262 timing: average fill was 4.46 min against a 4.0 min target, and bucket averages ran above the 32 s benchmark. Fill time is where the minutes go."
+    "LOTO follows six steps, and all six are done before work starts: prepare, notify, isolate, lock and tag, release stored energy, verify.",
+    "Verify is the step skipped under time pressure. Test that the energy is actually gone. It is not a paperwork step.",
+    "Everyone working on the machine puts on their own personal lock. Locks are never shared, handed over or removed by anyone else.",
+    "Stored energy counts: bleed hydraulic lines, vent pneumatics, discharge capacitors before anyone opens up a cylinder, wheel or gearbox.",
+    "LOTO is the operational side of LSR 3 (Energy Isolation). SWI 21 (JRAR-ENGI-CLOT-SWIN-001) is the governing document."
   ],
-  "apply": "Time one truck at the EX262 loading face from spot to departure. If fill is over 4 minutes or the bucket cycle is over 32 seconds, note whether the cause is oversize rock, loader positioning or the operator.",
-  "generatedAt": "2026-12-28T05:27:51"
+  "apply": "Walk the workshop bays during a breakdown and count the locks on the machine against the people working on it. A mismatch, or a lock-free machine with hands inside it, gets stopped on the spot.",
+  "generatedAt": "2026-12-29T05:27:49"
 }
