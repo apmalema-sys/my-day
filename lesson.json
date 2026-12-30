@@ -1,15 +1,15 @@
 {
-  "date": "2026-12-29",
-  "topic": "LOTO: Control of Hazardous Energy",
-  "title": "LOTO: Control of Hazardous Energy",
-  "body": "A machine that looks stopped can still hold hydraulic pressure, air or electrical charge. If isolation is rushed on a truck or excavator in the workshop, someone gets hurt. It is also a defined LSR 3 violation.",
+  "date": "2026-12-30",
+  "topic": "Life Saving Rules",
+  "title": "Life Saving Rules",
+  "body": "A rule that only gets enforced when something goes wrong isn't a rule. At ADW, four of the nine LSRs are live every shift, and a skipped brake check or a bypassed pre-start is the same violation whether or not anyone gets hurt.",
   "keyPoints": [
-    "LOTO follows six steps, and all six are done before work starts: prepare, notify, isolate, lock and tag, release stored energy, verify.",
-    "Verify is the step skipped under time pressure. Test that the energy is actually gone. It is not a paperwork step.",
-    "Everyone working on the machine puts on their own personal lock. Locks are never shared, handed over or removed by anyone else.",
-    "Stored energy counts: bleed hydraulic lines, vent pneumatics, discharge capacitors before anyone opens up a cylinder, wheel or gearbox.",
-    "LOTO is the operational side of LSR 3 (Energy Isolation). SWI 21 (JRAR-ENGI-CLOT-SWIN-001) is the governing document."
+    "Four LSRs run through every load-and-haul shift: Line of Fire, Mobile Equipment, Geotechnical Ground Control, and Energy Isolation.",
+    "Anyone on site can stop unsafe work, without fear of retaliation, as long as they don't expose themselves to risk doing it. Reinforce this with shift bosses, foremen and operators as an expectation, not just permission.",
+    "Report a violation immediately to the area supervisor. The supervisor notifies HSS straight away. The LSR Committee investigates, with the final report due within 15 calendar days.",
+    "MSHEM-06.01 §5.1.11 is clear: action is taken every time a rule is violated, not only when a loss follows.",
+    "The BUL fatality action list shows four gaps against our documented controls: horn protocol, camp travel plan, six-consecutive-day roster limit, and site-discipline rules. The roster limit matters most, because it matches the DT-128 fatigue root cause."
   ],
-  "apply": "Walk the workshop bays during a breakdown and count the locks on the machine against the people working on it. A mismatch, or a lock-free machine with hands inside it, gets stopped on the spot.",
-  "generatedAt": "2026-12-29T05:27:49"
+  "apply": "Check that brake-test sign-offs at the start of shift are real, because a bypassed check is an EHSS Critical Systems Bypass and we've already caught two this season.",
+  "generatedAt": "2026-12-30T05:27:53"
 }
