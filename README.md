@@ -19,7 +19,7 @@ Everything you enter (inspections, events, cycles, handovers, settings) is store
 
 ## Send to CoWork
 
-Set a sync email under **More**. "Send to CoWork" then opens a pre-addressed email whose subject and body the CoWork inbox task reads. The subjects (`[Pit Inspection]`, `[LSR & SOPs]`, `[Events Log]`, `[Cycle Log]`, `[Shift Handover]`) and the report text are a contract with that task — keep them stable. The inspection report is too long for an email link, so it is copied to the clipboard for pasting.
+Set a sync email under **More**. "Send to CoWork" then opens a pre-addressed email whose subject and body the CoWork inbox task reads. The subjects (`[Pit Inspection]`, `[LSR & SOPs]`, `[Events Log]`, `[Cycle Log]`, `[Shift Handover]`, `[Blast Estimate]`) and the report text are a contract with that task — keep them stable. The inspection report is too long for an email link, so it is copied to the clipboard for pasting.
 
 ## Offline
 

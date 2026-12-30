@@ -1,7 +1,7 @@
 /* My Day service worker — keeps the app usable with no signal in the pit.
    Network first (so a new publish shows up straight away), falling back to the last good copy.
    The data feeds fall back to their cached copy and are flagged so the app can say "offline". */
-const CACHE = "myday-v6";
+const CACHE = "myday-v7";
 const SHELL = ["./", "index.html", "app.css", "js/content.js", "js/app.js", "js/dash.js", "js/timers.js", "js/extras.js", "js/blast.js", "js/field.js",
   "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 const FEEDS = /\/(insights|planning|lesson|knowledge)\.json$/;

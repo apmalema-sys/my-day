@@ -157,7 +157,7 @@ RENDER.overspill=function(){
       </div>
     </div>
     <div id="bl-results">${blastResultsHTML()}</div>
-    <div class="actions"><button class="btn" id="bl-copy">Copy estimate</button><button class="btn alt" id="bl-plan">Add to handover plan</button><button class="btn danger" id="bl-clear">Clear inputs</button></div>
+    <div class="actions"><button class="btn" id="bl-share">Send to CoWork</button><button class="btn alt" id="bl-copy">Copy estimate</button><button class="btn alt" id="bl-plan">Add to handover plan</button><button class="btn danger" id="bl-clear">Clear inputs</button></div>
     <div class="card"><details class="more"${changed?" open":""}><summary style="padding-top:0">Study factors</summary>
       <p class="note" style="margin:8px 0 12px">Means of the two studied blasts. Change only after a new study; leave a field blank to use the study value.</p>
       ${BLAST_FACTORS.map(([k,l,basis,dp])=>`<div class="field"><label for="bl-f-${k}">${l}</label><input id="bl-f-${k}" data-blf="${k}" type="number" inputmode="decimal" min="0" step="any" placeholder="${BLAST_F0[k].toFixed(dp)}" value="${esc(s.f[k]==null?"":s.f[k])}" /><p class="note" style="margin-top:5px">Study: ${BLAST_F0[k].toFixed(dp)} · ${basis}</p></div>`).join("")}
@@ -175,6 +175,7 @@ RENDER.overspill=function(){
   };
   el.oninput=onIn;el.onchange=onIn;
   $("#bl-copy").onclick=()=>{const md=blastReport();if(!md){toast("Enter the blast volume first");return;}copyText(md,"Estimate copied");};
+  $("#bl-share").onclick=()=>{const md=blastReport();if(!md){toast("Enter the blast volume first");return;}shareReport("[Blast Estimate] "+(blastSt.when?blastSt.when.slice(0,10):todayStr()),md);};
   $("#bl-plan").onclick=()=>{
     const r=blastCalc(blastSt);if(!r){toast("Enter the blast volume first");return;}
     const open=blastWhen(r.openAt),safe=blastWhen(r.safeAt);
