@@ -186,6 +186,7 @@ const ROUTES={
   crew:{title:"Pre-start",tab:"more",back:"more"},
   week:{title:"Weekly summary",tab:"more",back:"more"},
   reminders:{title:"Reminders",tab:"more",back:"more"},
+  overspill:{title:"Blast overspill",tab:"more",back:"more"},
   more:{title:"More",tab:"more"},
   handover:{title:"Shift handover",tab:"more",back:"more"},
   lesson:{title:"Daily lesson",tab:"more",back:"more"},
@@ -412,6 +413,7 @@ RENDER.more=function(){
       ${link("#handover","swap","Shift handover","Write and send the "+esc(ho.shift.toLowerCase())+" shift handover")}
       ${link("#focus","focus","Focus timer",fr?"Session running":"Pomodoro and deep-work sessions")}
       ${link("#timer/haul","timer","Cycle stopwatch","Haul cycle and excavator loading study")}
+      ${link("#overspill","blast","Blast overspill calculator","Overspill, edge cleaning and ramp closure for an open-edge blast")}
       ${link("#crew","crew","Pre-start attendance",crew.length?crew.length+" on the crew":"Tick off the crew at the toolbox talk")}
       ${link("#week","week","Weekly summary","Events, downtime, cycles and inspections for the week")}
       ${link("#reminders","bell","Reminders",remind.items.filter(r=>r.on).length+" switched on")}

@@ -200,6 +200,9 @@ details.more[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px);
 .field{margin-bottom:14px;}
 .field>label,.flabel{display:block;font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-bottom:6px;}
 .inp,.field input,.field textarea{width:100%;background:var(--surface);border:1px solid var(--line-2);border-radius:12px;padding:12px 13px;font-size:1rem;color:var(--ink);-webkit-appearance:none;appearance:none;min-height:48px;}
+.field select{width:100%;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center/16px;border:1px solid var(--line-2);border-radius:12px;padding:12px 34px 12px 13px;font-size:1rem;color:var(--ink);-webkit-appearance:none;appearance:none;min-height:48px;}
+.field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+.kv .k small{display:block;font-size:.7rem;color:var(--ink-3);margin-top:2px;line-height:1.35;}
 .field textarea,textarea.inp{min-height:84px;resize:vertical;line-height:1.45;display:block;}
 .inp:focus,.field input:focus,.field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
 .inp::placeholder,.field ::placeholder{color:var(--ink-3);}
