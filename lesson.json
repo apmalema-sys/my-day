@@ -1,15 +1,17 @@
 {
-  "date": "2026-12-30",
-  "topic": "Life Saving Rules",
-  "title": "Life Saving Rules",
-  "body": "A rule that only gets enforced when something goes wrong isn't a rule. At ADW, four of the nine LSRs are live every shift, and a skipped brake check or a bypassed pre-start is the same violation whether or not anyone gets hurt.",
+  "date": "2026-12-31",
+  "topic": "Hydraulic Rock Breaker",
+  "title": "Hydraulic Rock Breaker",
+  "body": "Oversize that won't pass the grizzly stops crusher feed and idles trucks. A breaker run badly turns that into a destroyed tool, a damaged excavator and rock chips flying at people inside the exclusion zone.",
   "keyPoints": [
-    "Four LSRs run through every load-and-haul shift: Line of Fire, Mobile Equipment, Geotechnical Ground Control, and Energy Isolation.",
-    "Anyone on site can stop unsafe work, without fear of retaliation, as long as they don't expose themselves to risk doing it. Reinforce this with shift bosses, foremen and operators as an expectation, not just permission.",
-    "Report a violation immediately to the area supervisor. The supervisor notifies HSS straight away. The LSR Committee investigates, with the final report due within 15 calendar days.",
-    "MSHEM-06.01 §5.1.11 is clear: action is taken every time a rule is violated, not only when a loss follows.",
-    "The BUL fatality action list shows four gaps against our documented controls: horn protocol, camp travel plan, six-consecutive-day roster limit, and site-discipline rules. The roster limit matters most, because it matches the DT-128 fatigue root cause."
+    "Stop the instant the rock breaks. Blank firing (idle strokes, prying off the tool) is the biggest single cause of hammer damage.",
+    "Never hammer one spot for more than 15 seconds. Dust builds under the tool, dampens the impact and deforms the tip.",
+    "Hold the tool at 90° to the rock, feed along its axis. Right feed force is when the excavator starts to feel light. Too much lifts the tracks and it drops hard on break.",
+    "50 m exclusion applies. Anyone inside it without PPE means stop the hammer. Cab needs bullet-proof glass or mesh guard.",
+    "Hammer is not a lever, lifter, boulder mover or floor sweeper. Use the lower housing to move rock.",
+    "Stop immediately on heavy hose vibration (punctured accumulator) or oil along the tool shaft (seal failure). That is a workshop job, not a field fix.",
+    "Never run with boom, stick or bucket cylinders fully extended or retracted. Sloped or rough ground needs an FLRA first."
   ],
-  "apply": "Check that brake-test sign-offs at the start of shift are real, because a bypassed check is an EHSS Critical Systems Bypass and we've already caught two this season.",
-  "generatedAt": "2026-12-30T05:27:53"
+  "apply": "At the ROM pad, watch the breaker operator at the grizzly: does the hammer stop on the break, or keep idling into the rock?",
+  "generatedAt": "2026-12-31T05:27:27"
 }
