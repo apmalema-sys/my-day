@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-31T11:32:26",
+  "generatedAt": "2026-12-31T14:36:39",
   "date": "2026-12-31",
-  "runNumber": 298,
-  "summary": "1. Dec 30 moved 24,645 BCM against 22,706 BCM (109%), with a 2.5 h stand-down. 2. 2. MTD is 765,700 BCM, 5,057 BCM (13,653 t) ahead; Dec 31 needs 17,649 BCM. 3. 3. Ore was 2,595 t and 104,181 t is left, so the ore target will be missed. 4. 4. Blast 26 fired 38,375 BCM on 840-501 and 840-502. 5. 5. Excavators were at 66.37% and trucks at 85.83% (Final Report); drilling 3,005 m, 120% of target.",
+  "runNumber": 299,
+  "summary": "1. Dec 30 moved 24,645 BCM against 22,706 BCM (109%), with a stand-down of 2.5 to 3 h. 2. 2. MTD is 765,700 BCM, 5,057 BCM (13,653 t) ahead; Dec 31 needs 17,649 BCM. 3. 3. Ore was 2,595 t and 104,181 t is left, so the ore target will be missed. 4. 4. Excavators were at 66.37% and trucks at 85.83% (Final Report); drilling 3,005 m, 120% of target. 5. 5. The average haul was 3.00 km, from 3.33 km.",
   "kpis": [
     {
       "label": "MTD BCM",
