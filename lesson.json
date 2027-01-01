@@ -1,17 +1,15 @@
 {
-  "date": "2026-12-31",
-  "topic": "Hydraulic Rock Breaker",
-  "title": "Hydraulic Rock Breaker",
-  "body": "Oversize that won't pass the grizzly stops crusher feed and idles trucks. A breaker run badly turns that into a destroyed tool, a damaged excavator and rock chips flying at people inside the exclusion zone.",
+  "date": "2027-01-01",
+  "topic": "ADW contract and scope of work",
+  "title": "ADW contract and scope of work",
+  "body": "Miss the 80% availability or utilization line, or push a location 15% over schedule without written approval, and the contract turns it into recovery plans at our cost, a 10% shortfall charge, or stop-work on that location.",
   "keyPoints": [
-    "Stop the instant the rock breaks. Blank firing (idle strokes, prying off the tool) is the biggest single cause of hammer damage.",
-    "Never hammer one spot for more than 15 seconds. Dust builds under the tool, dampens the impact and deforms the tip.",
-    "Hold the tool at 90° to the rock, feed along its axis. Right feed force is when the excavator starts to feel light. Too much lifts the tracks and it drops hard on break.",
-    "50 m exclusion applies. Anyone inside it without PPE means stop the hammer. Cab needs bullet-proof glass or mesh guard.",
-    "Hammer is not a lever, lifter, boulder mover or floor sweeper. Use the lower housing to move rock.",
-    "Stop immediately on heavy hose vibration (punctured accumulator) or oil along the tool shaft (seal failure). That is a workshop job, not a field fix.",
-    "Never run with boom, stick or bucket cylinders fully extended or retracted. Sloped or rough ground needs an FLRA first."
+    "Availability or utilization not above 80% while it hits mining quantities (cl. 6.5): recovery plan in 5 calendar days, cause report within 3 days of request, all at our cost, shortfall recovered in the same quarter.",
+    "Moving 15% or more above the scheduled material in a location in a month (cl. 6.4) needs written approval from the Employer's Representative. Without it we stop that location once the scheduled quantity is hit. Over-production without approval also means idle time is not stand-by (18.2.14).",
+    "Two consecutive weeks of missed scheduled quantities (cl. 6.6): the Employer brings in extra equipment at our expense. A monthly shortfall from our sole negligence costs 10% of the contracted mining cost (6.7).",
+    "A loading unit down for a continuous 24 hours (5.10): we recover the lost production with the swing loader at our cost.",
+    "Payment follows the end-of-month survey. Dump material outside staked limits is rehandled free (9.9.1), and rejected drill patterns are redrilled at our cost (9.1.11–9.1.12)."
   ],
-  "apply": "At the ROM pad, watch the breaker operator at the grizzly: does the hammer stop on the break, or keep idling into the rock?",
-  "generatedAt": "2026-12-31T05:27:27"
+  "apply": "Any excavator or truck sitting down past 24 hours at the face: log the cause and the swing-loader cover straight away, because that is the clock the contract is running on.",
+  "generatedAt": "2027-01-01T05:27:31"
 }
