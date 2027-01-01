@@ -146,7 +146,7 @@
       const pend = state.pending.filter(p => p.kind === 'transfer').map(p => Object.assign({}, p, { month: p.date.slice(0, 7), pending: true }));
       const accounts = transfers.accounts.slice();
       pend.forEach(p => [p.from, p.to].forEach(n => { if (/^loan to /i.test(n) && !accounts.some(a => a.name.toLowerCase() === n.toLowerCase())) accounts.push({ name: n, type: 'Money lent', opening: 0 }); }));
-      transfers = Object.assign({}, transfers, { entries: transfers.entries.concat(pend), accounts });
+      transfers = Object.assign({}, transfers, { entries: patch(transfers.entries, 'transfer').concat(pend), accounts });
     }
     return Object.assign({}, m, { actuals: patch(m.actuals, 'actual').concat(extra), inputs, incomeLog, transfers });
   }
@@ -274,6 +274,18 @@
         const stale = [];
         for (const p of rowEdits) {
           const isInc = p.target === 'income';
+          if (p.target === 'transfer') {
+            const tr = model.transfers, cur = tr && tr.entries.find(e => e.excelRow === p.row), b = p.before;
+            if (!cur || cur.date !== b.date || Math.round(cur.amount) !== Math.round(b.amount) || cur.from !== b.from || cur.to !== b.to) { stale.push(p); continue; }
+            const c = tr.cols, cells = {};
+            if (p.after) {
+              const a = p.after, [y, mo, d] = a.date.split('-').map(Number);
+              cells[c.date] = XW.toSerial(y, mo, d); cells[c.from] = a.from; cells[c.to] = a.to; cells[c.amount] = a.amount;
+              if (c.desc) cells[c.desc] = a.desc || '';
+            } else ['date', 'from', 'to', 'amount', 'desc'].forEach(k => { if (c[k]) cells[c[k]] = null; });
+            ops.push({ sheet: tr.name, row: p.row, cells });
+            continue;
+          }
           if (isInc && !model.incomeLog) { stale.push(p); continue; }
           const list = isInc ? model.incomeLog.entries : model.actuals;
           const cur = list.find(e => e.excelRow === p.row);
@@ -384,6 +396,7 @@
     ];
     let h = (mon === todayISO().slice(0, 7) ? reminderHtml(m) : '') + statusHtml(m, mon);
     h += '<div class="tiles" style="margin-top:12px">' + tiles.map(t => '<div class="tile"><div class="k">' + t[0] + '</div><div class="v">' + t[1] + '</div><div class="d">' + t[2] + '</div></div>').join('') + '</div>';
+    h += cashCheckCard(m, mon) + comingUpHtml(m);
     h += '<div class="card"><h2>Plan used</h2><div class="row"><span>' + fmt(s.actual) + ' of ' + fmt(s.plan) + '</span><span class="n">' + pct(s.actual, s.plan) + '</span></div>' + meter(s.actual, s.plan, pace, true) + '<div class="muted">Bar = spend vs plan · tick = share of month elapsed</div></div>';
 
     h += forecastHtml(m, mon, s, closing);
@@ -515,6 +528,41 @@
     return ks.map(k => '<div class="row muted"><span>Expected back in ' + FM.monthLabel(k) + '</span><span class="n">' + fmt(tr.paybacks[k].plan) +
       ' · received ' + fmt(tr.paybacks[k].received) + '</span></div>').join('');
   }
+  const help = t => '<details class="help"><summary>What is this?</summary><div class="muted">' + t + '</div></details>';
+  const OPEN0 = { balances: true };
+  /** A card that folds: title and headline figure stay visible, the body opens on tap. */
+  function sec(key, title, head, body, tag, attrs) {
+    const open = Object.assign({}, OPEN0, LS.get('open', {}))[key];
+    return '<' + (tag || 'div') + ' class="card sec"' + (attrs || '') + '><details data-sec="' + key + '"' + (open ? ' open' : '') + '><summary><h2>' + title + '</h2><span class="n">' + (head || '') + '</span><span class="chev">&#8250;</span></summary>' + body + '</details></' + (tag || 'div') + '>';
+  }
+  /** Bank balances against the closing balance Excel computed. Zero difference = every shilling is explained. */
+  function cashCheckCard(m, mon) {
+    const closing = m.cash.closingActual && m.cash.closingActual[mon];
+    const bals = (m.inputs || []).filter(i => i.group === 'balances');
+    if (!closing || !bals.some(b => b.values[mon])) return '';
+    const total = bals.reduce((t, b) => t + (b.values[mon] || 0), 0), diff = Math.round(total - closing);
+    return '<div class="card check ' + (diff ? 'bad' : 'good') + '" data-goto="cash" role="button" tabindex="0"><div class="row"><strong>' + (diff ? 'Cash does not match' : '&#10003; Cash reconciled') + '</strong><strong class="n ' + (diff ? 'neg' : 'pos') + '">' + (diff ? signed(diff) : '0') + '</strong></div>' +
+      '<div class="row muted"><span>In accounts ' + fmt(total) + '</span><span>computed ' + fmt(closing) + '</span></div></div>';
+  }
+  /** Money movements planned for this month and the next ones: paybacks, savings and big project payments. */
+  function comingUpHtml(m) {
+    const cur = todayISO().slice(0, 7), items = [], tr = m.transfers;
+    const months = m.months.filter(k => k >= cur);
+    months.forEach(k => {
+      const pb = tr && tr.paybacks[k] ? Math.max(0, (tr.paybacks[k].plan || 0) - (tr.paybacks[k].received || 0)) : 0;
+      if (pb) items.push({ k, label: 'Payback expected', v: pb, cls: 'pos', sign: '+' });
+      const from = (m.cash.fromSavings && m.cash.fromSavings[k] || 0) - (tr && tr.paybacks[k] ? tr.paybacks[k].plan || 0 : 0);
+      if (from > 0) items.push({ k, label: 'From savings', v: from, cls: 'pos', sign: '+' });
+      const to = m.cash.toSavings && m.cash.toSavings[k] || 0;
+      if (to > 0) items.push({ k, label: 'To savings', v: to, cls: '', sign: '' });
+    });
+    const cat = m.categories.find(c => /construct/i.test(c));
+    if (cat) months.filter(k => k > cur).forEach(k => m.lines.filter(l => l.category === cat).forEach(l => { if ((l.plan[k] || 0) >= 1000000) items.push({ k, label: l.line, v: l.plan[k], cls: '', sign: '' }); }));
+    if (!items.length) return '';
+    items.sort((a, b) => a.k.localeCompare(b.k));
+    return '<div class="card"><h2>Coming up</h2>' + items.slice(0, 6).map(i => '<div class="row"><span>' + FM.monthLabel(i.k) + ' · ' + esc(i.label) + '</span><span class="n ' + i.cls + '">' + i.sign + fmt(i.v) + '</span></div>').join('') +
+      help('Planned money movements from the workbook: expected paybacks (Transfers tab), transfers from and to savings (Income &amp; Cash Flow) and project payments of 1,000,000 or more (Budget Plan).') + '</div>';
+  }
   function payback(m, mon) { const p = m.transfers && m.transfers.paybacks[mon]; return p ? p.plan || 0 : 0; }
   function cashTile(m, mon) {
     const bals = (m.inputs || []).filter(i => i.group === 'balances');
@@ -597,7 +645,7 @@
     const cur = inp.values[mon] || 0, locked = inp.locked[mon], pend = inp.pendingAt && inp.pendingAt[mon];
     const ph = inp.add ? '+ amount' : 'new value';
     return '<div class="item"><div class="row"><label for="in-' + esc(inp.key) + '" style="margin:0;color:var(--ink);font-size:15px">' + esc(inp.label) + '</label><span class="n">' + fmt(cur) + (pend ? ' <span class="muted">(waiting)</span>' : '') + '</span></div>' +
-      (locked ? '<div class="muted">' + (/^tim:(dep|wd)$/.test(inp.key) && state.model.transfers ? 'Filled from the Transfers log. Add a transfer above instead.' : 'Calculated by a formula in Excel for ' + FM.monthLabel(mon) + '.') + '</div>'
+      (locked ? '<div class="muted">' + (/^tim:(dep|wd)$/.test(inp.key) && state.model.transfers ? 'Filled from the Transfers log. Add a transfer under Add instead.' : 'Calculated by a formula in Excel for ' + FM.monthLabel(mon) + '.') + '</div>'
         : '<input id="in-' + esc(inp.key) + '" class="num" data-key="' + esc(inp.key) + '" inputmode="decimal" placeholder="' + ph + '" style="margin-top:6px">') + inflowHint(inp, mon) + '</div>';
   }
   /** The workbook uses actual inflows INSTEAD of the plan once anything is entered, so explain that and offer the plan figure. */
@@ -609,7 +657,7 @@
       (inp.values[mon] ? '' : '<div style="margin-top:6px"><button type="button" class="secondary" data-fill="' + plan + '" data-for="in-inc:actual">Fill with plan (' + fmt(plan) + ')</button></div>') + '</div>';
   }
   function renderCash() {
-    const m = effective(), mon = state.month, inputs = m.inputs || [];
+    const m = effective(), mon = state.month, inputs = m.inputs || [], ml = FM.monthLabel(mon);
     monthChips($('#cashMonths'));
     const g = k => inputs.filter(i => i.group === k);
     const order = { 'tim:stmt': 0, 'tim:dep': 1, 'tim:wd': 2, 'inc:actual': 0, 'inc:saccos': 1, 'inc:other': 2, 'inc:loan': 3 };
@@ -619,45 +667,40 @@
     if (bals.length) {
       const total = bals.reduce((s, b) => s + (b.values[mon] || 0), 0);
       const diff = m.cash.diff && m.cash.diff[mon];
-      h += '<form class="card" data-group="balances"><h2>Account balances · ' + FM.monthLabel(mon) + '</h2><div class="muted">Type today\'s balance (' + today + '). It replaces the figure for ' + FM.monthLabel(mon) + ', so the last one you enter becomes the month-end balance.</div>' +
+      h += sec('balances', 'Account balances', fmt(total),
+        help('Type today\'s balance (' + today + '). It replaces the figure for ' + ml + ', so the last one you enter becomes the month-end balance.') +
         bals.map(b => inputRow(b, mon)).join('') +
         '<div class="item"><div class="row"><strong>Total cash</strong><strong class="n">' + fmt(total) + '</strong></div>' +
         (diff ? '<div class="row muted"><span>Unexplained difference (last Excel calc)</span><span class="n ' + (diff ? 'neg' : '') + '">' + fmt(diff) + '</span></div>' : '') + '</div>' +
         cashCheck(m, mon) +
-        '<button class="primary" type="submit">Save balances</button></form>';
-    }
-    let timH = '';
-    if (tim.length) {
-      const growth = m.timiza && m.timiza.growth && m.timiza.growth[mon];
-      timH += '<form class="card" data-group="timiza"><h2>Timiza Funds · ' + FM.monthLabel(mon) + '</h2><div class="muted">Enter the month-end statement balance from the Zan app. ' + (m.transfers ? 'Deposits and withdrawals come from the Transfers log.' : 'Deposits and withdrawals are added to the month total.') + '</div>' +
-        tim.map(b => inputRow(b, mon)).join('') +
-        (growth ? '<div class="item"><div class="row muted"><span>Growth (interest) – Excel</span><span class="n">' + fmt(growth) + '</span></div></div>' : '') +
-        replaceToggle('timiza') + '<button class="primary" type="submit">Save Timiza</button></form>';
+        '<button class="primary" type="submit">Save balances</button>', 'form', ' data-group="balances"');
     }
     const il = m.incomeLog;
     if (il) {
       const mine = il.entries.filter(e => e.month === mon);
       const logged = mine.reduce((t, e) => t + e.amount, 0);
       const plan = m.cash.inflowsPlan && m.cash.inflowsPlan[mon];
-      h += '<form class="card" id="incomeForm" autocomplete="off"><h2>Income Log · ' + FM.monthLabel(mon) + '</h2>' +
+      h += sec('income', 'Income', fmt(logged),
         '<div class="row"><span>Logged this month</span><strong class="n">' + fmt(logged) + '</strong></div>' +
         (plan ? '<div class="row muted"><span>Planned inflows</span><span class="n">' + fmt(plan) + '</span></div>' + meter(logged, plan, null) : '') +
-        '<div class="muted" style="margin-top:6px">Log every income as it arrives – salary included. Money paid back by someone you lent to is a transfer, not income. The month\'s total becomes “Actual new inflows received”' + (plan ? '; until the first entry, Excel uses the plan.' : '.') + '</div>' +
-        '<label for="iAmount">Amount (TZS)</label><input id="iAmount" class="amount" inputmode="numeric" placeholder="0">' +
-        '<div class="two"><div><label for="iDate">Date</label><input id="iDate" type="date" value="' + todayISO() + '"></div>' +
-        '<div><label for="iType">Type</label><select id="iType">' + il.types.map(t => '<option>' + esc(t) + '</option>').join('') + '</select></div></div>' +
-        '<label for="iSource">Source / payer</label><input id="iSource" placeholder="e.g. JRAR salary, rent, consulting">' +
-        '<div class="two"><div><label for="iAccount">Account</label><select id="iAccount">' + m.accounts.map(a => '<option>' + esc(a) + '</option>').join('') + '</select></div>' +
-        '<div><label for="iOverride">Budget month</label><select id="iOverride"><option value="">Same as date</option>' + m.months.map(k => '<option value="' + k + '"' + (k === mon && mon !== todayISO().slice(0, 7) ? ' selected' : '') + '>' + FM.monthLabel(k) + '</option>').join('') + '</select></div></div>' +
-        '<label for="iDesc">Description</label><input id="iDesc" placeholder="Optional">' +
-        '<button class="primary" type="submit">Save income</button>' +
-        (mine.length ? '<div style="margin-top:12px">' + mine.slice().reverse().map(e => entryHtml(e, !!e.pending)).join('') + '</div>' : '') + '</form>';
+        '<button class="secondary wide" type="button" data-add="income">Add income</button>' +
+        (mine.length ? '<div style="margin-top:8px">' + mine.slice().reverse().map(e => entryHtml(e, !!e.pending)).join('') + '</div>' : '<div class="muted" style="margin-top:8px">Nothing logged for ' + ml + ' yet.</div>'));
     }
-    h += transfersHtml(m, mon) + timH;
+    h += transfersHtml(m, mon);
+    if (tim.length) {
+      const growth = m.timiza && m.timiza.growth && m.timiza.growth[mon];
+      const stmt = tim.find(t => t.key === 'tim:stmt');
+      h += sec('timiza', 'Timiza Funds', stmt && stmt.values[mon] ? fmt(stmt.values[mon]) : '',
+        help('Enter the month-end statement balance from the Zan app. ' + (m.transfers ? 'Deposits and withdrawals come from the Transfers log.' : 'Deposits and withdrawals are added to the month total.')) +
+        tim.map(b => inputRow(b, mon)).join('') +
+        (growth ? '<div class="item"><div class="row muted"><span>Growth (interest) – Excel</span><span class="n">' + fmt(growth) + '</span></div></div>' : '') +
+        replaceToggle('timiza') + '<button class="primary" type="submit">Save Timiza</button>', 'form', ' data-group="timiza"');
+    }
     const incShown = il ? inc.filter(i => i.key !== 'inc:actual') : inc;
     if (incShown.length) {
-      h += '<form class="card" data-group="income"><h2>' + (il ? 'Saccos interest & income plan · ' : 'Income · ') + FM.monthLabel(mon) + '</h2><div class="muted">Received amounts are added to the month total. Plan figures replace the value.</div>' +
-        incShown.map(b => inputRow(b, mon)).join('') + replaceToggle('income') + '<button class="primary" type="submit">' + (il ? 'Save' : 'Save income') + '</button></form>';
+      h += sec('incplan', (il ? 'Saccos interest & income plan' : 'Income plan'), '',
+        help('Received amounts are added to the month total. Plan figures replace the value.') +
+        incShown.map(b => inputRow(b, mon)).join('') + replaceToggle('income') + '<button class="primary" type="submit">' + (il ? 'Save' : 'Save income') + '</button>', 'form', ' data-group="income"');
     }
     if (!h) h = '<div class="card muted">No balance, Timiza or income rows were found in the workbook.</div>';
     $('#cashBody').innerHTML = h;
@@ -670,31 +713,69 @@
     const row = (l, x) => '<div class="row muted"><span>' + l + '</span><span class="n">' + signed(x) + '</span></div>';
     return '<div class="item"><div class="row"><span>Closing balance (computed)</span><span class="n">' + fmt(v('closingActual')) + '</span></div>' +
       (c.transfersNet ? row('Transfers in / out of cash', v('transfersNet')) : '') + (c.paidOther ? row('Paid in another month', v('paidOther')) : '') + (c.recvOther ? row('Received in another month', v('recvOther')) : '') +
-      '<div class="muted">As last calculated in Excel. Total cash should equal the computed closing balance.</div></div>';
+      help('As last calculated in Excel. Total cash should equal the computed closing balance.') + '</div>';
   }
   function transfersHtml(m, mon) {
     const tr = m.transfers;
     if (!tr) return '';
-    const names = tr.accounts.map(a => a.name), opt = (list, sel) => list.map(n => '<option' + (n === sel ? ' selected' : '') + '>' + esc(n) + '</option>').join('');
-    const cash = tr.accounts.filter(a => a.type === 'Cash').map(a => a.name), pots = tr.accounts.filter(a => a.type === 'Savings').map(a => a.name);
     const mine = tr.entries.filter(e => e.month === mon || (mon === m.months[0] && e.month < mon)).slice().reverse();   // rows dated before the first month show under it
     const lent = FM.lentSummary(tr);
-    let h = '<form class="card" id="transferForm" autocomplete="off"><h2>Transfers · ' + FM.monthLabel(mon) + '</h2>' +
-      '<div class="muted">Money moved, not spent: to or from savings, between accounts, lent to someone or paid back. Never spending or income.</div>';
-    if (lent.people.length) h += '<div class="item"><div class="row"><span>Money lent, still owed to you</span><strong class="n">' + fmt(lent.total) + '</strong></div>' +
-      lent.people.filter(p => p.owed).map(p => '<div class="row muted"><span>' + esc(p.name.replace(/^loan to /i, '')) + '</span><span class="n">' + signed(p.owed) + '</span></div>').join('') +
+    let b = '';
+    if (lent.people.length) b += '<div class="item"><div class="row"><span>Money lent, still owed to you</span><strong class="n">' + fmt(lent.total) + '</strong></div>' +
+      lent.people.filter(p => p.owed).map(p => '<div class="row muted" style="align-items:center"><span>' + esc(p.name.replace(/^loan to /i, '')) + ' · ' + signed(p.owed) + '</span>' +
+        (p.owed > 0 ? '<button class="secondary small" type="button" data-payback="' + esc(p.name) + '" data-owed="' + p.owed + '">Paid back</button>' : '') + '</div>').join('') +
       paybackRows(tr) + '</div>';
-    h += '<label for="tAmount">Amount (TZS)</label><input id="tAmount" class="amount" inputmode="numeric" placeholder="0">' +
+    b += '<button class="secondary wide" type="button" data-add="transfer">Add transfer</button>' +
+      (mine.length ? '<div style="margin-top:8px">' + mine.map(e => entryHtml(Object.assign({ kind: 'transfer', what: FM.transferKind(tr, e) }, e), !!e.pending)).join('') + '</div>' : '<div class="muted" style="margin-top:8px">No transfers in ' + FM.monthLabel(mon) + '.</div>') +
+      help('Money moved, not spent: to or from savings, between accounts, lent to someone or paid back. Never spending or income. Tap a row to change or delete it.');
+    return sec('transfers', 'Transfers', lent.total ? 'owed ' + fmt(lent.total) : (mine.length ? String(mine.length) : ''), b);
+  }
+  function incomeFormHtml(m, mon) {
+    const il = m.incomeLog;
+    if (!il) return '<div class="card muted">The workbook has no Income Log tab.</div>';
+    const plan = m.cash.inflowsPlan && m.cash.inflowsPlan[mon];
+    return '<form class="card" id="incomeForm" autocomplete="off"><h2>New income</h2>' +
+      '<label for="iAmount">Amount (TZS)</label><input id="iAmount" class="amount" inputmode="numeric" placeholder="0">' +
+      '<div class="two"><div><label for="iDate">Date</label><input id="iDate" type="date" value="' + todayISO() + '"></div>' +
+      '<div><label for="iType">Type</label><select id="iType">' + il.types.map(t => '<option>' + esc(t) + '</option>').join('') + '</select></div></div>' +
+      '<label for="iSource">Source / payer</label><input id="iSource" placeholder="e.g. JRAR salary, rent, consulting">' +
+      '<div class="two"><div><label for="iAccount">Account</label><select id="iAccount">' + m.accounts.map(a => '<option>' + esc(a) + '</option>').join('') + '</select></div>' +
+      '<div><label for="iOverride">Budget month</label><select id="iOverride"><option value="">Same as date</option>' + m.months.map(k => '<option value="' + k + '">' + FM.monthLabel(k) + '</option>').join('') + '</select></div></div>' +
+      '<label for="iDesc">Description</label><input id="iDesc" placeholder="Optional">' +
+      '<button class="primary" type="submit">Save income</button>' +
+      help('Log every income as it arrives – salary included. Money paid back by someone you lent to is a transfer, not income. The month\'s total becomes “Actual new inflows received”' + (plan ? '; until the first entry, Excel uses the plan.' : '.')) + '</form>';
+  }
+  function transferFormHtml(m) {
+    const tr = m.transfers;
+    if (!tr) return '<div class="card muted">The workbook has no Transfers tab.</div>';
+    const names = tr.accounts.map(a => a.name), opt = (list, sel) => list.map(n => '<option' + (n === sel ? ' selected' : '') + '>' + esc(n) + '</option>').join('');
+    const cash = tr.accounts.filter(a => a.type === 'Cash').map(a => a.name), pots = tr.accounts.filter(a => a.type === 'Savings').map(a => a.name);
+    return '<form class="card" id="transferForm" autocomplete="off"><h2>New transfer</h2>' +
+      '<label for="tAmount">Amount (TZS)</label><input id="tAmount" class="amount" inputmode="numeric" placeholder="0">' +
       '<div class="two"><div><label for="tFrom">From</label><select id="tFrom">' + opt(names, cash[0]) + '</select></div>' +
       '<div><label for="tTo">To</label><select id="tTo">' + opt(names, pots[pots.length - 1] || names[1]) + '<option value="__new">New person…</option></select></div></div>' +
       '<div id="tWhoBox" hidden><label for="tWho">Person\'s name</label><input id="tWho" placeholder="Name"></div>' +
       '<div class="two"><div><label for="tDate">Date</label><input id="tDate" type="date" value="' + todayISO() + '"></div>' +
       '<div><label for="tDesc">Description</label><input id="tDesc" placeholder="Optional"></div></div>' +
-      '<div class="hint">Lending: From your account, To the person. A payback is the reverse. School costs paid straight from CRDB01, and Saccos or Expats contributions, go under Add instead.</div>' +
       '<button class="primary" type="submit">Save transfer</button>' +
-      (mine.length ? '<div style="margin-top:12px">' + mine.map(e => entryHtml(Object.assign({ kind: 'transfer', what: FM.transferKind(tr, e) }, e), !!e.pending)).join('') + '</div>' : '') + '</form>';
-    return h;
+      help('Lending: From your account, To the person. A payback is the reverse. School costs paid straight from CRDB01, and Saccos or Expats contributions, are spending: log them under Spend.') + '</form>';
   }
+  /** Replace a box's content but keep what was typed in it (a sync can finish while a form is half filled). */
+  function keepVals(el, html) {
+    const vals = {};
+    el.querySelectorAll('input[id], select[id]').forEach(x => { vals[x.id] = x.value; });
+    el.innerHTML = html;
+    Object.keys(vals).forEach(id => { const x = el.querySelector('#' + id); if (!x) return; if (x.tagName === 'SELECT' && ![...x.options].some(o => o.value === vals[id])) return; x.value = vals[id]; });
+    const to = el.querySelector('#tTo'); if (to) el.querySelector('#tWhoBox').hidden = to.value !== '__new';
+  }
+  function renderAdd() {
+    const m = effective(), mode = state.amode || 'spend';
+    document.querySelectorAll('#amode [data-amode]').forEach(b => b.classList.toggle('on', b.dataset.amode === mode));
+    $('#addSpend').hidden = mode !== 'spend'; $('#addIncome').hidden = mode !== 'income'; $('#addTransfer').hidden = mode !== 'transfer';
+    keepVals($('#addIncome'), incomeFormHtml(m, state.month));
+    keepVals($('#addTransfer'), transferFormHtml(m));
+  }
+  function goAdd(mode) { state.amode = mode; show('add'); renderAdd(); document.querySelector('main').scrollTop = 0; }
   function submitTransfer() {
     const tr = effective().transfers, amount = parseNum($('#tAmount').value), from = $('#tFrom').value;
     let to = $('#tTo').value;
@@ -711,6 +792,7 @@
     if (FM.accountType(tr, from) === 'Cash' && FM.accountType(tr, to) === 'Budget line') { toast(to + ' has a budget line – log it under Add'); return; }
     state.pending.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: 'transfer', date, from, to, amount, desc: $('#tDesc').value.trim() });
     LS.set('pending', state.pending);
+    $('#tAmount').value = ''; $('#tDesc').value = ''; $('#tWho').value = '';
     render();
     toast('Saving…');
     sync();
@@ -763,6 +845,7 @@
     if (plan && !logged && amount < plan * 0.9 && !confirm('This is the first income logged for ' + FM.monthLabel(mon) + '.\n\nFrom now on Excel uses only the Income Log total (' + nf.format(amount) + ') as the month\'s inflows instead of the planned ' + nf.format(plan) + ' – so log the salary and other income for ' + FM.monthLabel(mon) + ' too.\n\nSave this entry?')) return;
     state.pending.push(entry);
     LS.set('pending', state.pending);
+    $('#iAmount').value = ''; $('#iSource').value = ''; $('#iDesc').value = '';
     render();
     toast('Saving…');
     sync();
@@ -867,9 +950,10 @@
     if (a.kind === 'transfer') {
       const d = a.date ? new Date(a.date + 'T00:00').toLocaleDateString([], { day: '2-digit', month: 'short' }) : '';
       const what = a.what || FM.transferKind(effective().transfers, a);
-      return '<div class="item entry"' + (pending ? ed : '') + '><div class="row"><span>' + esc(what) + '</span><span class="n">' + fmt(a.amount) + '</span></div><div class="row muted"><span>' + d + ' · ' + esc(a.from) + ' → ' + esc(a.to) + (a.desc ? ' · ' + esc(a.desc) : '') + '</span><span style="white-space:nowrap">' + (pending ? 'waiting ›' : 'row ' + a.excelRow) + '</span></div></div>';
+      const ted = pending ? ed : (a.excelRow ? ' data-edit="t:' + a.excelRow + '" role="button" tabindex="0"' : '');
+      return '<div class="item entry"' + ted + '><div class="row"><span>' + esc(what) + '</span><span class="n">' + fmt(a.amount) + '</span></div><div class="row muted"><span>' + d + ' · ' + esc(a.from) + ' → ' + esc(a.to) + (a.desc ? ' · ' + esc(a.desc) : '') + '</span><span style="white-space:nowrap">' + (pending ? 'waiting ›' : (a.edited ? 'edit waiting ›' : 'row ' + a.excelRow + ' ›')) + '</span></div></div>';
     }
-    if (a.kind === 'rowEdit') return '<div class="item entry"' + ed + '><div class="row"><span>' + (a.after ? 'Change' : 'Delete') + ' ' + (a.target === 'income' ? 'Income Log' : 'Actuals Log') + ' row ' + a.row + '</span><span class="n">' + fmt((a.after || a.before).amount) + '</span></div><div class="row muted"><span>' + esc(a.before.line || a.before.source || a.before.type || '') + '</span><span>waiting ›</span></div></div>';
+    if (a.kind === 'rowEdit') return '<div class="item entry"' + ed + '><div class="row"><span>' + (a.after ? 'Change' : 'Delete') + ' ' + LOGNAME[a.target] + ' row ' + a.row + '</span><span class="n">' + fmt((a.after || a.before).amount) + '</span></div><div class="row muted"><span>' + esc(a.before.line || a.before.source || a.before.type || (a.before.from ? a.before.from + ' → ' + a.before.to : '')) + '</span><span>waiting ›</span></div></div>';
     if (a.kind === 'input') return '<div class="item entry"' + ed + '><div class="row"><span>' + esc(a.label) + '</span><span class="n">' + (a.mode === 'add' ? '+' : '') + fmt(a.value) + '</span></div><div class="row muted"><span>' + FM.monthLabel(a.month) + (a.mode === 'add' ? ' · added to total' : ' · replaces value') + '</span><span>waiting</span></div></div>';
     const d = a.date ? new Date(a.date + 'T00:00').toLocaleDateString([], { day: '2-digit', month: 'short' }) : '';
     return '<div class="item entry"' + ed + '><div class="row"><span>' + esc(a.line) + '</span><span class="n">' + fmt(a.amount) + '</span></div><div class="row muted"><span>' + d + ' · ' + esc(a.category) + (a.desc ? ' · ' + esc(a.desc) : '') + '</span><span style="white-space:nowrap">' + tail + '</span></div></div>';
@@ -877,6 +961,7 @@
 
   // ---------- edit / delete ----------
   let editing = null;
+  const LOGNAME = { actual: 'Actuals Log', income: 'Income Log', transfer: 'Transfers' };
   function openEdit(ref) {
     const [t, key] = [ref.slice(0, 1), ref.slice(2)], m = effective(), base = state.model;
     let kind, entry, pendingItem = null;
@@ -886,8 +971,8 @@
       if (pendingItem.kind === 'input' || pendingItem.kind === 'rowEdit' || pendingItem.kind === 'transfer') { editing = { pendingItem, kind: 'queue' }; }
       else { kind = pendingItem.kind === 'income' ? 'income' : 'actual'; entry = pendingItem; }
     } else {
-      kind = t === 'i' ? 'income' : 'actual';
-      const list = kind === 'income' ? (m.incomeLog ? m.incomeLog.entries : []) : m.actuals;
+      kind = t === 'i' ? 'income' : t === 't' ? 'transfer' : 'actual';
+      const list = kind === 'income' ? (m.incomeLog ? m.incomeLog.entries : []) : kind === 'transfer' ? (m.transfers ? m.transfers.entries : []) : m.actuals;
       entry = list.find(e => e.excelRow === +key && !e.pending);
       if (!entry) return;
     }
@@ -898,13 +983,17 @@
       $('#editSave').hidden = true; $('#editDelete').textContent = 'Remove from queue';
       $('#editSheet').classList.add('on'); return;
     }
-    const orig = t === 'p' ? null : base && (kind === 'income' ? base.incomeLog.entries : base.actuals).find(e => e.excelRow === +key);
-    editing = { kind, pendingItem, row: t === 'p' ? null : +key, before: orig ? { date: orig.date, amount: orig.amount, line: orig.line, category: orig.category, type: orig.type, source: orig.source } : null };
+    const orig = t === 'p' ? null : base && (kind === 'income' ? base.incomeLog.entries : kind === 'transfer' ? base.transfers.entries : base.actuals).find(e => e.excelRow === +key);
+    editing = { kind, pendingItem, row: t === 'p' ? null : +key, before: orig ? { date: orig.date, amount: orig.amount, line: orig.line, category: orig.category, type: orig.type, source: orig.source, from: orig.from, to: orig.to } : null };
     const monthOpts = sel => '<option value="">Same as date</option>' + base.months.map(k => '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + FM.monthLabel(k) + '</option>').join('');
     const acctOpts = sel => base.accounts.concat(sel && !base.accounts.includes(sel) ? [sel] : []).map(a => '<option' + (a === sel ? ' selected' : '') + '>' + esc(a) + '</option>').join('');
     let h = '<label for="eAmount">Amount (TZS)</label><input id="eAmount" class="amount" inputmode="numeric" value="' + nf.format(entry.amount || 0) + '">' +
-      '<div class="two"><div><label for="eDate">Date</label><input id="eDate" type="date" value="' + esc(entry.date || '') + '"></div><div><label for="eAccount">Account</label><select id="eAccount">' + acctOpts(entry.account) + '</select></div></div>';
-    if (kind === 'actual') {
+      (kind === 'transfer' ? '<label for="eDate">Date</label><input id="eDate" type="date" value="' + esc(entry.date || '') + '">'
+        : '<div class="two"><div><label for="eDate">Date</label><input id="eDate" type="date" value="' + esc(entry.date || '') + '"></div><div><label for="eAccount">Account</label><select id="eAccount">' + acctOpts(entry.account) + '</select></div></div>');
+    if (kind === 'transfer') {
+      const names = m.transfers.accounts.map(a => a.name), o = sel => names.concat(sel && !names.includes(sel) ? [sel] : []).map(n => '<option' + (n === sel ? ' selected' : '') + '>' + esc(n) + '</option>').join('');
+      h += '<div class="two"><div><label for="eFrom">From</label><select id="eFrom">' + o(entry.from) + '</select></div><div><label for="eTo">To</label><select id="eTo">' + o(entry.to) + '</select></div></div>';
+    } else if (kind === 'actual') {
       const cats = base.categories.filter(c => base.lines.some(l => l.category === c));
       h += '<label for="eCategory">Category</label><select id="eCategory">' + cats.map(c => '<option' + (c === entry.category ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select>' +
         '<label for="eLine">Budget line</label><select id="eLine"></select>';
@@ -913,11 +1002,11 @@
         '<div><label for="eSource">Source / payer</label><input id="eSource" value="' + esc(entry.source || '') + '"></div></div>';
     }
     h += '<label for="eDesc">Description</label><input id="eDesc" value="' + esc(entry.desc || '') + '">' +
-      '<label for="eOverride">Budget month</label><select id="eOverride">' + monthOpts(entry.override || '') + '</select>';
+      (kind === 'transfer' ? '' : '<label for="eOverride">Budget month</label><select id="eOverride">' + monthOpts(entry.override || '') + '</select>');
     f.innerHTML = h;
     if (kind === 'actual') { editLines(entry.line); $('#eCategory').onchange = () => editLines(''); }
     $('#eAmount').oninput = e => { const n = parseNum(e.target.value); e.target.value = n ? nf.format(Math.floor(n)) : ''; };
-    $('#editTitle').textContent = t === 'p' ? 'Edit entry (not synced yet)' : 'Edit ' + (kind === 'income' ? 'Income Log' : 'Actuals Log') + ' row ' + key;
+    $('#editTitle').textContent = t === 'p' ? 'Edit entry (not synced yet)' : 'Edit ' + LOGNAME[kind] + ' row ' + key;
     $('#editSave').hidden = false; $('#editDelete').textContent = t === 'p' ? 'Remove entry' : 'Delete entry';
     $('#editSheet').classList.add('on');
   }
@@ -929,6 +1018,7 @@
   function closeEdit() { $('#editSheet').classList.remove('on'); editing = null; }
   function queue(item) { state.pending.push(item); LS.set('pending', state.pending); closeEdit(); render(); toast('Saving…'); sync(); }
   function editValues() {
+    if (editing.kind === 'transfer') return { date: $('#eDate').value, amount: parseNum($('#eAmount').value), from: $('#eFrom').value, to: $('#eTo').value, desc: $('#eDesc').value.trim() };
     const a = { date: $('#eDate').value, amount: parseNum($('#eAmount').value), account: $('#eAccount').value, desc: $('#eDesc').value.trim(), override: $('#eOverride').value || null };
     if (editing.kind === 'actual') { a.category = $('#eCategory').value; a.line = $('#eLine').value; }
     else { a.type = $('#eType').value; a.source = $('#eSource').value.trim(); }
@@ -937,7 +1027,10 @@
   $('#editSave').onclick = () => {
     if (!editing || editing.kind === 'queue') return;
     const a = editValues();
-    if (!a.date || !(a.amount > 0) || (editing.kind === 'actual' ? !a.line : !a.type)) { toast('Fill in amount, date and ' + (editing.kind === 'actual' ? 'budget line' : 'type')); return; }
+    if (editing.kind === 'transfer') {
+      if (!a.date || !(a.amount > 0)) { toast('Fill in amount and date'); return; }
+      if (a.from === a.to) { toast('From and To are the same'); return; }
+    } else if (!a.date || !(a.amount > 0) || (editing.kind === 'actual' ? !a.line : !a.type)) { toast('Fill in amount, date and ' + (editing.kind === 'actual' ? 'budget line' : 'type')); return; }
     if (editing.pendingItem) { Object.assign(editing.pendingItem, a); LS.set('pending', state.pending); closeEdit(); render(); toast('Entry updated'); if (!state.busy) sync(); return; }
     // replace an earlier queued edit of the same row
     state.pending = state.pending.filter(p => !(p.kind === 'rowEdit' && p.target === editing.kind && p.row === editing.row));
@@ -949,14 +1042,14 @@
       if (!confirm('Remove this entry before it reaches Excel?')) return;
       state.pending = state.pending.filter(p => p !== editing.pendingItem); LS.set('pending', state.pending); closeEdit(); render(); toast('Removed'); return;
     }
-    if (!confirm('Delete ' + (editing.kind === 'income' ? 'Income Log' : 'Actuals Log') + ' row ' + editing.row + ' from the workbook?\n\nThe row is cleared in Excel (it stays as an empty row until the next rebuild).')) return;
+    if (!confirm('Delete ' + LOGNAME[editing.kind] + ' row ' + editing.row + ' from the workbook?\n\nThe row is cleared in Excel (it stays as an empty row until the next rebuild).')) return;
     state.pending = state.pending.filter(p => !(p.kind === 'rowEdit' && p.target === editing.kind && p.row === editing.row));
     queue({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: 'rowEdit', target: editing.kind, row: editing.row, before: editing.before, after: null });
   };
   $('#editCancel').onclick = closeEdit;
 
   // ---------- shell ----------
-  const TITLES = { dash: 'Dashboard', add: 'Add actual', cash: 'Cash & income', budget: 'Budget', savings: 'Savings & debts' };
+  const TITLES = { dash: 'Dashboard', add: 'Add', cash: 'Cash', budget: 'Budget', savings: 'Savings & debts' };
   function render() {
     const b = [];
     if (state.error) b.push('<div class="banner err">' + esc(state.error) + '</div>');
@@ -972,7 +1065,7 @@
     }
     if (!state.month || !state.model.months.includes(state.month)) state.month = defaultMonth(state.model);
     $('#saveBtn').disabled = false;
-    renderDash(); renderBudget(); renderSavings(); renderCash(); fillForm(); renderQuick(); renderRecent();
+    renderDash(); renderBudget(); renderSavings(); renderCash(); fillForm(); renderQuick(); renderAdd(); renderRecent();
   }
   function show(view) {
     const main = document.querySelector('main');
@@ -1011,6 +1104,19 @@
     if (q) { quickPick(q.dataset.qc, q.dataset.ql); return; }
     const ed = e.target.closest('[data-edit]');
     if (ed) { openEdit(ed.dataset.edit); return; }
+    const am = e.target.closest('[data-amode]');
+    if (am) { state.amode = am.dataset.amode; renderAdd(); return; }
+    const addBtn = e.target.closest('[data-add]');
+    if (addBtn) { goAdd(addBtn.dataset.add); return; }
+    const pb = e.target.closest('[data-payback]');
+    if (pb) {
+      goAdd('transfer');
+      const tr = effective().transfers, cash = tr.accounts.filter(a => a.type === 'Cash').map(a => a.name);
+      $('#tFrom').value = pb.dataset.payback; $('#tTo').value = cash[0] || $('#tTo').value; $('#tWhoBox').hidden = true;
+      $('#tAmount').value = nf.format(+pb.dataset.owed); $('#tDesc').value = 'Paid back'; $('#tDate').value = todayISO();
+      toast('Check the amount and account, then save');
+      return;
+    }
     const go = e.target.closest('[data-goto]');
     if (go) { show(go.dataset.goto); return; }
     if (e.target.closest('[data-remind-ack]')) { LS.set('remindAck', todayISO()); render(); return; }
@@ -1128,10 +1234,12 @@
     const el = document.getElementById(b.dataset.for);
     el.value = nf.format(+b.dataset.fill); el.dataset.mode = 'set'; el.focus();
   });
-  $('#cashBody').addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'incomeForm') submitIncome(); else if (e.target.id === 'transferForm') submitTransfer(); else submitCash(e.target); });
-  $('#cashBody').addEventListener('change', e => { if (e.target.id === 'tTo') $('#tWhoBox').hidden = e.target.value !== '__new'; });
+  $('#cashBody').addEventListener('submit', e => { e.preventDefault(); submitCash(e.target); });
+  $('#v-add').addEventListener('submit', e => { if (e.target.id === 'incomeForm') { e.preventDefault(); submitIncome(); } else if (e.target.id === 'transferForm') { e.preventDefault(); submitTransfer(); } });
+  $('#v-add').addEventListener('change', e => { if (e.target.id === 'tTo') $('#tWhoBox').hidden = e.target.value !== '__new'; });
+  $('#v-add').addEventListener('input', e => { if (e.target.id === 'iAmount' || e.target.id === 'tAmount') { const n = parseNum(e.target.value); e.target.value = n ? nf.format(Math.floor(n)) : ''; } });
+  document.addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.sec; if (!k) return; const o = Object.assign({}, OPEN0, LS.get('open', {})); o[k] = e.target.open; LS.set('open', o); }, true);
   $('#cashBody').addEventListener('input', e => {
-    if (e.target.id === 'iAmount' || e.target.id === 'tAmount') { const n = parseNum(e.target.value); e.target.value = n ? nf.format(Math.floor(n)) : ''; return; }
     if (!e.target.classList.contains('num')) return;
     if (e.inputType) delete e.target.dataset.mode;
     const raw = e.target.value, neg = raw.trim().startsWith('-'), n = parseNum(raw.replace('-', ''));

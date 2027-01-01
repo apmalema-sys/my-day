@@ -306,6 +306,7 @@
         else if (label.startsWith('cash at month end')) model.cash.monthEnd = rowValues(incT, r);
         else if (label === 'unexplained difference') model.cash.diff = rowValues(incT, r);
         else if (label.startsWith('transfer from savings')) model.cash.fromSavings = rowValues(incT, r);
+        else if (label.startsWith('transfer to savings')) model.cash.toSavings = rowValues(incT, r);
         else if (label.startsWith('transfers in / out of cash')) model.cash.transfersNet = rowValues(incT, r);
         else if (label.startsWith('paid in another month')) model.cash.paidOther = rowValues(incT, r);
         else if (label.startsWith('received in another month')) model.cash.recvOther = rowValues(incT, r);

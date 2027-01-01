@@ -43,3 +43,11 @@ Sheets and columns are found by their names and header text, so moving them arou
 - **Savings** is read from its *SAVINGS SUMMARY* block. **Income & Cash Flow** is read from its row labels (*Total funds available*, *Closing balance (plan)*, *Closing balance (actual)*, *Transfers in / out of cash (net)* and others), never by row number. **Transfers** needs *Date*, *From*, *To*, *Amount* and *Description*, plus the *Account / pot / person* list with *Type* and *Opening owed*. **Debt Tracker** is read for the debts list.
 
 Libraries in `vendor/`: SheetJS 0.18.5 (Apache-2.0) and JSZip 3.10.1 (MIT).
+
+## Update of 1-Jan-2027 (v=16)
+
+- **Add** has three modes: Spend, Income, Transfer. The income and transfer forms moved here from the Cash tab.
+- **Cash** is made of folding sections (balances, income, transfers, Timiza, income plan). Each header shows its main figure. Help text sits behind "What is this?".
+- **Dashboard** shows a cash check card (bank balances against the computed closing balance) and a "Coming up" list (expected paybacks, transfers from and to savings, large project payments).
+- **Money lent**: a "Paid back" button next to each person fills the transfer form.
+- **Transfers rows already in Excel** can be changed or deleted from the app (tap the row). A deleted row is cleared and stays as an empty row.

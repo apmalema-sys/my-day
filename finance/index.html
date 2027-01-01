@@ -95,6 +95,20 @@
   .primary { width: 100%; border: 0; border-radius: 12px; padding: 14px; background: var(--accent); color: #fff; font-weight: 600; font-size: 17px; margin-top: 16px; cursor: pointer; }
   .primary:disabled { opacity: .5; }
   [hidden] { display: none !important; }
+  .sec > details > summary { display: flex; align-items: center; gap: 8px; }
+  .sec > details > summary h2 { margin: 0; flex: 1; }
+  .sec > details > summary .n { font-weight: 600; }
+  .sec > details > summary .chev { color: var(--ink3); font-size: 20px; line-height: 1; transition: transform .15s; }
+  .sec > details[open] > summary .chev { transform: rotate(90deg); }
+  .sec > details[open] > summary { margin-bottom: 8px; }
+  details.help { margin-top: 8px; }
+  details.help > summary { font-size: 13px; color: var(--ink2); text-decoration: underline dotted; }
+  details.help > .muted { margin-top: 4px; }
+  .secondary.small { padding: 6px 10px; font-size: 13px; }
+  .secondary.wide { width: 100%; margin-top: 10px; }
+  .card.check { cursor: pointer; }
+  .card.check.good { border-left: 4px solid var(--good); }
+  .card.check.bad { border-left: 4px solid var(--critText); }
   .secondary.danger { color: var(--critText); font-weight: 600; }
   .entry[data-edit] { cursor: pointer; }
   .entry[data-edit]:active { background: var(--chip); }
@@ -177,13 +191,15 @@
   </section>
 
   <section class="view" id="v-add">
+    <div class="seg" id="amode" role="tablist" aria-label="What to add" style="margin-top:10px"><button type="button" data-amode="spend" class="on">Spend</button><button type="button" data-amode="income">Income</button><button type="button" data-amode="transfer">Transfer</button></div>
+    <div id="addSpend">
     <div class="card" id="quickCard" hidden>
       <h2>Quick add</h2>
       <div class="chips wrap" id="quick"></div>
       <div class="muted" style="margin-top:6px">Tap a line you use often, then type the amount.</div>
     </div>
     <form class="card" id="addForm" autocomplete="off">
-      <h2>New actual</h2>
+      <h2>New spending</h2>
       <label for="fAmount">Amount (TZS)</label>
       <input id="fAmount" class="amount" inputmode="numeric" placeholder="0" required>
       <div class="two">
@@ -201,6 +217,9 @@
       <select id="fOverride"></select>
       <button class="primary" id="saveBtn" type="submit">Save to Excel</button>
     </form>
+    </div>
+    <div id="addIncome" hidden></div>
+    <div id="addTransfer" hidden></div>
     <div class="card" id="pendingCard" hidden>
       <h2>Waiting to sync</h2>
       <div id="pendingList"></div>
@@ -303,10 +322,10 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="vendor/xlsx.full.min.js?v=15"></script>
-<script src="vendor/jszip.min.js?v=15"></script>
-<script src="model.js?v=15"></script>
-<script src="xlsx-write.js?v=15"></script>
-<script src="app.js?v=15"></script>
+<script src="vendor/xlsx.full.min.js?v=16"></script>
+<script src="vendor/jszip.min.js?v=16"></script>
+<script src="model.js?v=16"></script>
+<script src="xlsx-write.js?v=16"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>
