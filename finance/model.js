@@ -100,6 +100,9 @@
   }
 
   function parse(XLSX, wb) {
+    // Formula cells of the Transfers tab, noted before uncalculated cells are dropped (marks the free "person" rows).
+    const trKey = Object.keys(wb.Sheets).find(n => norm(n) === 'transfers'), trFormula = {};
+    if (trKey) for (const k in wb.Sheets[trKey]) if (k[0] !== '!' && wb.Sheets[trKey][k].f) trFormula[k] = true;
     const uncalculated = evalTypedSums(wb);
     const model = { months: [], lines: [], actuals: [], classes: {}, categories: [], owners: [], accounts: [], savings: [], debts: [], cash: {}, warnings: [], uncalculated };
 
@@ -235,6 +238,49 @@
       }
     }
 
+    // ---- Transfers (optional tab: money moved, lent or paid back; never spending or income)
+    const trWs = trKey ? wb.Sheets[trKey] : null;
+    if (trWs && trWs['!ref']) {
+      const tr = grid(XLSX, trWs), th = findHeader(tr, ['Date', 'From', 'To']);
+      if (th) {
+        const rng = XLSX.utils.decode_range(trWs['!ref']);
+        const tc = label => { const k = Object.keys(th.col).find(x => x === norm(label) || x.startsWith(norm(label))); return k != null ? th.col[k] : null; };
+        const T = { date: tc('Date'), from: th.col['from'], to: th.col['to'], amount: tc('Amount'), desc: tc('Description') };
+        const entries = []; let last = th.row;
+        for (let r = th.row + 1; r < tr.length; r++) {
+          const row = tr[r] || [], d = dayKey(row[T.date]);
+          if (!d && !num(row[T.amount])) continue;
+          last = r;
+          entries.push({ excelRow: r + rng.s.r + 1, date: d, from: String(row[T.from] || '').trim(), to: String(row[T.to] || '').trim(), amount: num(row[T.amount]), desc: T.desc != null ? (row[T.desc] || '') : '', month: d ? d.slice(0, 7) : null });
+        }
+        // Account / pot / person list, with the free rows where a new person can be typed
+        const lc = tc('Account / pot / person'), ty = th.col['type'], oc = tc('Opening owed');
+        const accounts = [], slotRows = [], paybacks = {};
+        if (lc != null) {
+          let r = th.row + 1;
+          for (; r < tr.length; r++) {
+            const row = tr[r] || [], name = String(row[lc] == null ? '' : row[lc]).trim();
+            const typeAddr = ty != null ? XLSX.utils.encode_cell({ r: r + rng.s.r, c: ty + rng.s.c }) : null;
+            if (name) accounts.push({ name, type: String((ty != null && row[ty]) || (/^loan to /i.test(name) ? 'Money lent' : '')).trim(), opening: oc != null ? num(row[oc]) : 0 });
+            else if (typeAddr && trFormula[typeAddr]) slotRows.push(r + rng.s.r + 1);
+            else break;
+          }
+          for (; r < tr.length; r++) {
+            if (!norm((tr[r] || [])[lc]).startsWith('expected paybacks')) continue;
+            for (let q = r + 1; q < tr.length; q++) {
+              const row = tr[q] || [], k = monthKey(row[lc]);
+              if (!k) break;
+              paybacks[k] = { plan: num(row[lc + 1]), received: num(row[lc + 2]) };
+            }
+            break;
+          }
+        }
+        const LT = c => (c == null ? null : XLSX.utils.encode_col(c + rng.s.c));
+        model.transfers = { name: trKey, nextRow: last + rng.s.r + 2, entries, accounts, slotRows, paybacks, listCol: LT(lc),
+          cols: { date: LT(T.date), from: LT(T.from), to: LT(T.to), amount: LT(T.amount), desc: LT(T.desc) } };
+      }
+    }
+
     // ---- Editable month-by-month input rows (balances, Timiza, income)
     model.inputs = [];
     function addInput(t, sheetName, r, def) {
@@ -259,6 +305,10 @@
         else if (label === 'new inflows' && !model.cash.inflowsPlan) model.cash.inflowsPlan = rowValues(incT, r);
         else if (label.startsWith('cash at month end')) model.cash.monthEnd = rowValues(incT, r);
         else if (label === 'unexplained difference') model.cash.diff = rowValues(incT, r);
+        else if (label.startsWith('transfer from savings')) model.cash.fromSavings = rowValues(incT, r);
+        else if (label.startsWith('transfers in / out of cash')) model.cash.transfersNet = rowValues(incT, r);
+        else if (label.startsWith('paid in another month')) model.cash.paidOther = rowValues(incT, r);
+        else if (label.startsWith('received in another month')) model.cash.recvOther = rowValues(incT, r);
       }
     }
     const svT = monthTable('Savings');
@@ -350,7 +400,35 @@
     return { month, plan, actual, categories: list, classes: Object.values(classes).sort((a, b) => b.plan - a.plan) };
   }
 
-  const api = { parse, summarise, monthKey, monthLabel, dayKey };
+  /** What a transfer is, by the type of its two ends (same wording as the workbook's "What it is" column). */
+  function accountType(tr, name) {
+    const a = ((tr && tr.accounts) || []).find(x => norm(x.name) === norm(name));
+    return a ? a.type : (/^loan to /i.test(String(name || '')) ? 'Money lent' : '');
+  }
+  function transferKind(tr, t) {
+    const f = accountType(tr, t.from), to = accountType(tr, t.to);
+    if (to === 'Money lent') return 'Money lent';
+    if (f === 'Money lent') return 'Money paid back';
+    if (f === 'Cash' && to === 'Cash') return 'Between cash accounts';
+    if (f === 'Cash') return 'To savings';
+    if (to === 'Cash') return 'From savings';
+    return 'Between savings';
+  }
+  /** Still owed per person = opening owed + lent - paid back. */
+  function lentSummary(tr) {
+    const people = {};
+    if (!tr) return { people: [], total: 0 };
+    tr.accounts.filter(a => a.type === 'Money lent').forEach(a => { people[norm(a.name)] = { name: a.name, opening: a.opening || 0, lent: 0, back: 0 }; });
+    const get = n => (people[norm(n)] = people[norm(n)] || { name: n, opening: 0, lent: 0, back: 0 });
+    for (const t of tr.entries) {
+      if (accountType(tr, t.to) === 'Money lent') get(t.to).lent += t.amount;
+      if (accountType(tr, t.from) === 'Money lent') get(t.from).back += t.amount;
+    }
+    const list = Object.values(people).map(p => Object.assign(p, { owed: p.opening + p.lent - p.back }));
+    return { people: list, total: list.reduce((s, p) => s + Math.max(0, p.owed), 0) };
+  }
+
+  const api = { parse, summarise, monthKey, monthLabel, dayKey, accountType, transferKind, lentSummary };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FinanceModel = api;
 })(typeof self !== 'undefined' ? self : this);
