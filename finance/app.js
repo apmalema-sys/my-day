@@ -552,16 +552,18 @@
       const pb = tr && tr.paybacks[k] ? Math.max(0, (tr.paybacks[k].plan || 0) - (tr.paybacks[k].received || 0)) : 0;
       if (pb) items.push({ k, label: 'Payback expected', v: pb, cls: 'pos', sign: '+' });
       const from = (m.cash.fromSavings && m.cash.fromSavings[k] || 0) - (tr && tr.paybacks[k] ? tr.paybacks[k].plan || 0 : 0);
-      if (from > 0) items.push({ k, label: 'From savings', v: from, cls: 'pos', sign: '+' });
+      // A month's savings movement is left out once a transfer of that kind is logged in the month.
+      const done = (a, b) => !!tr && tr.entries.some(e => e.month === k && FM.accountType(tr, e.from) === a && FM.accountType(tr, e.to) === b);
+      if (from > 0 && !done('Savings', 'Cash')) items.push({ k, label: 'From savings', v: from, cls: 'pos', sign: '+' });
       const to = m.cash.toSavings && m.cash.toSavings[k] || 0;
-      if (to > 0) items.push({ k, label: 'To savings', v: to, cls: '', sign: '' });
+      if (to > 0 && !done('Cash', 'Savings')) items.push({ k, label: 'To savings', v: to, cls: '', sign: '' });
     });
     const cat = m.categories.find(c => /construct/i.test(c));
     if (cat) months.filter(k => k > cur).forEach(k => m.lines.filter(l => l.category === cat).forEach(l => { if ((l.plan[k] || 0) >= 1000000) items.push({ k, label: l.line, v: l.plan[k], cls: '', sign: '' }); }));
     if (!items.length) return '';
     items.sort((a, b) => a.k.localeCompare(b.k));
     return '<div class="card"><h2>Coming up</h2>' + items.slice(0, 6).map(i => '<div class="row"><span>' + FM.monthLabel(i.k) + ' · ' + esc(i.label) + '</span><span class="n ' + i.cls + '">' + i.sign + fmt(i.v) + '</span></div>').join('') +
-      help('Planned money movements from the workbook: expected paybacks (Transfers tab), transfers from and to savings (Income &amp; Cash Flow) and project payments of 1,000,000 or more (Budget Plan).') + '</div>';
+      help('Planned money movements from the workbook: expected paybacks (Transfers tab), transfers from and to savings (Income &amp; Cash Flow; hidden once a transfer of that kind is logged in the month) and project payments of 1,000,000 or more (Budget Plan).') + '</div>';
   }
   function payback(m, mon) { const p = m.transfers && m.transfers.paybacks[mon]; return p ? p.plan || 0 : 0; }
   function cashTile(m, mon) {
@@ -1112,7 +1114,9 @@
     if (pb) {
       goAdd('transfer');
       const tr = effective().transfers, cash = tr.accounts.filter(a => a.type === 'Cash').map(a => a.name);
-      $('#tFrom').value = pb.dataset.payback; $('#tTo').value = cash[0] || $('#tTo').value; $('#tWhoBox').hidden = true;
+      // Default account: the one the money was last lent from, else the first cash account.
+      const lentFrom = tr.entries.filter(x => x.to === pb.dataset.payback && cash.includes(x.from)).map(x => x.from).pop();
+      $('#tFrom').value = pb.dataset.payback; $('#tTo').value = lentFrom || cash[0] || $('#tTo').value; $('#tWhoBox').hidden = true;
       $('#tAmount').value = nf.format(+pb.dataset.owed); $('#tDesc').value = 'Paid back'; $('#tDate').value = todayISO();
       toast('Check the amount and account, then save');
       return;
