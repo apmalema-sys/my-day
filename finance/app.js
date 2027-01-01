@@ -509,6 +509,12 @@
   }
 
   /** Planned paybacks for a month (Transfers tab). Part of funds available, never income. */
+  /** Every month with a planned payback, whatever month is selected. */
+  function paybackRows(tr) {
+    const ks = Object.keys(tr.paybacks || {}).filter(k => tr.paybacks[k].plan || tr.paybacks[k].received).sort();
+    return ks.map(k => '<div class="row muted"><span>Expected back in ' + FM.monthLabel(k) + '</span><span class="n">' + fmt(tr.paybacks[k].plan) +
+      ' · received ' + fmt(tr.paybacks[k].received) + '</span></div>').join('');
+  }
   function payback(m, mon) { const p = m.transfers && m.transfers.paybacks[mon]; return p ? p.plan || 0 : 0; }
   function cashTile(m, mon) {
     const bals = (m.inputs || []).filter(i => i.group === 'balances');
@@ -576,7 +582,7 @@
     if (lent.people.length) {
       h += '<div class="card"><h2>Money lent</h2><div class="row"><span>Still owed to you</span><strong class="n">' + fmt(lent.total) + '</strong></div>' +
         lent.people.map(p => '<div class="item"><div class="row"><span>' + esc(p.name.replace(/^loan to /i, '')) + '</span><span class="n">' + (p.owed > 0 ? fmt(p.owed) : '<span class="tag ok">&#10003; Paid back</span>') + '</span></div><div class="row muted"><span>lent ' + fmt(p.opening + p.lent) + '</span><span>paid back ' + fmt(p.back) + '</span></div></div>').join('') +
-        '<div class="muted" style="margin-top:6px">Opening owed + lent − paid back, from the Transfers tab. Not part of total savings above.</div></div>';
+        paybackRows(effective().transfers) + '<div class="muted" style="margin-top:6px">Opening owed + lent − paid back, from the Transfers tab. Not part of total savings above.</div></div>';
     }
     const openDebts = m.debts.filter(d => d.remaining > 0), paidOff = m.debts.length - openDebts.length;
     if (m.debts.length) {
@@ -672,12 +678,12 @@
     const names = tr.accounts.map(a => a.name), opt = (list, sel) => list.map(n => '<option' + (n === sel ? ' selected' : '') + '>' + esc(n) + '</option>').join('');
     const cash = tr.accounts.filter(a => a.type === 'Cash').map(a => a.name), pots = tr.accounts.filter(a => a.type === 'Savings').map(a => a.name);
     const mine = tr.entries.filter(e => e.month === mon || (mon === m.months[0] && e.month < mon)).slice().reverse();   // rows dated before the first month show under it
-    const lent = FM.lentSummary(tr), pb = tr.paybacks[mon];
+    const lent = FM.lentSummary(tr);
     let h = '<form class="card" id="transferForm" autocomplete="off"><h2>Transfers · ' + FM.monthLabel(mon) + '</h2>' +
       '<div class="muted">Money moved, not spent: to or from savings, between accounts, lent to someone or paid back. Never spending or income.</div>';
     if (lent.people.length) h += '<div class="item"><div class="row"><span>Money lent, still owed to you</span><strong class="n">' + fmt(lent.total) + '</strong></div>' +
       lent.people.filter(p => p.owed).map(p => '<div class="row muted"><span>' + esc(p.name.replace(/^loan to /i, '')) + '</span><span class="n">' + signed(p.owed) + '</span></div>').join('') +
-      (pb && pb.plan ? '<div class="row muted"><span>Expected back in ' + FM.monthLabel(mon) + '</span><span class="n">' + fmt(pb.plan) + ' · received ' + fmt(pb.received) + '</span></div>' : '') + '</div>';
+      paybackRows(tr) + '</div>';
     h += '<label for="tAmount">Amount (TZS)</label><input id="tAmount" class="amount" inputmode="numeric" placeholder="0">' +
       '<div class="two"><div><label for="tFrom">From</label><select id="tFrom">' + opt(names, cash[0]) + '</select></div>' +
       '<div><label for="tTo">To</label><select id="tTo">' + opt(names, pots[pots.length - 1] || names[1]) + '<option value="__new">New person…</option></select></div></div>' +
