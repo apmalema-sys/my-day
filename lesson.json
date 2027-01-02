@@ -1,15 +1,15 @@
 {
-  "date": "2027-01-01",
-  "topic": "ADW contract and scope of work",
-  "title": "ADW contract and scope of work",
-  "body": "Miss the 80% availability or utilization line, or push a location 15% over schedule without written approval, and the contract turns it into recovery plans at our cost, a 10% shortfall charge, or stop-work on that location.",
+  "date": "2027-01-02",
+  "topic": "AGC Rental Fleet",
+  "title": "AGC Rental Fleet",
+  "body": "The six AGC 777Es and the 6020B are paid for 260 h each per rental month whether they work or not. An AGC truck sitting idle costs money and takes haul capacity out of the Q4 recovery plan.",
   "keyPoints": [
-    "Availability or utilization not above 80% while it hits mining quantities (cl. 6.5): recovery plan in 5 calendar days, cause report within 3 days of request, all at our cost, shortfall recovered in the same quarter.",
-    "Moving 15% or more above the scheduled material in a location in a month (cl. 6.4) needs written approval from the Employer's Representative. Without it we stop that location once the scheduled quantity is hit. Over-production without approval also means idle time is not stand-by (18.2.14).",
-    "Two consecutive weeks of missed scheduled quantities (cl. 6.6): the Employer brings in extra equipment at our expense. A monthly shortfall from our sole negligence costs 10% of the contracted mining cost (6.7).",
-    "A loading unit down for a continuous 24 hours (5.10): we recover the lost production with the swing loader at our cost.",
-    "Payment follows the end-of-month survey. Dump material outside staked limits is rehandled free (9.9.1), and rejected drill patterns are redrilled at our cost (9.1.11–9.1.12)."
+    "Every AGC machine carries a 260 h minimum per rental month over three months. Hours below the minimum are still paid. AGC-5037 closed month 1 at 234.5 h, 25.5 h short (about 1,857 BCM / 5,013 t of truck capacity paid for and not used, estimate).",
+    "The fleet ran 117.1 h a day over the last 7 days against 20 h a day needed to hit every minimum. Nobody is behind pace now, so the job is to keep them working, not just on site.",
+    "AGC maintains the machines. JRAR supplies diesel, oils, filters, lubes, accommodation and food. A truck down for our own supply gap is our loss.",
+    "Rates are still open: quote SAR 684.48/h against invoice SAR 627.44/h for the 777E. The November invoice leaves off the minimum charge, VAT and mobilization (SAR 777,000). Do not treat the invoice as final.",
+    "The end date is unconfirmed: the Oct 24 meeting said trucks leave 31-Dec, the tracker says 11 to 26-Feb-2027. Confirm before January truck counts go into the forecast."
   ],
-  "apply": "Any excavator or truck sitting down past 24 hours at the face: log the cause and the swing-loader cover straight away, because that is the clock the contract is running on.",
-  "generatedAt": "2027-01-01T05:27:31"
+  "apply": "Check that every AGC truck has a loading unit and an open loading area, because AGC-2018 lost 12 h to \"No loading area\" on its first working days and idle hired hours are paid anyway.",
+  "generatedAt": "2027-01-02T05:53:41"
 }
