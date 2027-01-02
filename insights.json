@@ -1,18 +1,18 @@
 {
-  "generatedAt": "2027-01-01T11:39:07",
-  "date": "2027-01-01",
-  "runNumber": 301,
-  "summary": "1. Dec 31 moved 25,606 BCM against 22,706 BCM (113%), with 2 h of rain. 2. 2. December closed at 791,306 BCM on the truck count, 7,957 BCM (21,484 t) ahead. 3. 3. Ore closed at 362,672 t, 100,163 t (21.6%) short. 4. 4. Blast 27 damaged a water tank and the site office mosque; no injuries. 5. 5. Excavators were at 69.64% and trucks at 87.20% (Final Report); drilling 3,453 m, 138% of target.",
+  "generatedAt": "2027-01-02T11:32:25",
+  "date": "2027-01-02",
+  "runNumber": 304,
+  "summary": "1. Jan 1 moved 16,089 BCM against the 12,608 BCM Friday target (128%), with a 12 h roster break on the day shift. 2. 2. Ore was 1,004 t against 2,228 t because Stage 4D stayed closed. 3. 3. The January plan is 718,648 BCM and needs 25,091 BCM a full day from here. 4. 4. Excavators were at 82.14% and trucks at 88.99% (Final Report). 5. 5. Drilling was 1,850 m, all pre-split.",
   "kpis": [
     {
       "label": "MTD BCM",
-      "value": "791,306",
-      "delta": "+1.0% vs target",
+      "value": "16,089",
+      "delta": "+27.6% vs target",
       "good": true
     },
     {
       "label": "Survey Gap",
-      "value": "-2.8%",
+      "value": "-0.3%",
       "delta": "survey vs trucks MTD",
       "good": true
     },
@@ -24,69 +24,27 @@
     },
     {
       "label": "Days Remain",
-      "value": "24",
-      "delta": "after 31 Dec",
+      "value": "30",
+      "delta": "after 1 Jan",
       "good": null
     }
   ],
   "trend": [
     {
-      "date": "2026-12-25",
-      "label": "25 Dec",
-      "actual": 11966,
-      "target": 11353,
+      "date": "2027-01-01",
+      "label": "1 Jan",
+      "actual": 16089,
+      "target": 12608,
       "half": true
-    },
-    {
-      "date": "2026-12-26",
-      "label": "26 Dec",
-      "actual": 20057,
-      "target": 22706,
-      "half": false
-    },
-    {
-      "date": "2026-12-27",
-      "label": "27 Dec",
-      "actual": 21266,
-      "target": 22706,
-      "half": false
-    },
-    {
-      "date": "2026-12-28",
-      "label": "28 Dec",
-      "actual": 25203,
-      "target": 22706,
-      "half": false
-    },
-    {
-      "date": "2026-12-29",
-      "label": "29 Dec",
-      "actual": 27838,
-      "target": 22706,
-      "half": false
-    },
-    {
-      "date": "2026-12-30",
-      "label": "30 Dec",
-      "actual": 24645,
-      "target": 22706,
-      "half": false
-    },
-    {
-      "date": "2026-12-31",
-      "label": "31 Dec",
-      "actual": 25606,
-      "target": 22706,
-      "half": false
     }
   ],
   "fleet": {
-    "availDaily": "85.38%",
-    "availMtd": "86.78%",
-    "exAvail": "71.9%",
+    "availDaily": "84.89%",
+    "availMtd": "84.89%",
+    "exAvail": "93.8%",
     "exUnits": 6,
-    "dtAvail": "97.7%",
-    "dtUnits": 24,
+    "dtAvail": "100.0%",
+    "dtUnits": 20,
     "excavators": [
       {
         "unit": "EX-340",
@@ -94,11 +52,11 @@
       },
       {
         "unit": "EX-262",
-        "avail": "95.8%"
+        "avail": "97.9%"
       },
       {
         "unit": "EX-253",
-        "avail": "0.0%"
+        "avail": "87.5%"
       },
       {
         "unit": "EX-263",
@@ -106,7 +64,7 @@
       },
       {
         "unit": "EX-247",
-        "avail": "97.9%"
+        "avail": "95.8%"
       },
       {
         "unit": "EX-398",
@@ -114,30 +72,10 @@
       }
     ],
     "exBasis": "4/6",
-    "pdfDate": "31-12",
-    "dtBasis": "24 active ≥8h"
+    "pdfDate": "01-01",
+    "dtBasis": "20 active ≥8h"
   },
   "equipment": [
-    {
-      "unit": "EX-253",
-      "type": "Excavator",
-      "status": "down",
-      "avail": "0.0%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "did not come back \"around lunch\" on 31-Dec, as said at HOD. It was down all day and has no return time. - Answ",
-      "comment": "Reseal Swing Brake and Boom  Regeneration Valve has Leakage"
-    },
-    {
-      "unit": "DT-242",
-      "type": "Haul Truck",
-      "status": "down",
-      "avail": "0.0%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "are down on the Final Report and are not on the sheet's breakdown list.",
-      "comment": ""
-    },
     {
       "unit": "EX-123",
       "type": "Excavator",
@@ -145,7 +83,7 @@
       "avail": "0.0%",
       "util": "",
       "bd_hrs": "",
-      "note": ". - Answered:",
+      "note": ". - New: the Final Report has no downtime for",
       "comment": "MAIN HYDRAULIC Pump 3,4 Failure"
     },
     {
@@ -209,34 +147,14 @@
       "comment": "Engine Low Power & Trouble  Shooting (Will be Send to Suppllier  for Warrenty Repair )"
     },
     {
-      "unit": "WT-114",
-      "type": "Water Truck",
+      "unit": "LV-105",
+      "type": "",
       "status": "down",
-      "avail": "56.2%",
+      "avail": "76.0%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": "Tyre Change Out ( Replaced Tyre -  P- 3,4,5,6,7,8,9,10 )"
-    },
-    {
-      "unit": "DR-342",
-      "type": "Drill",
-      "status": "down",
-      "avail": "83.3%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "",
-      "comment": "Dust Collector Hose Change out"
-    },
-    {
-      "unit": "DT-366",
-      "type": "Haul Truck",
-      "status": "down",
-      "avail": "89.6%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "",
-      "comment": "Door Window Glass Cannot Close"
+      "comment": "Check Noise From Wheel"
     },
     {
       "unit": "DT-109",
@@ -279,73 +197,33 @@
       "comment": ""
     },
     {
-      "unit": "DR-140",
-      "type": "Drill",
+      "unit": "EX-247",
+      "type": "Excavator",
       "status": "warning",
-      "avail": "37.5%",
+      "avail": "95.8%",
       "util": "",
       "bd_hrs": "",
-      "note": "",
-      "comment": ""
+      "note": "15",
+      "comment": "A/C Not Working ( Charge Gas )"
     },
     {
-      "unit": "DR-139",
-      "type": "Drill",
+      "unit": "EX-327",
+      "type": "Excavator",
       "status": "warning",
-      "avail": "83.3%",
+      "avail": "95.8%",
       "util": "",
       "bd_hrs": "",
       "note": "",
-      "comment": "Faulty Carousel and Rod Changer"
-    },
-    {
-      "unit": "DT-281",
-      "type": "Haul Truck",
-      "status": "warning",
-      "avail": "85.4%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "",
-      "comment": "Grease Warning"
-    },
-    {
-      "unit": "DT-5040",
-      "type": "Haul Truck",
-      "status": "warning",
-      "avail": "91.7%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "",
-      "comment": "Side Mirror Bolt Loose & Welding  Job"
+      "comment": "C/O Chisel"
     },
     {
       "unit": "EX-262",
       "type": "Excavator",
       "status": "warning",
-      "avail": "95.8%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "77",
-      "comment": ""
-    },
-    {
-      "unit": "WL-295",
-      "type": "Wheel Loader",
-      "status": "warning",
-      "avail": "95.8%",
-      "util": "",
-      "bd_hrs": "",
-      "note": "",
-      "comment": "Adaptor Bolt Missing"
-    },
-    {
-      "unit": "EX-247",
-      "type": "Excavator",
-      "status": "warning",
       "avail": "97.9%",
       "util": "",
       "bd_hrs": "",
-      "note": "73",
+      "note": "8.5 h and",
       "comment": ""
     },
     {
@@ -365,7 +243,7 @@
       "avail": "",
       "util": "",
       "bd_hrs": "",
-      "note": ". - Answered:",
+      "note": "had 12 h with no job on the night shift, after 20.5 h on Dec 31 and 13 h on Dec 30. It had worked the day shif",
       "comment": ""
     },
     {
@@ -375,7 +253,7 @@
       "avail": "",
       "util": "",
       "bd_hrs": "",
-      "note": "81",
+      "note": "42",
       "comment": ""
     },
     {
@@ -395,8 +273,8 @@
       "avail": "93.8%",
       "util": "",
       "bd_hrs": "",
-      "note": "500 h service still not on a sheet; 10 h is about 3,880 BCM / 10,476 t at 388 BCM/h.",
-      "comment": "Hydraulic Temperature High"
+      "note": "500 h service is still not on a sheet; 10 h is about 3,827 BCM / 10,333 t at 382.7 BCM/h. - Answered: neither ",
+      "comment": "Buclet Repair"
     },
     {
       "unit": "DT-79",
@@ -407,55 +285,75 @@
       "bd_hrs": "",
       "note": "",
       "comment": "250 H Service"
+    },
+    {
+      "unit": "DT-242",
+      "type": "Haul Truck",
+      "status": "returned",
+      "avail": "32.3%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "returned from service at 21:45 on 1-Jan, available for production.",
+      "comment": ""
+    },
+    {
+      "unit": "EX-253",
+      "type": "Excavator",
+      "status": "returned",
+      "avail": "87.5%",
+      "util": "",
+      "bd_hrs": "",
+      "note": "returned to production on the night of 1-Jan. - Answered:",
+      "comment": "Reseal pipe C/v boom regeneration  valve"
     }
   ],
   "plan": {
-    "cycleStart": "2026-12-25",
-    "cycleEnd": "2027-01-24",
-    "monthlyTarget": 783349,
-    "normalTarget": 22706,
-    "fridayTarget": 11353,
-    "lastReported": "2026-12-31",
-    "lastLabel": "31 Dec",
-    "mtd": 791306.0,
-    "targetToDate": 147587,
-    "trendSum": 156581,
-    "daysRemain": 24,
-    "normalRemain": 20,
+    "cycleStart": "2027-01-01",
+    "cycleEnd": "2027-01-31",
+    "monthlyTarget": 718648,
+    "normalTarget": 25216,
+    "fridayTarget": 12608,
+    "lastReported": "2027-01-01",
+    "lastLabel": "1 Jan",
+    "mtd": 16089.0,
+    "targetToDate": 12608,
+    "trendSum": 16089,
+    "daysRemain": 30,
+    "normalRemain": 26,
     "fridaysRemain": 4,
-    "remainingBcm": -7957,
-    "requiredNormal": -362,
-    "requiredFriday": -181
+    "remainingBcm": 702559,
+    "requiredNormal": 25091,
+    "requiredFriday": 12546
   },
   "followUps": [
     {
-      "priority": "HIGH",
-      "title": "EX-340: hydraulic temperature fault on a seventh report day, 1.5 h, abou...",
-      "body": "",
+      "priority": "MONITOR",
+      "title": "Stage 4D: closed again on Jan 1",
+      "body": "Week 01 has 50,670 t of ore due there from Sunday to Tuesday. Get a reopening time today.",
       "action": ""
     },
     {
       "priority": "MONITOR",
-      "title": "Safety, blast 27 on 965-604: a water tank near the boom gate and the mos...",
-      "body": "",
+      "title": "Hammer moil: broke at the crusher grizzly",
+      "body": "The modified part landed on the crusher feed belt and the feed was stopped in time. Check for other modified moils and confirm an incident report exists.",
       "action": ""
     },
     {
       "priority": "MONITOR",
-      "title": "EX-253: down all of Dec 31 and not back around lunch as said at HOD",
-      "body": "24 h is about 5,952 BCM / 16,070 t (estimate). Get a return time from the workshop.",
+      "title": "Blast 27: investigation still open",
+      "body": "Cause, clearance and owner are not on file. Stage 6 shots are planned for 4 and 5-Jan.",
       "action": ""
     },
     {
       "priority": "MONITOR",
-      "title": "EX-263: available all day and 20.5 h with no job, about 3,954 BCM / 10,6...",
-      "body": "",
+      "title": "EX-263: no job for 12 h on the night shift",
+      "body": "About 3,255 BCM / 8,789 t, on a third report day in a row. Name a standby face.",
       "action": ""
     },
     {
       "priority": "MONITOR",
-      "title": "DT-242: second full day down on a 500 h service planned at 10 h, about 1...",
-      "body": "",
+      "title": "EX-340: hydraulic temperature fault, eighth report day",
+      "body": "The report now names a sticking fan valve. 1 h is about 383 BCM / 1,033 t. Set the repair with the 500 h service that is still not on a sheet.",
       "action": ""
     }
   ]
